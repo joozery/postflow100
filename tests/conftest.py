@@ -67,6 +67,14 @@ def redis(services):
     return services[1]
 
 
+@pytest.fixture
+async def team_plan(db):
+    """A plan that allows staff, for testing roles. The one on sale allows one person."""
+    await db.subscription_plans.update_one({"code": "monthly"}, {"$set": {"limits.members": 10}})
+    yield
+    await db.subscription_plans.update_one({"code": "monthly"}, {"$set": {"limits.members": 1}})
+
+
 @pytest.fixture(autouse=True)
 def no_broker(monkeypatch):
     """The engine is called directly; record instead of publishing to Celery."""

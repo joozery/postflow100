@@ -393,5 +393,13 @@
   "catalog.support": "Automatic posting",
   "catalog.supported": "Supported",
   "catalog.unsupported": "Not yet supported",
-  "nav.howTo": "How to use"
+  "nav.howTo": "How to use",
+  "accounts.sharedTitle": "One login for many websites",
+  "accounts.sharedHint": "If you registered on these websites with the same username and password, enter them once. Add a website with a different login below. The system does not register accounts for you.",
+  "accounts.sharedNone": "Every supported website is already connected",
+  "accounts.sharedUsername": "Username or email",
+  "accounts.sharedPassword": "Password",
+  "accounts.sharedConnect": "Connect {total} websites",
+  "accounts.sharedProgress": "Signing in {current}/{total}: {name}",
+  "accounts.sharedDone": "Connected {ok} of {total} websites"
 }

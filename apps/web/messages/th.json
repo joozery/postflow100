@@ -393,5 +393,13 @@
   "catalog.support": "โพสต์อัตโนมัติ",
   "catalog.supported": "รองรับ",
   "catalog.unsupported": "ยังไม่รองรับ",
-  "nav.howTo": "วิธีใช้งาน"
+  "nav.howTo": "วิธีใช้งาน",
+  "accounts.sharedTitle": "ใช้บัญชีเดียวกับหลายเว็บ",
+  "accounts.sharedHint": "ถ้าคุณสมัครเว็บเหล่านี้ไว้ด้วยชื่อผู้ใช้และรหัสเดียวกัน กรอกครั้งเดียวได้ เว็บที่ใช้รหัสต่างให้เพิ่มแยกด้านล่าง ระบบไม่ได้สมัครสมาชิกบนเว็บให้",
+  "accounts.sharedNone": "ทุกเว็บที่รองรับเชื่อมต่อแล้ว",
+  "accounts.sharedUsername": "ชื่อผู้ใช้หรืออีเมล",
+  "accounts.sharedPassword": "รหัสผ่าน",
+  "accounts.sharedConnect": "เชื่อมต่อ {total} เว็บ",
+  "accounts.sharedProgress": "กำลังลองล็อกอิน {current}/{total}: {name}",
+  "accounts.sharedDone": "เชื่อมต่อสำเร็จ {ok} จาก {total} เว็บ"
 }

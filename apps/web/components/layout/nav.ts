@@ -1,7 +1,7 @@
 import {
   Activity, AlertCircle, BarChart3, Bell, BookOpen, Building2, Cable, CalendarClock, CheckCircle2, CreditCard,
   FilePen, FileSpreadsheet, FolderTree, Gauge, Globe, History, LayoutDashboard, LineChart, ListOrdered,
-  type LucideIcon, PlusSquare, Send, Settings, ShieldCheck, Users, Wifi,
+  type LucideIcon, PlusSquare, Send, Settings, ShieldCheck, Wifi,
 } from "lucide-react";
 
 export interface NavItem {
@@ -56,7 +56,6 @@ export const NAV: { group: string; items: NavItem[] }[] = [
   {
     group: "nav.management",
     items: [
-      { href: "/team", key: "nav.team", icon: Users },
       { href: "/subscription", key: "nav.subscription", icon: CreditCard },
       { href: "/notifications", key: "nav.notifications", icon: Bell },
       { href: "/activity", key: "nav.activity", icon: Activity },

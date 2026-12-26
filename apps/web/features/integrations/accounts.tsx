@@ -13,6 +13,7 @@ import { useAccounts, useCan, useWebsites } from "@/hooks/use-api";
 import { api } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
+import { SharedLogin } from "./shared-login";
 import type { FieldSpec, Website } from "@/types";
 
 function ConnectForm({ website }: { website: Website }) {
@@ -69,6 +70,11 @@ export function Accounts({ statusOnly }: { statusOnly?: boolean }) {
   return (
     <div className="space-y-4">
       <PageHeader title={t(statusOnly ? "nav.connectionStatus" : "nav.accounts")} description={t("accounts.hint")} />
+      {!statusOnly && can.manage && accounts.data && websites.length > 0 && (
+        <SharedLogin
+          websites={websites.filter((w) => !w.isDemo && !accounts.data.items.some((a) => a.websiteKey === w.key))}
+        />
+      )}
       {!statusOnly && can.manage && website && (
         <Card
           title={<span className="flex items-center gap-2">{t("accounts.add")} {website.isDemo && <DemoBadge />}</span>}

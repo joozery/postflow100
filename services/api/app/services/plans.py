@@ -21,7 +21,8 @@ def _plan(code, name, order, properties, websites, jobs, members, storage_mb, sc
 
 # Initial data only. Edit the documents in MongoDB to change the price or the limits.
 DEFAULT_PLANS = [
-    {**_plan("monthly", "Monthly", 4, 2000, 100, 20_000, 10, 20_000, True),
+    # members = 1: one membership is one person.
+    {**_plan("monthly", "Monthly", 4, 2000, 100, 20_000, 1, 20_000, True),
      # What can be bought. Edit the document in MongoDB to change prices.
      "options": [{"months": 1, "days": 30, "priceThb": 1200},
                  {"months": 6, "days": 180, "priceThb": 7200},

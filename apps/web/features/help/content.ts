@@ -27,7 +27,7 @@ export const GUIDE: Record<"th" | "en", Guide> = {
     steps: [
       { title: "สมัครแพ็กเกจ", points: ["เลือกแพ็กเกจ โอนเงินเข้าบัญชีที่แสดง แล้วแนบสลิป", "สลิปต้องโอนมาไม่เกิน 7 วัน ยอดตรงกับแพ็กเกจ และใช้ได้ครั้งเดียว"], link: { href: "/subscription", label: "ไปหน้าสมัครสมาชิก" } },
       { title: "เพิ่มทรัพย์", points: ["กรอกข้อมูล ราคา ทำเล และผู้ติดต่อ", "ลากรูปมาวางได้ เลือกรูปปกและเรียงลำดับได้", "มีหลายรายการ ให้ใช้นำเข้าจาก Excel"], link: { href: "/properties/new", label: "เพิ่มทรัพย์" } },
-      { title: "เชื่อมบัญชีเว็บ", points: ["ใส่ชื่อผู้ใช้และรหัสผ่านของเว็บปลายทาง (เจ้าขององค์กรเท่านั้น)", "รหัสถูกเข้ารหัสเก็บไว้ และไม่ถูกส่งกลับมาแสดง"], link: { href: "/integrations/accounts", label: "บัญชีที่เชื่อมต่อ" } },
+      { title: "เชื่อมบัญชีเว็บ", points: ["สมัครสมาชิกบนเว็บปลายทางด้วยตัวเองก่อน ระบบไม่ได้สมัครให้", "ใช้ชื่อผู้ใช้และรหัสเดียวกันหลายเว็บ กรอกครั้งเดียวได้ (เจ้าขององค์กรเท่านั้น)", "รหัสถูกเข้ารหัสเก็บไว้ และไม่ถูกส่งกลับมาแสดง"], link: { href: "/integrations/accounts", label: "บัญชีที่เชื่อมต่อ" } },
       { title: "สร้างแคมเปญเผยแพร่", points: ["เลือกทรัพย์ เลือกบัญชีเว็บ", "เลือกโพสต์ทันที หรือตั้งวันเวลา"], link: { href: "/publishing/new", label: "สร้างแคมเปญ" } },
       { title: "ติดตามผล", points: ["ดูความคืบหน้าที่คิวเผยแพร่", "ลิงก์ประกาศ การดันอัตโนมัติวันละครั้ง และการลบ อยู่ที่หน้าประกาศที่เผยแพร่แล้ว (ตามที่แต่ละเว็บรองรับ)"], link: { href: "/publishing/published", label: "ประกาศที่เผยแพร่แล้ว" } },
     ],
@@ -62,7 +62,7 @@ export const GUIDE: Record<"th" | "en", Guide> = {
     steps: [
       { title: "Subscribe", points: ["Choose a package, transfer to the account shown and attach the slip", "The transfer must be at most 7 days old, match the price and be used once"], link: { href: "/subscription", label: "Open subscription" } },
       { title: "Add a property", points: ["Fill in details, price, location and contact", "Drag photos in, pick a cover and reorder them", "Many properties: import from Excel"], link: { href: "/properties/new", label: "Add property" } },
-      { title: "Connect website accounts", points: ["Enter the username and password for the website (organization owner only)", "Passwords are stored encrypted and never shown again"], link: { href: "/integrations/accounts", label: "Connected accounts" } },
+      { title: "Connect website accounts", points: ["Register on the website yourself first; the system does not do it", "Same login on several websites? Enter it once (organization owner only)", "Passwords are stored encrypted and never shown again"], link: { href: "/integrations/accounts", label: "Connected accounts" } },
       { title: "Create a campaign", points: ["Choose properties and website accounts", "Post now or pick a date and time"], link: { href: "/publishing/new", label: "Create campaign" } },
       { title: "Follow the results", points: ["Watch progress in the publishing queue", "Listing links, daily auto bump and removal are on the published page (where the website supports them)"], link: { href: "/publishing/published", label: "Published listings" } },
     ],

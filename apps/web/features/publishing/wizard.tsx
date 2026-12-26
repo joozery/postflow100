@@ -34,10 +34,11 @@ const toggle = (list: string[], id: string, on: boolean) => (on ? [...list, id] 
 
 export function Wizard({ initialProperties }: { initialProperties: string[] }) {
   const { t, lang } = useI18n();
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(initialProperties.length ? 1 : 0);
   const [search, setSearch] = useState("");
   const [propertyIds, setPropertyIds] = useState<string[]>(initialProperties);
-  const [websiteKeys, setWebsiteKeys] = useState<string[]>([]);
+  // null until touched: then every real website with a connected account is ticked.
+  const [pickedKeys, setWebsiteKeys] = useState<string[] | null>(null);
   const [accountIds, setAccountIds] = useState<string[]>([]);
   const [custom, setCustom] = useState<Record<string, Record<string, string>>>({});
   const [later, setLater] = useState(false);
@@ -48,6 +49,9 @@ export function Wizard({ initialProperties }: { initialProperties: string[] }) {
   const properties = useGet<Page<Property>>(`/properties${query({ q: search, status: "active", pageSize: 100 })}`);
   const websites = useWebsites().data?.items ?? [];
   const accounts = useAccounts().data?.items ?? [];
+  const websiteKeys = pickedKeys ?? websites
+    .filter((w) => !w.isDemo && accounts.some((a) => a.websiteKey === w.key && a.status === "connected"))
+    .map((w) => w.key);
   const usable = accounts.filter((a) => websiteKeys.includes(a.websiteKey) && a.status === "connected");
   // Selections of accounts whose website was unticked afterwards do not count.
   const chosen = accountIds.filter((id) => usable.some((a) => a.id === id));
@@ -75,6 +79,15 @@ export function Wizard({ initialProperties }: { initialProperties: string[] }) {
       setStep(6);
     },
   });
+
+  // With exactly one account per chosen website there is nothing to ask.
+  const obvious = websiteKeys.every((key) => usable.filter((a) => a.websiteKey === key).length === 1);
+  const next = () => {
+    if (step === 1 && obvious) {
+      setAccountIds(usable.map((a) => a.id));
+      setStep(3);
+    } else setStep(step + 1);
+  };
 
   const problem = (code: string) => {
     const [kind, field] = code.split(":");
@@ -134,7 +147,7 @@ export function Wizard({ initialProperties }: { initialProperties: string[] }) {
           <ul>
             {websites.map((w) => (
               <li key={w.key} className={row}>
-                <Checkbox label={w.name} checked={websiteKeys.includes(w.key)} onChange={(v) => setWebsiteKeys((l) => toggle(l, w.key, v))} />
+                <Checkbox label={w.name} checked={websiteKeys.includes(w.key)} onChange={(v) => setWebsiteKeys(toggle(websiteKeys, w.key, v))} />
                 <span className="flex-1">{w.name}</span>
                 {w.isDemo && <DemoBadge />}
               </li>
@@ -225,7 +238,7 @@ export function Wizard({ initialProperties }: { initialProperties: string[] }) {
           ) : (
             <>
               <Button disabled={step === 0} onClick={() => setStep(step - 1)}>{t("common.back")}</Button>
-              {step < 4 && <Button variant="primary" disabled={!ready} onClick={() => setStep(step + 1)}>{t("common.next")}</Button>}
+              {step < 4 && <Button variant="primary" disabled={!ready} onClick={next}>{t("common.next")}</Button>}
               {step === 4 && <Button variant="primary" disabled={!ready} loading={preview.isPending} onClick={() => preview.mutate()}>{t("wizard.preview")}</Button>}
               {step === 5 && <Button variant="primary" disabled={!ready} loading={create.isPending} onClick={() => create.mutate()}>{t(later ? "wizard.confirmSchedule" : "wizard.confirm")}</Button>}
             </>

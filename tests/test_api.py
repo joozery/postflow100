@@ -34,7 +34,15 @@ async def test_client_cannot_set_tenant_fields(owner):
                      json={**PROPERTY, "organizationId": "0" * 24})
 
 
-async def test_roles(http, owner):
+async def test_a_membership_is_for_one_person(owner):
+    error = await owner.call("POST", "/team", expect=402, json={
+        "name": "second", "email": f"second-{owner.email}", "password": "password-123",
+        "role": "agent",
+    })
+    assert error["error"]["code"] == "PLAN_LIMIT"
+
+
+async def test_roles(http, owner, team_plan):
     mine = await make_property(owner, code="ROLE-1")
     for role in ("agent", "viewer"):
         await owner.call("POST", "/team", json={
@@ -184,7 +192,7 @@ async def test_dashboard_analytics_and_management(owner):
     await owner.call("DELETE", f"/categories/{category['id']}")
 
 
-async def test_dashboard_shows_only_what_the_user_may_see(http, make_owner, db, redis):
+async def test_dashboard_shows_only_what_the_user_may_see(http, make_owner, db, redis, team_plan):
     a, b = await make_owner(), await make_owner()
     prop, account = await make_property(a), await make_account(a)
     await a.call("POST", "/campaigns", json={
