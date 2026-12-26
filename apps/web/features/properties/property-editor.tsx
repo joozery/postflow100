@@ -185,7 +185,7 @@ export function PropertyEditor({ property }: { property?: Property }) {
             <div className={grid}>
               {input("contactName", "property.contactName")}
               {input("contactPhone", "property.contactPhone")}
-              {input("contactEmail", "auth.email")}
+              {input("contactEmail", "property.contactEmail")}
               {input("contactLine", "property.lineId")}
             </div>
           </Card>

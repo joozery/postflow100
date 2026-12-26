@@ -10,9 +10,10 @@ TYPES = {"house": "home", "condominium": "condominium", "townhouse": "townhouse"
 RECIPE = SiteRecipe(
     key="market.onlineoops.com", name="OnlineOops (ทดลอง)", trial=True, match_title=True,
     required=("description", "contactPhone"),
-    login_url="https://market.onlineoops.com/post/free",
+    login_url="https://market.onlineoops.com/user/login",
     username_selector="", password_selector="", login_submit_selector="",
-    logged_in_selector="a[href='/post/my-classified']",
+    # "My listings" links are shown to visitors too, over a list of everyone's listings.
+    logged_in_selector="a[href='/user/logout']",
     new_listing_url="https://market.onlineoops.com/post/free",
     fields=(
         F("#postmarketthth-name", "title"),

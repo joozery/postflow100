@@ -23,6 +23,7 @@ RECIPE = SiteRecipe(
         F("#price", "price"),
         F("#phone", "contactPhone"), F("#form1 #email", "contactEmail"),
         F("#lineid", "contactLineId"),
+        F("#form1 [name=checked]", "", "check", fixed="yes"),  # accepts the posting terms
     ),
     submit_selector="#submits",
     success_selector="",  # unknown until a real submission

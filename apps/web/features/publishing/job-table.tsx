@@ -45,6 +45,11 @@ export function JobActions({ job, showLog = true }: { job: Job; showLog?: boolea
       {can.edit && (job.status === "failed" || job.status === "cancelled") && (
         <Button size="sm" onClick={() => action.mutate("retry")} loading={action.isPending}><RotateCcw className="size-3.5" />{t("common.retry")}</Button>
       )}
+      {can.edit && job.status === "failed" && job.errorCode === "SUBMISSION_UNCERTAIN" && (
+        <Confirm title={t("job.notPublishedTitle")} description={t("job.notPublishedHint")} onConfirm={() => action.mutate("not-published")}>
+          <Button size="sm">{t("job.notPublished")}</Button>
+        </Confirm>
+      )}
       {can.edit && !DONE.includes(job.status) && !job.cancelRequested && (
         <Confirm title={t("job.cancelTitle")} onConfirm={() => action.mutate("cancel")}>
           <Button size="sm" variant="ghost" aria-label={t("job.cancel")}><X className="size-3.5" /></Button>

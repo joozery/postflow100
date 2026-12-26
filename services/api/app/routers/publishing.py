@@ -112,6 +112,13 @@ async def retry(job_id: str, db: DB, principal: Editor, request: Request):
     return job_view(doc)
 
 
+@router.post("/jobs/{job_id}/not-published")
+async def not_published(job_id: str, db: DB, principal: Editor, request: Request):
+    doc = await service.not_published(db, request.app.state.redis, principal, job_id)
+    await audit(db, principal, "job.confirmed_not_published", doc["propertyCode"], doc["_id"])
+    return job_view(doc)
+
+
 @router.post("/jobs/{job_id}/cancel")
 async def cancel(job_id: str, db: DB, principal: Editor, request: Request):
     doc = await service.cancel(db, request.app.state.redis, principal, job_id)

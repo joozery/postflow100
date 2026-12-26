@@ -16,6 +16,7 @@ from test_engine import campaign, work
 
 from automation.adapters import registry
 from automation.adapters.browser_site import BrowserSiteAdapter, FormField, SiteRecipe, shrink
+from automation.browser.manager import isolated_context
 from automation.tasks import publish
 from automation.tasks.publish import run_job
 
@@ -267,6 +268,12 @@ async def test_trial_recipe_is_never_submitted_twice(owner, db, redis, site, mon
     assert done["status"] == "failed" and done["errorCode"] == "SUBMISSION_UNCERTAIN"
     assert len(site.listings) == 1
 
+    # Only a person who has looked at the website can release it.
+    released = await owner.call("POST", f"/jobs/{done['id']}/not-published")
+    assert released["status"] == "queued" and released["submissionAttempted"] is False
+    await work(db, redis, owner, job, times=1)
+    assert len(site.listings) == 2
+
 
 async def test_trial_recipe_finds_its_listing_by_title(owner, db, redis, site, monkeypatch):
     adapter = registry.ADAPTERS["testsite"]
@@ -276,3 +283,23 @@ async def test_trial_recipe_finds_its_listing_by_title(owner, db, redis, site, m
     done = await work(db, redis, owner, await campaign(owner, prop, account))
     assert done["status"] == "success" and done["publishedUrl"].endswith("/ad/0")
     assert len(site.listings) == 1
+
+
+async def test_a_choice_cleared_by_a_late_reload_is_made_again():
+    recipe = SiteRecipe(
+        key="late", name="late", login_url="", username_selector="", password_selector="",
+        login_submit_selector="", logged_in_selector="", new_listing_url="",
+        fields=(FormField("#kind", "propertyType", "pick"),), submit_selector="",
+        success_selector="", my_listings_url="", listing_link_selector="")
+    async with isolated_context(None, 5_000) as context:
+        page = await context.new_page()
+        # `active` counts running requests, as jQuery's does; the reload lands after the choice.
+        await page.set_content("""<select id=kind><option value=''>-<option value=7>condo</select>
+            <script>
+            window.jQuery = Object.assign(() => ({trigger() { return this }}), {active: 1})
+            kind.addEventListener('change', () => setTimeout(() => {
+                if (jQuery.active) { kind.value = ''; jQuery.active = 0 }
+            }, 300))
+            </script>""")
+        await BrowserSiteAdapter(recipe, 5_000).fill_form(page, {"propertyType": "condo"}, [])
+        assert await page.input_value("#kind") == "7"

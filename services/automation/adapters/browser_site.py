@@ -296,6 +296,7 @@ class BrowserSiteAdapter(WebsiteAdapter):
         recipe = self.recipe
         for selector in recipe.before_form:
             await page.click(selector)
+        picked: list[tuple[str, str, str]] = []
         for form in recipe.fields:
             value = form.fixed or str(payload.get(form.source) or "")
             if not value:
@@ -306,7 +307,8 @@ class BrowserSiteAdapter(WebsiteAdapter):
             if form.kind == "select":
                 await page.select_option(form.selector, value)
             elif form.kind == "pick":
-                await self._pick(page, form.selector, value)
+                picked.append((form.selector, value,
+                               await self._pick(page, form.selector, value)))
             elif form.kind == "tinymce":  # `selector` is the textarea id
                 name = form.selector.lstrip("#")
                 await page.wait_for_function("n => window.tinymce?.get(n)?.initialized", arg=name)
@@ -337,9 +339,24 @@ class BrowserSiteAdapter(WebsiteAdapter):
             await page.wait_for_function(
                 "([s, n]) => document.querySelectorAll(s).length >= n",
                 arg=[recipe.image_uploaded_selector, len(images)], timeout=180_000)
+        await self._keep_picks(page, picked)
+
+    async def _keep_picks(self, page: Page, picked: list[tuple[str, str, str]]) -> None:
+        """A dependent list can load twice, and the second load clears what was chosen."""
+        for _ in range(3):
+            with contextlib.suppress(PlaywrightError):
+                await page.wait_for_function("() => !window.jQuery?.active", timeout=10_000)
+            lost = [(selector, value) for selector, value, chosen in picked
+                    if await page.input_value(selector) != chosen]
+            if not lost:
+                return
+            for selector, value in lost:
+                await self._pick(page, selector, value)
+        raise TransientError("The website keeps clearing a chosen option")
 
     @staticmethod
-    async def _pick(page: Page, selector: str, value: str) -> None:
+    async def _pick(page: Page, selector: str, value: str) -> str:
+        """Returns the value of the chosen option."""
         """A styled drop-down hides the real one, so choose on it directly by value or text."""
         # Lists of districts are often loaded after the province is chosen.
         with contextlib.suppress(PlaywrightError):
@@ -350,17 +367,18 @@ class BrowserSiteAdapter(WebsiteAdapter):
             const all = [...box.options]
             let found = all.filter(o => o.value === wanted)
             if (!found.length) found = all.filter(o => bare(o.text) === bare(wanted))
-            if (found.length !== 1) return false  // none, or the same name in two places
+            if (found.length !== 1) return null  // none, or the same name in two places
             const option = found[0]
             box.value = option.value
             box.dispatchEvent(new Event('change', {bubbles: true}))
             window.jQuery?.(box).trigger('change').selectpicker?.('refresh')
             window.jQuery?.(box).trigger('depdrop:change')  // dependent lists on some sites
-            return true
+            return option.value
         }""", value)
-        if not chosen:
+        if chosen is None:
             # Guessing a district would list the property in the wrong place.
             raise PermanentError(f"The website has no single choice called {value!r}")
+        return chosen
 
     async def create_listing(
         self, ctx: Context, payload: dict, images: list[str], idempotency_key: str

@@ -222,6 +222,24 @@ async def retry(db: Database, redis: Redis, principal: Principal, job_id: str) -
     return updated
 
 
+async def not_published(db: Database, redis: Redis, principal: Principal, job_id: str) -> Doc:
+    """A person looked at the website and the listing is not there: submitting again is safe."""
+    job = await get_job(db, principal, job_id)
+    if job.get("errorCode") != "SUBMISSION_UNCERTAIN":
+        raise ApiError(409, "INVALID_STATE", "Only an unverified submission can be confirmed")
+    try:
+        updated = await _transition(
+            db, redis, principal, job, ["failed"],
+            {**_requeue_fields("Confirmed by user: not on the website"), "attempts": 0,
+             "submissionAttempted": False,
+             "activeKey": f"{job['propertyId']}:{job['websiteAccountId']}"},
+        )
+    except DuplicateKeyError as exc:
+        raise ApiError(409, "IN_PROGRESS", "Another job for this target is running") from exc
+    await enqueue(updated["_id"])
+    return updated
+
+
 async def verification_done(db: Database, redis: Redis, principal: Principal, job_id: str) -> Doc:
     job = await get_job(db, principal, job_id)
     if await db.publishing_jobs.count_documents(
