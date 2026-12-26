@@ -8,7 +8,7 @@ import { Providers } from "./providers";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const thai = Noto_Sans_Thai({ subsets: ["thai"], variable: "--font-thai" });
 
-export const metadata: Metadata = { title: "POST100", description: "ระบบจัดการและเผยแพร่ประกาศอสังหาริมทรัพย์" };
+export const metadata: Metadata = { title: "100Web", description: "ระบบจัดการและเผยแพร่ประกาศอสังหาริมทรัพย์" };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const lang = (await cookies()).get("lang")?.value === "en" ? "en" : "th";

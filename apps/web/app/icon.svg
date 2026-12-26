@@ -1,5 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
-  <rect width="40" height="40" rx="11" fill="#2563eb"/>
-  <path fill="#fff" fill-rule="evenodd" d="M9 33V7h12a11 11 0 0 1 0 22h-5v4zm6-16v6h11v-6l-5.5-5z"/>
-  <path fill="#2563eb" d="M19 20h3v3h-3z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+  <rect width="300" height="300" rx="72" fill="#02142c"/>
+  <linearGradient id="blue"><stop stop-color="#0034d8"/><stop offset=".46" stop-color="#017aff"/><stop offset="1" stop-color="#65d6ff"/></linearGradient>
+  <g fill="url(#blue)">
+    <path fill-rule="evenodd" d="M19 207 59 127 36 134 57 99 109 88 64 200Z
+      M79 169C87 115 142 72 179 108L136 134C105 144 102 186 136 172C156 164 161 137 145 134L183 115 186 125C207 91 245 87 264 107L218 134C187 146 185 185 217 172C237 163 244 138 228 134L269 114C300 178 187 249 169 177C139 219 80 216 79 169Z"/>
+  </g>
 </svg>
