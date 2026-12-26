@@ -373,7 +373,6 @@
   "billing.feature.listings": "Manage properties and photos",
   "billing.feature.publish": "Publish and schedule posts",
   "billing.feature.bump": "Daily automatic bump",
-  "billing.feature.team": "Team members with roles",
   "billing.trial": "Test",
   "error.SLIP_BUSY": "The slip checker is still busy with that request. Try again shortly",
   "captcha.alt": "CAPTCHA from the destination website",
@@ -401,5 +400,9 @@
   "accounts.sharedPassword": "Password",
   "accounts.sharedConnect": "Connect {total} websites",
   "accounts.sharedProgress": "Signing in {current}/{total}: {name}",
-  "accounts.sharedDone": "Connected {ok} of {total} websites"
+  "accounts.sharedDone": "Connected {ok} of {total} websites",
+  "billing.coupon": "Coupon code",
+  "billing.couponApply": "Apply",
+  "billing.couponApplied": "Coupon {code} applied. Transfer the discounted amount",
+  "billing.couponInvalid": "This coupon cannot be used"
 }

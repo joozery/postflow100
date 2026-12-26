@@ -6,18 +6,19 @@ import { useState } from "react";
 import { BankLogo } from "@/components/ui/bank-logo";
 import { Button } from "@/components/ui/button";
 import { Grid, Loader } from "@/components/ui/data";
+import { Input } from "@/components/ui/form";
 import { Card, PageHeader, StatusBadge, table } from "@/components/ui/misc";
 import { toast } from "@/components/ui/toast";
 import { useAction } from "@/hooks/use-action";
-import { useCan } from "@/hooks/use-api";
-import { api } from "@/lib/api";
+import { useCan, useGet } from "@/hooks/use-api";
+import { api, query } from "@/lib/api";
 import { findBank, formatAccount } from "@/lib/banks";
 import { formatDate, formatNumber } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import type { Billing } from "@/types";
 import { SlipUpload } from "./slip-upload";
 
-const INCLUDED = ["billing.feature.listings", "billing.feature.publish", "billing.feature.bump", "billing.feature.team"];
+const INCLUDED = ["billing.feature.listings", "billing.feature.publish", "billing.feature.bump"];
 
 export function Subscription() {
   return <Loader<Billing> path="/billing">{(data) => <Membership data={data} />}</Loader>;
@@ -37,17 +38,23 @@ function Membership({ data }: { data: Billing }) {
   const { manage } = useCan();
   const [months, setMonths] = useState(data.options[0]?.months ?? 1);
   const [slip, setSlip] = useState<File | null>(null);
+  const [typed, setTyped] = useState("");
+  const [applied, setApplied] = useState("");
+  const quote = useGet<Billing>(`/billing${query({ coupon: applied })}`, { enabled: !!applied });
+  const coupon = applied ? (quote.data?.coupon ?? "") : "";
+  const options = coupon && quote.data ? quote.data.options : data.options;
   const send = useAction(async (file: File) => {
     const body = new FormData();
     body.set("file", file);
     body.set("months", String(months));
+    body.set("coupon", coupon);
     await api("/billing/payments", { method: "POST", body });
     setSlip(null);
   });
 
   const info = data.paymentInfo;
   const bank = findBank(info.bankCode);
-  const chosen = data.options.find((o) => o.months === months) ?? data.options[0];
+  const chosen = options.find((o) => o.months === months) ?? options[0];
   const pending = data.payments.some((p) => p.status === "pending");
   const StateIcon = data.active ? BadgeCheck : pending ? Clock : Lock;
 
@@ -84,7 +91,7 @@ function Membership({ data }: { data: Billing }) {
           <Step number={1} title={t("billing.choose")} />
           <fieldset className="grid gap-3 sm:grid-cols-2">
             <legend className="sr-only">{t("billing.choose")}</legend>
-            {data.options.map((o) => (
+            {options.map((o) => (
               <label key={o.months} className={clsx("relative cursor-pointer rounded-xl border-2 p-4 focus-within:ring-2 focus-within:ring-primary", months === o.months ? "border-primary bg-blue-50" : "border-line hover:border-slate-300")}>
                 <input type="radio" name="package" className="sr-only" checked={months === o.months} onChange={() => setMonths(o.months)} />
                 <span className={clsx("absolute top-3 right-3 flex size-5 items-center justify-center rounded-full border", months === o.months ? "border-primary bg-primary text-white" : "border-line bg-surface")} aria-hidden>
@@ -92,10 +99,22 @@ function Membership({ data }: { data: Billing }) {
                 </span>
                 <span className="block font-medium">{t(o.months ? "billing.months" : "billing.trial", { months: o.months })}</span>
                 <span className="mt-1 block text-3xl font-bold">฿{formatNumber(o.priceThb, lang)}</span>
+                {o.fullPriceThb !== undefined && o.fullPriceThb > o.priceThb && (
+                  <span className="block text-sm text-muted line-through">฿{formatNumber(o.fullPriceThb, lang)}</span>
+                )}
                 <span className="text-xs text-muted">{t("billing.perDays", { days: o.days })}</span>
               </label>
             ))}
           </fieldset>
+          <form className="mt-4 flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); setApplied(typed.trim()); }}>
+            <Input className="max-w-52 uppercase" value={typed} maxLength={40} onChange={(e) => setTyped(e.target.value)} placeholder={t("billing.coupon")} aria-label={t("billing.coupon")} />
+            <Button type="submit" disabled={!typed.trim()} loading={quote.isFetching}>{t("billing.couponApply")}</Button>
+            {applied && quote.data && !quote.isFetching && (
+              <p role="status" className={clsx("text-sm", coupon ? "text-success" : "text-error")}>
+                {coupon ? t("billing.couponApplied", { code: coupon }) : t("billing.couponInvalid")}
+              </p>
+            )}
+          </form>
           <ul className="mt-5 grid gap-2 border-t border-line pt-4 sm:grid-cols-2">
             {INCLUDED.map((key) => (
               <li key={key} className="flex items-start gap-2"><Check className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />{t(key)}</li>

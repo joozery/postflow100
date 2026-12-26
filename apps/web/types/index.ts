@@ -35,9 +35,10 @@ export interface Payment {
 }
 
 export interface Billing {
+  coupon: string | null;
   active: boolean;
   expiresAt: string | null;
-  options: { months: number; days: number; priceThb: number }[];
+  options: { months: number; days: number; priceThb: number; fullPriceThb?: number }[];
   paymentInfo: Partial<PaymentInfo>;
   payments: Payment[];
 }

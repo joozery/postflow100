@@ -145,3 +145,24 @@ async def test_same_slip_cannot_be_sent_again(make_owner, db, monkeypatch):
     monkeypatch.setattr(slipcheck, "check", conflicted)
     assert (await slip(other, expect=422))["error"]["code"] == "SLIP_BUSY"
     assert not (await other.call("GET", "/billing"))["payments"]
+
+
+async def test_coupon_sets_the_monthly_price(make_owner, db):
+    await db.coupons.delete_many({})
+    await db.coupons.insert_many([
+        {"code": "NINE", "monthlyPriceThb": 900, "active": True, "expiresAt": None},
+        {"code": "OFF", "monthlyPriceThb": 1, "active": False, "expiresAt": None},
+    ])
+    user = await make_owner(paid=False)
+    quoted = await user.call("GET", "/billing?coupon=nine")
+    assert quoted["coupon"] == "NINE"
+    # 12 months already costs less than 12 x 900, so it is left alone.
+    assert [o["priceThb"] for o in quoted["options"]] == [900, 5400, 10_000]
+    assert (await user.call("GET", "/billing?coupon=OFF"))["coupon"] is None
+
+    slip = {"file": ("s.jpg", unique_jpeg(), "image/jpeg")}
+    await user.call("POST", "/billing/payments", expect=422,
+                    data={"months": "1", "coupon": "OFF"}, files=slip)
+    paid = await user.call("POST", "/billing/payments",
+                           data={"months": "1", "coupon": "NINE"}, files=slip)
+    assert (paid["amountThb"], paid["coupon"], paid["days"]) == (900, "NINE", 30)

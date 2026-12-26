@@ -62,6 +62,7 @@ INDEXES: dict[str, list[IndexModel]] = {
     "automation_logs": [ix("jobId", "createdAt"), ix(*ORG_CREATED)],
     "notifications": [ix(ORG, "userId", "-createdAt")],
     "subscriptions": [ix(ORG, unique=True)],
+    "coupons": [IndexModel([("code", 1)], unique=True)],
     "payments": [
         ix(ORG, "-createdAt"), ix("status", "createdAt"),
         ix("transRef", unique=True, partialFilterExpression={"transRef": {"$type": "string"}}),

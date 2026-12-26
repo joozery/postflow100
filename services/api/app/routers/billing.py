@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Form, UploadFile
+from fastapi import APIRouter, Form, Query, UploadFile
 from pydantic import Field
 
 from app.database.mongo import now, serialize
@@ -19,7 +19,8 @@ class PaymentInfoIn(Schema):
 
 
 @router.get("/billing")
-async def overview(db: DB, principal: Auth):
+async def overview(db: DB, principal: Auth, coupon: str = Query("", max_length=40)):
+    found = await service.coupon(db, coupon)
     plan = await service.plan(db)
     sub = await db.subscriptions.find_one({"organizationId": principal.organization_id})
     history = await repo(db, principal, "payments").collection.find(
@@ -28,16 +29,18 @@ async def overview(db: DB, principal: Auth):
     return {
         "active": await service.is_active(db, principal.organization_id),
         "expiresAt": serialize((sub or {}).get("currentPeriodEnd")),
-        "options": plan["options"],
+        "options": service.priced(plan["options"], found),
+        "coupon": found["code"] if found else None,
         "paymentInfo": await service.payment_info(db),
         "payments": [service.view(p) for p in history],
     }
 
 
 @router.post("/billing/payments", status_code=201)
-async def submit(file: UploadFile, db: DB, principal: Owner, months: int = Form(1)):
+async def submit(file: UploadFile, db: DB, principal: Owner, months: int = Form(1),
+                 coupon: str = Form("", max_length=40)):
     data = await file.read(service.MAX_SLIP_BYTES + 1)
-    payment = await service.submit(db, principal, data, file.content_type or "", months)
+    payment = await service.submit(db, principal, data, file.content_type or "", months, coupon)
     await audit(db, principal, "billing.slip_submitted", f"{payment['amountThb']} THB")
     return payment
 

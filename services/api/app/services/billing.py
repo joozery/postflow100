@@ -43,6 +43,28 @@ async def plan(db: Database) -> Doc:
     return doc
 
 
+async def coupon(db: Database, code: str) -> Doc | None:
+    """A code that is switched on and not past its end date. Case does not matter."""
+    code = code.strip().upper()
+    if not code:
+        return None
+    return await db.coupons.find_one({
+        "code": code, "active": True,
+        "$or": [{"expiresAt": None}, {"expiresAt": {"$gt": now()}}],
+    })
+
+
+def priced(options: list[dict], found: Doc | None) -> list[dict]:
+    """A coupon sets the price of a month; it never makes a package dearer."""
+    if not found:
+        return options
+    return [
+        {**o, "priceThb": min(o["priceThb"], found["monthlyPriceThb"] * o["months"]),
+         "fullPriceThb": o["priceThb"]} if o["months"] else o
+        for o in options
+    ]
+
+
 async def payment_info(db: Database) -> dict:
     doc = await db.system_settings.find_one({"key": PAYMENT_SETTING})
     return doc["value"] if doc else {}
@@ -56,14 +78,18 @@ def view(payment: Doc, with_slip: bool = False) -> dict:
 
 
 async def submit(
-    db: Database, principal: Principal, data: bytes, content_type: str, months: int
+    db: Database, principal: Principal, data: bytes, content_type: str, months: int, code: str = "",
 ) -> dict:
     if len(data) > MAX_SLIP_BYTES:
         raise ApiError(422, "FILE_TOO_LARGE", "The slip is larger than 5 MB")
     if content_type not in FORMATS or not inspect_image(data, content_type):
         raise ApiError(422, "INVALID_IMAGE", "Attach the slip as a JPG, PNG or WebP image")
-    # Only the length comes from the client; price and days come from the server.
-    option = next((o for o in (await plan(db))["options"] if o["months"] == months), None)
+    # Only the length and the code come from the client; price and days come from the server.
+    found = await coupon(db, code)
+    if code.strip() and not found:
+        raise ApiError(422, "COUPON_INVALID", "This coupon cannot be used")
+    offered = priced((await plan(db))["options"], found)
+    option = next((o for o in offered if o["months"] == months), None)
     if not option:
         raise ApiError(422, "VALIDATION_ERROR", "Choose one of the offered packages")
     # Our own guard comes first: it needs no API call and works when Slip2Go is down.
@@ -84,6 +110,7 @@ async def submit(
         # The admin compares the amount with the slip.
         "months": months, "amountThb": option["priceThb"], "days": option["days"],
         "slipKey": key, "slipHash": digest, "slipCheck": checked.code,
+        "coupon": found["code"] if found else None,
         # Unique, so one transfer can never pay twice. Absent when unknown.
         **({"transRef": checked.trans_ref} if checked.trans_ref else {}),
         "status": "pending", "submittedBy": principal.user_id, "reviewedAt": None,

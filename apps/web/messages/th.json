@@ -373,7 +373,6 @@
   "billing.feature.listings": "จัดการทรัพย์และรูปภาพ",
   "billing.feature.publish": "เผยแพร่และตั้งเวลาโพสต์",
   "billing.feature.bump": "ดันประกาศอัตโนมัติวันละครั้ง",
-  "billing.feature.team": "ทำงานเป็นทีม แยกสิทธิ์ได้",
   "billing.trial": "ทดสอบระบบ",
   "error.SLIP_BUSY": "ระบบตรวจสลิปกำลังประมวลผล กรุณารอสักครู่แล้วลองใหม่",
   "captcha.alt": "รูป CAPTCHA จากเว็บปลายทาง",
@@ -401,5 +400,9 @@
   "accounts.sharedPassword": "รหัสผ่าน",
   "accounts.sharedConnect": "เชื่อมต่อ {total} เว็บ",
   "accounts.sharedProgress": "กำลังลองล็อกอิน {current}/{total}: {name}",
-  "accounts.sharedDone": "เชื่อมต่อสำเร็จ {ok} จาก {total} เว็บ"
+  "accounts.sharedDone": "เชื่อมต่อสำเร็จ {ok} จาก {total} เว็บ",
+  "billing.coupon": "รหัสคูปอง",
+  "billing.couponApply": "ใช้คูปอง",
+  "billing.couponApplied": "ใช้คูปอง {code} แล้ว ยอดโอนเป็นราคาหลังลด",
+  "billing.couponInvalid": "คูปองนี้ใช้ไม่ได้"
 }
