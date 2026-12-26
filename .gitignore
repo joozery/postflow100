@@ -22,3 +22,6 @@ POST-ASSETS*/
 website_list.xls
 export_id_pw.xls
 *.xls
+
+# Real property files used for testing.
+เทสไดฟ/

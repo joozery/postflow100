@@ -49,7 +49,9 @@ async def presign(db: Database, principal: Principal, property_id, body) -> dict
 def inspect_image(data: bytes, content_type: str) -> tuple[int, int] | None:
     try:
         with Image.open(io.BytesIO(data)) as img:
-            if img.format != FORMATS[content_type] or img.width * img.height > MAX_PIXELS:
+            # DJI drones and some phones put a preview inside the JPEG; Pillow calls that MPO.
+            actual = "JPEG" if img.format == "MPO" else img.format
+            if actual != FORMATS[content_type] or img.width * img.height > MAX_PIXELS:
                 return None
             img.verify()
             return img.width, img.height

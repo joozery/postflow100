@@ -1,9 +1,13 @@
 from app.database.mongo import Database, now
 from automation.adapters.base import WebsiteAdapter
+from automation.adapters.browser_site import BrowserSiteAdapter
 from automation.adapters.demo_website import DemoWebsiteAdapter
+from automation.sites import besthomecondo
 
 # Only implemented and tested integrations belong here.
-ADAPTERS: dict[str, WebsiteAdapter] = {a.key: a for a in [DemoWebsiteAdapter()]}
+ADAPTERS: dict[str, WebsiteAdapter] = {
+    a.key: a for a in [DemoWebsiteAdapter(), BrowserSiteAdapter(besthomecondo.RECIPE)]
+}
 
 
 def get_adapter(key: str) -> WebsiteAdapter | None:

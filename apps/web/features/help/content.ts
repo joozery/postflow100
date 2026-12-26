@@ -22,7 +22,7 @@ export interface Guide {
 export const GUIDE: Record<"th" | "en", Guide> = {
   th: {
     intro: "กรอกข้อมูลทรัพย์ครั้งเดียว แล้วให้ระบบนำไปลงประกาศในหลายเว็บแทนคุณ ระบบทำงานบนเซิร์ฟเวอร์ ปิดคอมพิวเตอร์ได้",
-    notice: "ตอนนี้โพสต์อัตโนมัติได้เฉพาะเว็บจำลอง (เดโม) สำหรับทดลองใช้ เว็บจริงกำลังทยอยเพิ่ม ดูสถานะได้ที่หน้าเว็บไซต์ที่รองรับ",
+    notice: "ตอนนี้โพสต์เว็บจริงได้ที่ besthomecondo.com (เฉพาะกรุงเทพฯ และจังหวัดใกล้เคียง) และมีเว็บจำลอง (เดโม) สำหรับทดลอง เว็บอื่นกำลังทยอยเพิ่ม ดูสถานะได้ที่หน้าเว็บไซต์ที่รองรับ",
     stepsTitle: "เริ่มใช้งานใน 5 ขั้นตอน",
     steps: [
       { title: "สมัครแพ็กเกจ", points: ["เลือกแพ็กเกจ โอนเงินเข้าบัญชีที่แสดง แล้วแนบสลิป", "สลิปต้องโอนมาไม่เกิน 7 วัน ยอดตรงกับแพ็กเกจ และใช้ได้ครั้งเดียว"], link: { href: "/subscription", label: "ไปหน้าสมัครสมาชิก" } },
@@ -57,7 +57,7 @@ export const GUIDE: Record<"th" | "en", Guide> = {
   },
   en: {
     intro: "Enter a property once and let the system list it on several websites for you. It runs on the server, so your computer can be off.",
-    notice: "Automatic posting currently works only with the demo (simulated) website. Real websites are being added; see the supported websites page.",
+    notice: "Real posting currently works with besthomecondo.com (Bangkok and nearby provinces), plus a demo website for trying things out. More are being added; see the supported websites page.",
     stepsTitle: "Get started in 5 steps",
     steps: [
       { title: "Subscribe", points: ["Choose a package, transfer to the account shown and attach the slip", "The transfer must be at most 7 days old, match the price and be used once"], link: { href: "/subscription", label: "Open subscription" } },

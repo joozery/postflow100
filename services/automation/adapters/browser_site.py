@@ -59,9 +59,10 @@ def shrink(data: bytes, max_side: int) -> bytes:
 class FormField:
     selector: str
     source: str  # key of the mapped payload
-    kind: str = "fill"  # fill | select | check | ckeditor
+    kind: str = "fill"  # fill | select | pick | check | ckeditor | tinymce
     values: dict[str, str] = field(default_factory=dict)  # our value -> website's value
     fixed: str = ""  # always this value, whatever the property says
+    template: str = ""  # builds the value from several keys, e.g. "{province}-{district}"
 
 
 @dataclass(frozen=True)
@@ -79,9 +80,16 @@ class SiteRecipe:
     success_selector: str  # shown after a successful submission
     my_listings_url: str
     listing_link_selector: str  # links on "my listings"; their text must contain the code
+    login_open_selector: str = ""  # opens the sign-in box, when it is a pop-up
     image_input_selector: str = ""  # one box that takes every image
     image_inputs: tuple[str, ...] = ()  # or one box per image
     max_image_side: int = 1600
+    # For sites that upload each photo as soon as it is chosen: appears once per stored photo.
+    image_uploaded_selector: str = ""
+    # When "my listings" is a table that shows the code outside the link: one row per listing.
+    listing_row_selector: str = ""
+    listings_page_url: str = ""  # further pages, e.g. "https://site/mine/page/{page}/"
+    hide_selector: str = ""  # cookie banners and the like that cover the buttons
     # Renew and delete happen on the listing's own page, e.g. "https://site/ad/{id}".
     listing_url: str = ""
     renew_selector: str = ""
@@ -138,6 +146,9 @@ class BrowserSiteAdapter(WebsiteAdapter):
         response = await page.goto(url)
         if response and response.status == 429:
             raise TransientError("The website asked us to slow down")
+        if self.recipe.hide_selector:
+            await page.add_style_tag(
+                content=f"{self.recipe.hide_selector} {{ display: none !important }}")
         await self._check_challenge(page)
 
     async def _check_challenge(self, page: Page) -> None:
@@ -182,6 +193,8 @@ class BrowserSiteAdapter(WebsiteAdapter):
             page = await self._page(ctx)
             await self._goto(page, recipe.login_url)
             if not await page.locator(recipe.logged_in_selector).count():
+                if recipe.login_open_selector:
+                    await page.locator(recipe.login_open_selector).first.click()
                 await page.fill(recipe.username_selector, ctx.credentials["username"])
                 await page.fill(recipe.password_selector, ctx.credentials["password"])
                 await self._answer_challenge(page, ctx)
@@ -219,9 +232,19 @@ class BrowserSiteAdapter(WebsiteAdapter):
             value = form.fixed or str(payload.get(form.source) or "")
             if not value:
                 continue
+            if form.template:
+                value = form.template.format_map(payload)
             value = form.values.get(value, value)
             if form.kind == "select":
                 await page.select_option(form.selector, value)
+            elif form.kind == "pick":
+                await self._pick(page, form.selector, value)
+            elif form.kind == "tinymce":  # `selector` is the textarea id
+                name = form.selector.lstrip("#")
+                await page.wait_for_function("n => window.tinymce?.get(n)?.initialized", arg=name)
+                await page.evaluate(
+                    "([n, v]) => { const e = tinymce.get(n); e.setContent(v); e.save() }",
+                    [name, html.escape(value).replace("\n", "<br>")])
             elif form.kind == "check":
                 await page.check(form.selector)
             elif form.kind == "ckeditor":  # a rich text box; `selector` is the textarea id
@@ -237,12 +260,39 @@ class BrowserSiteAdapter(WebsiteAdapter):
             await page.set_input_files(recipe.image_input_selector, images)
         for selector, path in zip(recipe.image_inputs, images, strict=False):
             await page.set_input_files(selector, path)
+        if images and recipe.image_uploaded_selector:
+            # Submitting before every upload has finished would publish with photos missing.
+            await page.wait_for_function(
+                "([s, n]) => document.querySelectorAll(s).length >= n",
+                arg=[recipe.image_uploaded_selector, len(images)], timeout=180_000)
+
+    @staticmethod
+    async def _pick(page: Page, selector: str, value: str) -> None:
+        """A styled drop-down hides the real one, so choose on it directly by value or text."""
+        chosen = await page.eval_on_selector(selector, """(box, wanted) => {
+            const all = [...box.options]
+            let found = all.filter(o => o.value === wanted)
+            if (!found.length) found = all.filter(o => o.text.trim() === wanted)
+            if (found.length !== 1) return false  // none, or the same name in two places
+            const option = found[0]
+            box.value = option.value
+            box.dispatchEvent(new Event('change', {bubbles: true}))
+            window.jQuery?.(box).trigger('change').selectpicker?.('refresh')
+            return true
+        }""", value)
+        if not chosen:
+            # Guessing a district would list the property in the wrong place.
+            raise PermanentError(f"The website has no single choice called {value!r}")
 
     async def create_listing(
         self, ctx: Context, payload: dict, images: list[str], idempotency_key: str
     ) -> Listing:
         recipe = self.recipe
         try:
+            # Listed by hand or by an earlier attempt: record it instead of posting it twice.
+            if recipe.listing_row_selector and (
+                    existing := await self.find_listing(ctx, idempotency_key)):
+                return existing
             page = await self._page(ctx)
             await self._goto(page, recipe.new_listing_url)
             await self.fill_form(page, payload, images)
@@ -264,16 +314,27 @@ class BrowserSiteAdapter(WebsiteAdapter):
         return found
 
     async def find_listing(self, ctx: Context, idempotency_key: str) -> Listing | None:
-        """Only the first page of "my listings" is read: newest listings come first."""
+        """Newest listings come first; older pages are read when the recipe can reach them."""
+        recipe = self.recipe
         page = await self._page(ctx)
-        await self._goto(page, self.recipe.my_listings_url)
-        if not await page.locator(self.recipe.logged_in_selector).count():
-            raise TransientError("Signed out while verifying")
-        link = page.locator(self.recipe.listing_link_selector).filter(has_text=self._code(ctx))
-        if not await link.count():
-            return None
-        url = urljoin(page.url, await link.first.get_attribute("href") or "")
-        return Listing(url.rstrip("/").rsplit("/", 1)[-1], url)
+        urls = [recipe.my_listings_url]
+        if recipe.listings_page_url:
+            urls += [recipe.listings_page_url.format(page=n) for n in range(2, 11)]
+        for url in urls:
+            await self._goto(page, url)
+            if not await page.locator(recipe.logged_in_selector).count():
+                raise TransientError("Signed out while verifying")
+            if recipe.listing_row_selector:
+                rows = page.locator(recipe.listing_row_selector)
+                if not await rows.count():
+                    break  # past the last page
+                link = rows.filter(has_text=self._code(ctx)).locator(recipe.listing_link_selector)
+            else:
+                link = page.locator(recipe.listing_link_selector).filter(has_text=self._code(ctx))
+            if await link.count():
+                found = urljoin(page.url, await link.first.get_attribute("href") or "")
+                return Listing(found.rstrip("/").rsplit("/", 1)[-1], found)
+        return None
 
     async def _listing_page(self, ctx: Context, external_id: str) -> Page | None:
         """The listing's page, or None when the website says it no longer exists."""
