@@ -1,0 +1,55 @@
+[project]
+name = "post100-services"
+version = "0.1.0"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.32",
+  "pydantic>=2.9",
+  "pydantic-settings>=2.6",
+  "email-validator>=2.2",
+  "pymongo>=4.10",
+  "redis>=5.2",
+  "celery>=5.4",
+  "pyjwt>=2.10",
+  "argon2-cffi>=23.1",
+  "cryptography>=43",
+  "boto3>=1.35",
+  "pillow>=11",
+  "openpyxl>=3.1",
+  "python-multipart>=0.0.17",
+  "playwright>=1.49",
+  "httpx>=0.28",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=0.24", "httpx>=0.28", "ruff>=0.8", "mypy>=1.13"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["api", "."]
+testpaths = ["../tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+
+[tool.ruff]
+line-length = 100
+src = ["api", "."]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC", "S"]
+# S101: asserts are only used for type narrowing.
+ignore = ["B008", "S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"../tests/*" = ["S"]
+
+[tool.mypy]
+python_version = "3.12"
+mypy_path = "api:."
+explicit_package_bases = true
+check_untyped_defs = true
+ignore_missing_imports = true

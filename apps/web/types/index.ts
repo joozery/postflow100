@@ -1,0 +1,210 @@
+export type Role = "owner" | "agent" | "viewer";
+
+export interface Page<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface Me {
+  id: string;
+  name: string;
+  email: string;
+  role: Role;
+  isSuperAdmin: boolean;
+  organization: { id: string; name: string };
+  plan: string;
+  subscriptionActive: boolean;
+}
+
+export interface PaymentInfo {
+  accountName: string;
+  promptpayId: string;
+  bankCode: string;
+  accountNumber: string;
+}
+
+export interface Payment {
+  id: string;
+  amountThb: number;
+  months?: number;
+  slipCheck?: string;
+  status: "pending" | "approved" | "rejected";
+  createdAt: string;
+}
+
+export interface Billing {
+  active: boolean;
+  expiresAt: string | null;
+  options: { months: number; days: number; priceThb: number }[];
+  paymentInfo: Partial<PaymentInfo>;
+  payments: Payment[];
+}
+
+export interface PropertyImage {
+  id: string;
+  url: string;
+  filename: string;
+  order: number;
+  isCover: boolean;
+  size: number;
+}
+
+export interface Property {
+  id: string;
+  code: string;
+  status: "draft" | "active" | "archived";
+  title?: string;
+  description?: string;
+  propertyType?: string;
+  listingType?: "sale" | "rent";
+  salePrice?: number | null;
+  rentalPrice?: number | null;
+  province?: string;
+  district?: string;
+  subdistrict?: string;
+  postalCode?: string;
+  address?: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  bedrooms?: number | null;
+  bathrooms?: number | null;
+  parkingSpaces?: number | null;
+  landArea?: number | null;
+  usableArea?: number | null;
+  floorNumber?: number | null;
+  facilities?: string[];
+  nearbyLocations?: { name: string; distanceKm?: number | null }[];
+  contact?: { name: string; phone: string; email: string; lineId: string } | null;
+  categoryId?: string | null;
+  assignedAgentId?: string | null;
+  updatedAt: string;
+  coverUrl?: string | null;
+  publishing?: { success: number; total: number };
+  images?: PropertyImage[];
+  missingForPublish?: string[];
+}
+
+export type JobStatus =
+  | "draft" | "scheduled" | "queued" | "processing" | "authenticating" | "uploading_images"
+  | "publishing" | "verification_required" | "success" | "failed" | "cancelled";
+
+export interface Job {
+  id: string;
+  campaignId: string;
+  propertyId: string;
+  propertyCode: string;
+  propertyTitle: string;
+  accountLabel: string;
+  websiteName: string;
+  websiteKey: string;
+  action: "publish" | "update" | "renew" | "delete";
+  status: JobStatus;
+  progress: number;
+  attempts: number;
+  message: string;
+  errorCode: string | null;
+  publishedUrl?: string;
+  scheduledAt: string | null;
+  startedAt: string | null;
+  finishedAt: string | null;
+  createdAt: string;
+  cancelRequested: boolean;
+}
+
+export interface JobList extends Page<Job> {
+  summary: Partial<Record<JobStatus, number>>;
+}
+
+export interface Listing {
+  id: string;
+  propertyCode: string;
+  propertyTitle: string;
+  websiteName: string;
+  accountLabel: string;
+  url: string;
+  externalId: string;
+  publishedAt: string;
+  renewedAt: string | null;
+  autoRenew?: boolean;
+}
+
+export interface FieldSpec {
+  name: string;
+  label: string;
+  kind: "text" | "password" | "select";
+  required: boolean;
+  options: string[];
+}
+
+export interface Website {
+  key: string;
+  name: string;
+  method: string;
+  isDemo: boolean;
+  capabilities: string[];
+  rateLimitPerMinute: number;
+  credentialFields: FieldSpec[];
+  settingFields: FieldSpec[];
+  customFields: FieldSpec[];
+}
+
+export interface Account {
+  id: string;
+  websiteKey: string;
+  label: string;
+  status: "pending" | "connected" | "error" | "verification_required";
+  lastCheckedAt: string | null;
+  lastError: string | null;
+  createdAt: string;
+}
+
+export interface Member {
+  id: string;
+  userId: string;
+  role: Role;
+  name: string;
+  email: string;
+}
+
+export interface Notification {
+  id: string;
+  kind: JobStatus;
+  title: string;
+  message: string;
+  link: string;
+  readAt: string | null;
+  createdAt: string;
+}
+
+export interface Activity {
+  id: string;
+  userName: string;
+  action: string;
+  target: string;
+  createdAt: string;
+}
+
+export interface DailyCount {
+  date: string;
+  success: number;
+  failed: number;
+}
+
+export interface Dashboard {
+  kpis: {
+    properties: number;
+    publishedProperties: number;
+    activeJobs: number;
+    successful: number;
+    failed: number;
+    connectedWebsites: number;
+  };
+  recentProperties: Property[];
+  activeJobs: Job[];
+  accounts: Account[];
+  chart: DailyCount[];
+  activity: Activity[];
+  upcoming: Job[];
+}

@@ -1,0 +1,82 @@
+x-backend: &backend
+  env_file: .env
+  environment: &backend-env
+    ENVIRONMENT: ${DOCKER_ENVIRONMENT:-production}
+    MONGODB_URL: mongodb://post100:${MONGO_ROOT_PASSWORD}@mongo:27017/?authSource=admin
+    REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+    PUBLIC_API_URL: ${PUBLIC_URL:-http://localhost:8080}
+    CORS_ORIGINS: ${PUBLIC_URL:-http://localhost:8080}
+    LOCAL_STORAGE_DIR: /data/storage
+  volumes:
+    - storage:/data/storage
+  depends_on:
+    mongo: { condition: service_healthy }
+    redis: { condition: service_healthy }
+  restart: unless-stopped
+
+services:
+  # MongoDB and Redis publish no ports: they are reachable only inside this network.
+  mongo:
+    image: mongo:8.0
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: post100
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?run scripts/setup_env.py}
+    volumes: [mongo:/data/db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?run scripts/setup_env.py}"]
+    volumes: [redis:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "--no-auth-warning", "ping"]
+      interval: 10s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    <<: *backend
+    build: { context: ., dockerfile: infrastructure/docker/services.Dockerfile, target: api }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8100/health/ready')"]
+      interval: 10s
+      retries: 10
+
+  worker:
+    <<: *backend
+    build: { context: ., dockerfile: infrastructure/docker/services.Dockerfile, target: worker }
+    shm_size: 1gb
+
+  beat:
+    <<: *backend
+    build: { context: ., dockerfile: infrastructure/docker/services.Dockerfile, target: api }
+    command: ["celery", "-A", "automation.workers.celery_app", "beat", "--loglevel=warning", "--schedule", "/tmp/celerybeat-schedule"]
+
+  web:
+    build: { context: ., dockerfile: infrastructure/docker/web.Dockerfile }
+    environment:
+      AUTH_SECRET: ${AUTH_SECRET:?run scripts/setup_env.py}
+      AUTH_URL: ${PUBLIC_URL:-http://localhost:8080}
+      AUTH_TRUST_HOST: "true"
+      API_INTERNAL_URL: http://api:8100
+      API_TOKEN_SECRET: ${API_TOKEN_SECRET}
+      INTERNAL_API_SECRET: ${INTERNAL_API_SECRET}
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:1.29-alpine
+    ports: ["${HTTP_PORT:-8080}:80"]
+    volumes: [./infrastructure/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro]
+    depends_on: [web, api]
+    restart: unless-stopped
+
+volumes:
+  mongo:
+  redis:
+  storage:
