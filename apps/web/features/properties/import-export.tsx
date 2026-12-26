@@ -29,7 +29,7 @@ export function ImportExport() {
         <div className="flex flex-wrap items-center gap-2 p-4">
           <Button onClick={() => download("/properties/import-template", "post100-import-template.xlsx").catch(toastError)}><Download className="size-4" />{t("import.template")}</Button>
           <Button onClick={() => download("/properties/export", "properties.xlsx").catch(toastError)}><Download className="size-4" />{t("import.export")}</Button>
-          <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md bg-primary px-3 font-medium text-white focus-within:outline-2">
+          <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md bg-primary px-3 font-medium text-white in-data-keyboard:focus-within:outline-2">
             <Upload className="size-4" />{t(upload.isPending ? "common.uploading" : "import.upload")}
             <input type="file" accept=".xlsx" className="sr-only" disabled={upload.isPending} onChange={(e) => { const file = e.target.files?.[0]; if (file) upload.mutate(file); e.target.value = ""; }} />
           </label>

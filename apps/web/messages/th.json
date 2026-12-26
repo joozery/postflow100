@@ -404,5 +404,14 @@
   "billing.coupon": "รหัสคูปอง",
   "billing.couponApply": "ใช้คูปอง",
   "billing.couponApplied": "ใช้คูปอง {code} แล้ว ยอดโอนเป็นราคาหลังลด",
-  "billing.couponInvalid": "คูปองนี้ใช้ไม่ได้"
+  "billing.couponInvalid": "คูปองนี้ใช้ไม่ได้",
+  "accounts.perSite": "ตั้งค่าการเชื่อมต่อรายเว็บ",
+  "accounts.perSiteHint": "แต่ละเว็บใช้รหัสของตัวเองได้ เว็บที่ขึ้นว่า \"เชื่อมต่อได้อย่างเดียว\" ระบบตรวจรหัสให้ได้ แต่ยังลงประกาศอัตโนมัติไม่ได้",
+  "accounts.searchSite": "ค้นหาเว็บ",
+  "accounts.canPublish": "ลงประกาศอัตโนมัติได้",
+  "accounts.loginOnly": "เชื่อมต่อได้อย่างเดียว",
+  "accounts.notSet": "ยังไม่ได้ตั้งค่า",
+  "accounts.setUp": "ตั้งค่า",
+  "problem.CANNOT_PUBLISH": "เว็บนี้ยังลงประกาศอัตโนมัติไม่ได้",
+  "catalog.connectable": "เชื่อมต่อได้ ยังลงประกาศไม่ได้"
 }

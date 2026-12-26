@@ -47,7 +47,8 @@ export function Wizard({ initialProperties }: { initialProperties: string[] }) {
   const [campaignId, setCampaignId] = useState("");
 
   const properties = useGet<Page<Property>>(`/properties${query({ q: search, status: "active", pageSize: 100 })}`);
-  const websites = useWebsites().data?.items ?? [];
+  // Websites that can only be signed in to are connected elsewhere, never published to.
+  const websites = (useWebsites().data?.items ?? []).filter((w) => w.capabilities.includes("create_listing"));
   const accounts = useAccounts().data?.items ?? [];
   const websiteKeys = pickedKeys ?? websites
     .filter((w) => !w.isDemo && accounts.some((a) => a.websiteKey === w.key && a.status === "connected"))

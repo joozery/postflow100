@@ -404,5 +404,14 @@
   "billing.coupon": "Coupon code",
   "billing.couponApply": "Apply",
   "billing.couponApplied": "Coupon {code} applied. Transfer the discounted amount",
-  "billing.couponInvalid": "This coupon cannot be used"
+  "billing.couponInvalid": "This coupon cannot be used",
+  "accounts.perSite": "Connect each website",
+  "accounts.perSiteHint": "Each website can have its own password. \"Sign-in only\" websites can be checked, but nothing can be published to them yet.",
+  "accounts.searchSite": "Search websites",
+  "accounts.canPublish": "Automatic publishing",
+  "accounts.loginOnly": "Sign-in only",
+  "accounts.notSet": "Not set up",
+  "accounts.setUp": "Set up",
+  "problem.CANNOT_PUBLISH": "Automatic publishing is not available for this website yet",
+  "catalog.connectable": "Sign-in only"
 }

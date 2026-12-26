@@ -54,6 +54,8 @@ async def _targets(db: Database, principal: Principal, body: CampaignTargets) ->
                 problems.append("ACCOUNT_NOT_CONNECTED")
             if not adapter:
                 problems.append("NO_ADAPTER")
+            elif Capability.CREATE not in adapter.capabilities:
+                problems.append("CANNOT_PUBLISH")
             else:
                 problems += adapter.validate_property(prop)
             if await listings.find_one({**pair, "status": "active"}):

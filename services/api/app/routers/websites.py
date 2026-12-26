@@ -10,6 +10,7 @@ from app.schemas.inputs import AccountIn, CategoryIn
 from app.security.auth import DB, Auth, Owner, repo
 from app.services import accounts as service
 from app.services.activity import audit
+from automation.adapters.base import Capability
 from automation.adapters.registry import ADAPTERS
 
 router = APIRouter(tags=["integrations"])
@@ -37,7 +38,12 @@ async def websites(principal: Auth):
 async def catalog(principal: Auth):
     data = json.loads(CATALOG.read_text(encoding="utf-8"))
     # "Supported" comes only from the registry of implemented and tested adapters.
-    items = [{**site, "supported": site["domain"] in ADAPTERS} for site in data["sites"]]
+    def can(domain: str, capability: Capability) -> bool:
+        return domain in ADAPTERS and capability in ADAPTERS[domain].capabilities
+
+    items = [{**site, "supported": can(site["domain"], Capability.CREATE),
+              "connectable": can(site["domain"], Capability.VALIDATE_ACCOUNT)}
+             for site in data["sites"]]
     return {"checkedAt": data["checkedAt"], "items": items,
             "summary": Counter(site["status"] for site in items)}
 

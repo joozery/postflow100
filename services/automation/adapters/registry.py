@@ -1,13 +1,22 @@
+import json
+from pathlib import Path
+
 from app.database.mongo import Database, now
 from automation.adapters.base import WebsiteAdapter
 from automation.adapters.browser_site import BrowserSiteAdapter
 from automation.adapters.demo_website import DemoWebsiteAdapter
+from automation.adapters.login_site import LoginSiteAdapter
 from automation.sites import besthomecondo
 
 # Only implemented and tested integrations belong here.
 ADAPTERS: dict[str, WebsiteAdapter] = {
     a.key: a for a in [DemoWebsiteAdapter(), BrowserSiteAdapter(besthomecondo.RECIPE)]
 }
+
+# Sign-in verified, posting not built yet. A full recipe above always wins.
+LOGIN_SITES = Path(__file__).resolve().parents[1] / "sites" / "logins.json"
+for site in json.loads(LOGIN_SITES.read_text(encoding="utf-8")):
+    ADAPTERS.setdefault(site["domain"], LoginSiteAdapter(site["domain"], site["loginUrl"]))
 
 
 def get_adapter(key: str) -> WebsiteAdapter | None:

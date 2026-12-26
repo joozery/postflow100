@@ -24,9 +24,20 @@ body {
   font-size: 14px;
 }
 
+/* The blue frame is for people moving with the keyboard; `data-keyboard` is set on Tab. */
 :focus-visible {
+  outline: none;
+}
+
+html[data-keyboard] :focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
+}
+
+/* A quiet grey edge still shows which box is being typed into. */
+input:focus,
+textarea:focus {
+  border-color: #94a3b8;
 }
 
 /* Scrollbars are hidden everywhere; wheel, trackpad, touch and keyboard still scroll. */

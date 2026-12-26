@@ -44,7 +44,7 @@ export function SiteCatalog() {
               {s.note && <p className="text-xs text-muted">{s.note}</p>}
             </td>
             <td className={table.td}><span className={`rounded px-2 py-0.5 text-xs ${TONE[s.status]}`}>{t(`catalog.${s.status}`)}</span></td>
-            <td className={`${table.td} text-xs`}>{t(s.supported ? "catalog.supported" : "catalog.unsupported")}</td>
+            <td className={`${table.td} text-xs`}>{t(s.supported ? "catalog.supported" : s.connectable ? "catalog.connectable" : "catalog.unsupported")}</td>
           </tr>
         ))}
       </Grid>

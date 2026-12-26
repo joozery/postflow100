@@ -50,7 +50,7 @@ export function SlipUpload({ file, onChange }: { file: File | null; onChange: (f
       onDragLeave={() => setOver(false)}
       onDrop={(e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files[0]); }}
       className={clsx(
-        "flex cursor-pointer flex-col items-center gap-1 rounded-lg border-2 border-dashed px-4 py-7 text-center focus-within:border-primary",
+        "flex cursor-pointer flex-col items-center gap-1 rounded-lg border-2 border-dashed px-4 py-7 text-center in-data-keyboard:focus-within:border-primary",
         over ? "border-primary bg-blue-50" : "border-line hover:border-slate-300 hover:bg-slate-50",
       )}
     >

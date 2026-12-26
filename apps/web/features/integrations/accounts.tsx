@@ -14,7 +14,7 @@ import { api } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { SharedLogin } from "./shared-login";
-import type { FieldSpec, Website } from "@/types";
+import type { Account, FieldSpec, Website } from "@/types";
 
 function ConnectForm({ website }: { website: Website }) {
   const { t } = useI18n();
@@ -38,7 +38,7 @@ function ConnectForm({ website }: { website: Website }) {
   };
   return (
     <form onSubmit={submit} autoComplete="off" className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
-      <Field label={t("accounts.label")} required><Input name="label" required maxLength={80} /></Field>
+      <Field label={t("accounts.label")} required><Input name="label" required maxLength={80} defaultValue={website.name} /></Field>
       {[...website.credentialFields, ...website.settingFields].map((f) => (
         <Field key={f.name} label={f.label} required={f.required}>
           {f.kind === "select" ? (
@@ -56,14 +56,45 @@ function ConnectForm({ website }: { website: Website }) {
   );
 }
 
+/** Every website has its own username and password, set here one at a time. */
+function SiteConnections({ websites, accounts }: { websites: Website[]; accounts: Account[] }) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState("");
+  const [search, setSearch] = useState("");
+  const rows = websites.filter((w) => w.name.toLowerCase().includes(search.trim().toLowerCase()));
+  return (
+    <Card title={t("accounts.perSite")}>
+      <div className="space-y-2 border-b border-line p-3">
+        <p className="text-sm text-muted">{t("accounts.perSiteHint")}</p>
+        <Input type="search" className="max-w-xs" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("accounts.searchSite")} aria-label={t("accounts.searchSite")} />
+      </div>
+      <ul>
+        {rows.map((w) => {
+          const mine = accounts.filter((a) => a.websiteKey === w.key);
+          return (
+            <li key={w.key} className="border-b border-line last:border-0">
+              <div className="flex flex-wrap items-center gap-3 px-4 py-2">
+                <span className="min-w-48 flex-1">{w.name}</span>
+                {w.isDemo && <DemoBadge />}
+                <span className="text-xs text-muted">{t(w.capabilities.includes("create_listing") ? "accounts.canPublish" : "accounts.loginOnly")}</span>
+                {mine.length ? <StatusBadge status={mine.some((a) => a.status === "connected") ? "connected" : mine[0].status} /> : <span className="text-xs text-muted">{t("accounts.notSet")}</span>}
+                <Button size="sm" aria-expanded={open === w.key} onClick={() => setOpen(open === w.key ? "" : w.key)}>{t("accounts.setUp")}</Button>
+              </div>
+              {open === w.key && <ConnectForm website={w} />}
+            </li>
+          );
+        })}
+      </ul>
+    </Card>
+  );
+}
+
 export function Accounts({ statusOnly }: { statusOnly?: boolean }) {
   const { t, lang } = useI18n();
   const can = useCan();
   const client = useQueryClient();
   const accounts = useAccounts();
   const websites = useWebsites().data?.items ?? [];
-  const [websiteKey, setWebsiteKey] = useState("");
-  const website = websites.find((w) => w.key === websiteKey) ?? websites[0];
   const check = useMutation({ mutationFn: (id: string) => api(`/accounts/${id}/check`, { method: "POST" }), onSettled: () => client.invalidateQueries() });
   const remove = useMutation({ mutationFn: (id: string) => api(`/accounts/${id}`, { method: "DELETE" }), onSettled: () => client.invalidateQueries() });
 
@@ -72,18 +103,11 @@ export function Accounts({ statusOnly }: { statusOnly?: boolean }) {
       <PageHeader title={t(statusOnly ? "nav.connectionStatus" : "nav.accounts")} description={t("accounts.hint")} />
       {!statusOnly && can.manage && accounts.data && websites.length > 0 && (
         <SharedLogin
-          websites={websites.filter((w) => !w.isDemo && !accounts.data.items.some((a) => a.websiteKey === w.key))}
+          websites={websites.filter((w) => !w.isDemo && w.capabilities.includes("create_listing") && !accounts.data.items.some((a) => a.websiteKey === w.key))}
         />
       )}
-      {!statusOnly && can.manage && website && (
-        <Card
-          title={<span className="flex items-center gap-2">{t("accounts.add")} {website.isDemo && <DemoBadge />}</span>}
-          actions={
-            <Select aria-label={t("job.website")} className="w-auto" value={website.key} onChange={setWebsiteKey} options={websites.map((w) => ({ value: w.key, label: w.name }))} />
-          }
-        >
-          <ConnectForm key={website.key} website={website} />
-        </Card>
+      {!statusOnly && can.manage && accounts.data && websites.length > 0 && (
+        <SiteConnections websites={websites} accounts={accounts.data.items} />
       )}
       <Card>
         {!accounts.data ? <Skeleton /> : !accounts.data.items.length ? <Empty title={t("accounts.none")} /> : (

@@ -124,6 +124,7 @@ export interface CatalogSite {
   note: string;
   special: boolean;
   supported: boolean;
+  connectable: boolean;
 }
 
 export interface JobList extends Page<Job> {

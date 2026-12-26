@@ -1,0 +1,110 @@
+[
+ {
+  "domain": "thaihometown.com",
+  "loginUrl": "https://www.thaihometown.com/login.php"
+ },
+ {
+  "domain": "ezymar.com",
+  "loginUrl": "https://www.ezymar.com/login?redirectUri=%2F"
+ },
+ {
+  "domain": "malldd.com",
+  "loginUrl": "https://malldd.com/"
+ },
+ {
+  "domain": "est2go.com",
+  "loginUrl": "https://est2go.com/auth/signin"
+ },
+ {
+  "domain": "thaiapartment.com",
+  "loginUrl": "https://thaiapartment.com/login"
+ },
+ {
+  "domain": "sinkaonline.com",
+  "loginUrl": "https://sinkaonline.com/customer_userlogin.php"
+ },
+ {
+  "domain": "banteedin108.com",
+  "loginUrl": "http://banteedin108.com/sign/login"
+ },
+ {
+  "domain": "siamadvisor.com",
+  "loginUrl": "https://www.siamadvisor.com/topic/ucp.php?mode=login&sid=cb9993e6368558cbba914657c600d34b"
+ },
+ {
+  "domain": "thaihomelist.com",
+  "loginUrl": "http://www.thaihomelist.com/member_loginmain.php"
+ },
+ {
+  "domain": "condoable.com",
+  "loginUrl": "https://condoable.com/"
+ },
+ {
+  "domain": "sawasdmarket.com",
+  "loginUrl": "https://sawasdmarket.com/"
+ },
+ {
+  "domain": "propertydit.com",
+  "loginUrl": "https://www.propertydit.com/my/"
+ },
+ {
+  "domain": "ecitepage.com",
+  "loginUrl": "https://ecitepage.com/"
+ },
+ {
+  "domain": "teedintong.com",
+  "loginUrl": "https://www.teedintong.com/login.php"
+ },
+ {
+  "domain": "bkkasset.com",
+  "loginUrl": "https://www.bkkasset.com/login"
+ },
+ {
+  "domain": "prakardteedin.com",
+  "loginUrl": "https://prakardteedin.com/"
+ },
+ {
+  "domain": "rakpramool.com",
+  "loginUrl": "https://rakpramool.com/index.php?page=login"
+ },
+ {
+  "domain": "mall2hand.com",
+  "loginUrl": "https://www.mall2hand.com/login/"
+ },
+ {
+  "domain": "บ้านที่ดินถูกๆ.com",
+  "loginUrl": "https://xn--12c1bgcjcd6qvai2c5jtaj.com/?tab=login"
+ },
+ {
+  "domain": "บ้านพัทยา.com",
+  "loginUrl": "http://xn--o3cdcrv2gef4r.com/"
+ },
+ {
+  "domain": "tperty.com",
+  "loginUrl": "https://www.tperty.com/"
+ },
+ {
+  "domain": "ขายบ้านเชียงใหม่.com",
+  "loginUrl": "http://xn--22cki3de9bcd6fzcc2b7jxbzef.com/"
+ },
+ {
+  "domain": "kaifrees.com",
+  "loginUrl": "https://www.kaifrees.com/login"
+ },
+ {
+  "domain": "hongpakkroo.com",
+  "loginUrl": "https://www.hongpakkroo.com/signup.php"
+ },
+ {
+  "domain": "hyresidence.com",
+  "loginUrl": "https://hyresidence.com/login"
+ },
+ {
+  "domain": "market.onlineoops.com",
+  "loginUrl": "https://market.onlineoops.com/user/login"
+ },
+ {
+  "domain": "board.rakpaktai.com",
+  "loginUrl": "https://board.rakpaktai.com/index.php?PHPSESSID=517qkst3gcdu3jp7ioqaarq84h&action=login"
+ }
+]

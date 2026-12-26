@@ -92,7 +92,7 @@ function Membership({ data }: { data: Billing }) {
           <fieldset className="grid gap-3 sm:grid-cols-2">
             <legend className="sr-only">{t("billing.choose")}</legend>
             {options.map((o) => (
-              <label key={o.months} className={clsx("relative cursor-pointer rounded-xl border-2 p-4 focus-within:ring-2 focus-within:ring-primary", months === o.months ? "border-primary bg-blue-50" : "border-line hover:border-slate-300")}>
+              <label key={o.months} className={clsx("relative cursor-pointer rounded-xl border-2 p-4 in-data-keyboard:focus-within:ring-2 in-data-keyboard:focus-within:ring-primary", months === o.months ? "border-primary bg-blue-50" : "border-line hover:border-slate-300")}>
                 <input type="radio" name="package" className="sr-only" checked={months === o.months} onChange={() => setMonths(o.months)} />
                 <span className={clsx("absolute top-3 right-3 flex size-5 items-center justify-center rounded-full border", months === o.months ? "border-primary bg-primary text-white" : "border-line bg-surface")} aria-hidden>
                   {months === o.months && <Check className="size-3.5" />}

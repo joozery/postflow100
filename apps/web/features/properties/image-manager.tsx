@@ -56,7 +56,7 @@ export function ImageManager({ propertyId, images, editable }: { propertyId: str
     <Card
       title={t("property.gallery")}
       actions={editable && (
-        <label className={clsx("inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md border border-line px-2 text-xs font-medium focus-within:outline-2 focus-within:outline-primary", add.isPending && "opacity-50")}>
+        <label className={clsx("inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md border border-line px-2 text-xs font-medium in-data-keyboard:focus-within:outline-2 in-data-keyboard:focus-within:outline-primary", add.isPending && "opacity-50")}>
           <Upload className="size-3.5" />
           {t(add.isPending ? "common.uploading" : "property.addImages")}
           <input
