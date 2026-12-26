@@ -392,5 +392,6 @@
   "catalog.special": "Special",
   "catalog.support": "Automatic posting",
   "catalog.supported": "Supported",
-  "catalog.unsupported": "Not yet supported"
+  "catalog.unsupported": "Not yet supported",
+  "nav.howTo": "How to use"
 }

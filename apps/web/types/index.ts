@@ -120,6 +120,7 @@ export interface CatalogSite {
   order: number | null;
   domain: string;
   status: SiteStatus;
+  note: string;
   special: boolean;
   supported: boolean;
 }

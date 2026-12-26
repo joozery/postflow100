@@ -392,5 +392,6 @@
   "catalog.special": "พิเศษ",
   "catalog.support": "โพสต์อัตโนมัติ",
   "catalog.supported": "รองรับ",
-  "catalog.unsupported": "ยังไม่รองรับ"
+  "catalog.unsupported": "ยังไม่รองรับ",
+  "nav.howTo": "วิธีใช้งาน"
 }

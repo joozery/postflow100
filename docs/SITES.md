@@ -14,3 +14,14 @@ Recipe: `services/automation/sites/taladx.py`. Check the form without submitting
 
 To finish, with a real account: sign-in check, success page, "my listings", edit password field,
 delete and renew. Site rules: one item per listing, no duplicate listings, no links to other sites.
+
+## renthub.in.th: do not automate
+Its listing agreement (checked 2026-12-26, /agreements) forbids using automated programs to add or
+edit data, and allows one listing per apartment. No adapter unless RentHub gives written permission.
+It lists apartments and dormitories; houses and condos go to its sister site propertyhub.in.th,
+whose terms have not been checked.
+
+## 2026-12-26: the list now comes from the old program's own export
+`catalog.json` holds the 100 sites of `website_list.xls`. Sign-in tried with the exported
+accounts: besthomecondo.com works (WordPress "Houzez" theme: create-listing/, my-properties/,
+?edit_property=, delete button, no CAPTCHA seen); teedin108.com refused the password.

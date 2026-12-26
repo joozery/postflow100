@@ -1,5 +1,5 @@
 import {
-  Activity, AlertCircle, BarChart3, Bell, Building2, Cable, CalendarClock, CheckCircle2, CreditCard,
+  Activity, AlertCircle, BarChart3, Bell, BookOpen, Building2, Cable, CalendarClock, CheckCircle2, CreditCard,
   FilePen, FileSpreadsheet, FolderTree, Gauge, Globe, History, LayoutDashboard, LineChart, ListOrdered,
   type LucideIcon, PlusSquare, Send, Settings, ShieldCheck, Users, Wifi,
 } from "lucide-react";
@@ -12,7 +12,10 @@ export interface NavItem {
 }
 
 export const NAV: { group: string; items: NavItem[] }[] = [
-  { group: "nav.overview", items: [{ href: "/dashboard", key: "nav.dashboard", icon: LayoutDashboard }] },
+  { group: "nav.overview", items: [
+    { href: "/dashboard", key: "nav.dashboard", icon: LayoutDashboard },
+    { href: "/how-to", key: "nav.howTo", icon: BookOpen },
+  ] },
   {
     group: "nav.propertyManagement",
     items: [

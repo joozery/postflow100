@@ -98,7 +98,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const me = useMe().data;
   // Only a convenience: the API refuses unpaid organizations on its own.
-  const open = ["/subscription", "/notifications", "/admin"].some((p) => path.startsWith(p));
+  const open = ["/subscription", "/notifications", "/admin", "/how-to"].some((p) => path.startsWith(p));
   const locked = !open && me?.subscriptionActive === false;
   useEffect(() => {
     if (locked) router.replace("/subscription");

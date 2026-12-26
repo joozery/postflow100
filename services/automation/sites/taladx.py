@@ -1,7 +1,13 @@
 """taladx.com. DRAFT: not registered, so customers cannot use it.
 
-The listing form was filled on the live site on 2026-12-26 without submitting. Signing in,
-submitting, "my listings", renew and delete need a real account to finish and test.
+Checked on the live site on 2026-12-26: the form fills without submitting, and signing in works.
+
+Still to do before registering it:
+- submit one real listing and learn what success looks like;
+- the list page shows titles, not the property code, so finding a listing needs its own method;
+- delete is a link on the list page (manage-post.php?delete=ID) with a confirm box, edit is
+  post-edit.php?id=ID, and the site allows moving a listing up once a day.
+The sign-in page sometimes returns an error page; retry loading it, not submitting it.
 
 The site's terms say not to post the same listing many times: keep renewal off until checked.
 """
@@ -41,6 +47,10 @@ RECIPE = SiteRecipe(
     image_inputs=tuple(f"#photo{n}" for n in range(1, 7)),
     answer_image_selector="p:has(#answer)", answer_input_selector="#answer",
     submit_selector="#postadd",
-    # Unknown until tried with a real account.
-    logged_in_selector="", success_selector="", my_listings_url="", listing_link_selector="",
+    # Checked with a real account.
+    logged_in_selector="a[href$='logout.php']",
+    my_listings_url="https://www.taladx.com/manage-post.php",
+    listing_link_selector="a[href*='/view']",
+    # Unknown until a real listing is submitted.
+    success_selector="",
 )

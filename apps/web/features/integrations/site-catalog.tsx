@@ -40,7 +40,8 @@ export function SiteCatalog() {
           <tr key={s.domain}>
             <td className={table.td}>{s.order ?? t("catalog.special")}</td>
             <td className={table.td}>
-              {s.status === "gone" ? s.domain : <a href={`https://${s.domain}`} target="_blank" rel="noreferrer noopener" className="text-primary hover:underline">{s.domain}</a>}
+              {s.status === "gone" ? s.domain : <a href={`https://${s.domain.split(" / ")[0]}`} target="_blank" rel="noreferrer noopener" className="text-primary hover:underline">{s.domain}</a>}
+              {s.note && <p className="text-xs text-muted">{s.note}</p>}
             </td>
             <td className={table.td}><span className={`rounded px-2 py-0.5 text-xs ${TONE[s.status]}`}>{t(`catalog.${s.status}`)}</span></td>
             <td className={`${table.td} text-xs`}>{t(s.supported ? "catalog.supported" : "catalog.unsupported")}</td>
