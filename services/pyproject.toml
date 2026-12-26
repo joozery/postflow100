@@ -20,6 +20,7 @@ dependencies = [
   "python-multipart>=0.0.17",
   "playwright>=1.49",
   "httpx>=0.28",
+  "packaging>=26.4",
 ]
 
 [dependency-groups]
