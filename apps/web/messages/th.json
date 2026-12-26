@@ -375,5 +375,22 @@
   "billing.feature.bump": "ดันประกาศอัตโนมัติวันละครั้ง",
   "billing.feature.team": "ทำงานเป็นทีม แยกสิทธิ์ได้",
   "billing.trial": "ทดสอบระบบ",
-  "error.SLIP_BUSY": "ระบบตรวจสลิปกำลังประมวลผล กรุณารอสักครู่แล้วลองใหม่"
+  "error.SLIP_BUSY": "ระบบตรวจสลิปกำลังประมวลผล กรุณารอสักครู่แล้วลองใหม่",
+  "captcha.alt": "รูป CAPTCHA จากเว็บปลายทาง",
+  "captcha.answer": "พิมพ์คำตอบ",
+  "captcha.send": "ส่ง",
+  "error.CHALLENGE_EXPIRED": "หมดเวลาแล้ว กดทำต่อเพื่อขอรูปใหม่",
+  "catalog.title": "รายชื่อเว็บที่ทำการตลาด",
+  "catalog.hint": "ตรวจสอบการเปิดเว็บล่าสุดเมื่อ",
+  "catalog.all": "ทั้งหมด",
+  "catalog.online": "เปิดอยู่",
+  "catalog.blocked": "บล็อกการตรวจอัตโนมัติ",
+  "catalog.down": "เข้าไม่ได้",
+  "catalog.closed": "ปิด/ระงับบริการ",
+  "catalog.gone": "ไม่มีเว็บแล้ว",
+  "catalog.order": "ลำดับ",
+  "catalog.special": "พิเศษ",
+  "catalog.support": "โพสต์อัตโนมัติ",
+  "catalog.supported": "รองรับ",
+  "catalog.unsupported": "ยังไม่รองรับ"
 }

@@ -1,17 +1,23 @@
 """The browser adapter against a small local website (a test double, not a real site)."""
 
+import asyncio
 import html
+import io
 import threading
+from dataclasses import replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs
 
 import pytest
 from bson import ObjectId
 from conftest import make_property
+from PIL import Image as Picture
 from test_engine import campaign, work
 
 from automation.adapters import registry
-from automation.adapters.browser_site import BrowserSiteAdapter, FormField, SiteRecipe
+from automation.adapters.browser_site import BrowserSiteAdapter, FormField, SiteRecipe, shrink
+from automation.tasks import publish
+from automation.tasks.publish import run_job
 
 
 class Site:
@@ -19,6 +25,8 @@ class Site:
     captcha = False
     silent_after_submit = False
     logins = 0
+    ask_sum = False
+    category = False
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -54,10 +62,15 @@ class Handler(BaseHTTPRequestHandler):
                 for a, i in (("renew", "renew"), ("delete", "del"))
             )
             self._send(me + f"<p>{html.escape(row['text'])}</p>{buttons}")
-        elif self.path == "/new" and signed_in:
+        elif self.path == "/new" and signed_in and Site.category:
+            self._send(me + "<a id=cat href=/form>condo</a>")
+        elif self.path in ("/new", "/form") and signed_in:
+            question = ("<label id=q>2 + 3 = ?</label><input name=answer id=answer>"
+                        if Site.ask_sum else "")
             self._send(me + "<form method=post action=/new><input name=title><textarea name=body>"
                        "</textarea><input name=price><select name=type><option value=1>a</option>"
-                       "<option value=2>b</option></select><button id=send>send</button></form>")
+                       "<option value=2>b</option></select>"
+                       + question + "<button id=send>send</button></form>")
         else:
             self._send(me or "<form method=post action=/login><input name=u><input name=p "
                        "type=password><button id=in>in</button></form>")
@@ -77,6 +90,8 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 row["deleted"] = True
             self._send(f"<p id={action}d>ok</p>")
+        elif Site.ask_sum and data.get("answer") != "5":
+            self._send("wrong answer")
         else:
             Site.listings.append({**data, "text": f"{data['title']} {data['body']}"})
             self._send("error page" if Site.silent_after_submit else "<p id=done>done</p>")
@@ -85,6 +100,7 @@ class Handler(BaseHTTPRequestHandler):
 @pytest.fixture
 def site():
     Site.listings, Site.captcha, Site.silent_after_submit, Site.logins = [], False, False, 0
+    Site.ask_sum = Site.category = False
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{server.server_port}"
@@ -165,3 +181,68 @@ async def test_renew_and_delete_on_the_website(owner, db, redis, site):
     assert (await act("delete"))["status"] == "success"
     assert site.listings[0]["deleted"]
     assert (await owner.call("GET", "/listings"))["items"] == []
+
+
+def with_question(monkeypatch):
+    """The test site asks a sum and shows the form only after picking a category."""
+    adapter = registry.ADAPTERS["testsite"]
+    monkeypatch.setattr(adapter, "recipe", replace(
+        adapter.recipe, before_form=("#cat",),
+        answer_image_selector="#q", answer_input_selector="#answer",
+    ))
+
+
+async def test_person_answers_the_captcha(owner, db, redis, site, monkeypatch):
+    prop, account = await make_property(owner), await account_for(owner)
+    with_question(monkeypatch)
+    site.ask_sum = site.category = True
+    job = await campaign(owner, prop, account)
+    running = asyncio.create_task(run_job(db, redis, ObjectId(job["id"])))
+    for _ in range(100):
+        waiting = await owner.call("GET", f"/jobs/{job['id']}")
+        if waiting.get("challenge"):
+            break
+        await asyncio.sleep(0.1)
+    assert waiting["status"] == "verification_required"
+    assert waiting["challenge"]["image"].startswith("data:image/png;base64,")
+    assert site.listings == []
+    # The job cannot be resumed around the waiting browser.
+    await owner.call("POST", f"/jobs/{job['id']}/verify-complete", expect=409)
+    await owner.call("POST", f"/jobs/{job['id']}/challenge", json={"answer": "5"})
+    await running
+    done = await owner.call("GET", f"/jobs/{job['id']}")
+    assert done["status"] == "success" and "challenge" not in done
+    assert "challengeAnswer" not in done and len(site.listings) == 1
+
+
+async def test_unanswered_captcha_submits_nothing(owner, db, redis, site, monkeypatch):
+    prop, account = await make_property(owner), await account_for(owner)
+    with_question(monkeypatch)
+    site.ask_sum = site.category = True
+    monkeypatch.setattr(publish, "ANSWER_WAIT_SECONDS", 1)
+    job = await work(db, redis, owner, await campaign(owner, prop, account))
+    assert job["status"] == "verification_required" and "challenge" not in job
+    assert site.listings == []
+    await owner.call("POST", f"/jobs/{job['id']}/challenge", json={"answer": "5"}, expect=409)
+
+
+async def test_site_catalog_claims_no_untested_support(owner):
+    data = await owner.call("GET", "/websites/catalog")
+    listed = [s for s in data["items"] if not s["special"]]
+    assert len(listed) == 100 and not any(s["supported"] for s in data["items"])
+
+
+def test_contact_details_reach_the_form_fields():
+    recipe = SiteRecipe("k", "n", "", "", "", "", "", "", (), "", "", "", "")
+    data = {"code": "A1", "contact": {"name": "Som", "phone": "081", "lineId": "@s"}}
+    mapped = BrowserSiteAdapter(recipe).map_property(data, {})
+    assert (mapped["contactName"], mapped["contactPhone"], mapped["contactLineId"]) == (
+        "Som", "081", "@s")
+
+
+def test_images_are_shrunk_and_lose_their_camera_data():
+    source, exif = io.BytesIO(), Picture.Exif()
+    exif[0x010F] = "camera maker"
+    Picture.new("RGB", (4000, 2000), "red").save(source, "JPEG", exif=exif)
+    with Picture.open(io.BytesIO(shrink(source.getvalue(), 1600))) as out:
+        assert out.size == (1600, 800) and not out.getexif()

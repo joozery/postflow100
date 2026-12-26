@@ -375,5 +375,22 @@
   "billing.feature.bump": "Daily automatic bump",
   "billing.feature.team": "Team members with roles",
   "billing.trial": "Test",
-  "error.SLIP_BUSY": "The slip checker is still busy with that request. Try again shortly"
+  "error.SLIP_BUSY": "The slip checker is still busy with that request. Try again shortly",
+  "captcha.alt": "CAPTCHA from the destination website",
+  "captcha.answer": "Type the answer",
+  "captcha.send": "Send",
+  "error.CHALLENGE_EXPIRED": "Too late. Resume the job to get a new one",
+  "catalog.title": "Marketing website list",
+  "catalog.hint": "Reachability last checked on",
+  "catalog.all": "All",
+  "catalog.online": "Online",
+  "catalog.blocked": "Blocks automated checks",
+  "catalog.down": "Unreachable",
+  "catalog.closed": "Closed / suspended",
+  "catalog.gone": "No longer exists",
+  "catalog.order": "No.",
+  "catalog.special": "Special",
+  "catalog.support": "Automatic posting",
+  "catalog.supported": "Supported",
+  "catalog.unsupported": "Not yet supported"
 }

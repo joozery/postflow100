@@ -1,0 +1,623 @@
+{
+ "checkedAt": "2026-12-26",
+ "sites": [
+  {
+   "order": 1,
+   "domain": "thaihometown.com",
+   "status": "blocked",
+   "special": false
+  },
+  {
+   "order": 2,
+   "domain": "bannforsale.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 3,
+   "domain": "pantipmarket.com",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 4,
+   "domain": "renthub.in.th",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 5,
+   "domain": "prakard.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 6,
+   "domain": "estate.in.th",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 7,
+   "domain": "residences.in.th",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 8,
+   "domain": "baansdd.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 9,
+   "domain": "aecmarketinghome.com",
+   "status": "down",
+   "special": false
+  },
+  {
+   "order": 10,
+   "domain": "salebaan.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 11,
+   "domain": "landthailand.com",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 12,
+   "domain": "banteedin108.com",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 13,
+   "domain": "thaihomeonline.com",
+   "status": "down",
+   "special": false
+  },
+  {
+   "order": 14,
+   "domain": "taladx.com",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 15,
+   "domain": "onedproperty.com",
+   "status": "down",
+   "special": false
+  },
+  {
+   "order": 16,
+   "domain": "home2all.com",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 17,
+   "domain": "baan-dd.com",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 18,
+   "domain": "prakardproperty.com",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 19,
+   "domain": "teedin108.com",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 20,
+   "domain": "ขายสิ.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 21,
+   "domain": "novabizz.com",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 22,
+   "domain": "shopping4home-thailand.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 23,
+   "domain": "thaibigplaza.com",
+   "status": "down",
+   "special": false
+  },
+  {
+   "order": 24,
+   "domain": "hometophit.com",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 25,
+   "domain": "ilovecondo.net",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 26,
+   "domain": "ลงโฆษณาขายของฟรี.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 27,
+   "domain": "baansecondhand.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 28,
+   "domain": "seristarproperty.com",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 29,
+   "domain": "smart-home-thailand.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 30,
+   "domain": "thaicenterway.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 31,
+   "domain": "ennxo.com",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 32,
+   "domain": "bangkokassets.com",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 33,
+   "domain": "ตลาดขายที่ดิน.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 34,
+   "domain": "คอนโดให้เช่า.com",
+   "status": "down",
+   "special": false
+  },
+  {
+   "order": 35,
+   "domain": "homethailand.net",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 36,
+   "domain": "taradzod.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 37,
+   "domain": "baanzone.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 38,
+   "domain": "homeradars.com",
+   "status": "down",
+   "special": false
+  },
+  {
+   "order": 39,
+   "domain": "buyhome-dd.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 40,
+   "domain": "amazonford.com",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 41,
+   "domain": "chiangraifocus.com",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 42,
+   "domain": "propertypostfree.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 43,
+   "domain": "บ้านกรุงเทพ.com",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 44,
+   "domain": "ขายของออนไลน์ฟรี.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 45,
+   "domain": "house4post.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 46,
+   "domain": "usestandard.com",
+   "status": "blocked",
+   "special": false
+  },
+  {
+   "order": 47,
+   "domain": "property.thiubon.com",
+   "status": "blocked",
+   "special": false
+  },
+  {
+   "order": 48,
+   "domain": "baantee108.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 49,
+   "domain": "ddteedin.com",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 50,
+   "domain": "thaisecondhand.com",
+   "status": "closed",
+   "special": false
+  },
+  {
+   "order": 51,
+   "domain": "teedindd.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 52,
+   "domain": "pankoonproperty.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 53,
+   "domain": "buyhome.in.th",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 54,
+   "domain": "ประกาศออนไลน์.com",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 55,
+   "domain": "แพรกษา.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 56,
+   "domain": "addnine.com",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 57,
+   "domain": "thaifreemart.info",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 58,
+   "domain": "asangh.com",
+   "status": "down",
+   "special": false
+  },
+  {
+   "order": 59,
+   "domain": "thaimyland.com",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 60,
+   "domain": "sawasdeee.com",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 61,
+   "domain": "ban2day.com",
+   "status": "down",
+   "special": false
+  },
+  {
+   "order": 62,
+   "domain": "ขายอสังหา.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 63,
+   "domain": "kaiteedootee.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 64,
+   "domain": "teedin2.com",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 65,
+   "domain": "talad.me",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 66,
+   "domain": "deebaan.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 67,
+   "domain": "thaiasungha.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 68,
+   "domain": "teedinzone.com",
+   "status": "blocked",
+   "special": false
+  },
+  {
+   "order": 69,
+   "domain": "postfree108.com",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 70,
+   "domain": "ทาวน์เฮ้าส์ไทยแลนด์.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 71,
+   "domain": "property2share.com",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 72,
+   "domain": "รับขายบ้านที่ดิน.com",
+   "status": "closed",
+   "special": false
+  },
+  {
+   "order": 73,
+   "domain": "evaphukettown.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 74,
+   "domain": "ban2hand.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 75,
+   "domain": "buyzaa.com",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 76,
+   "domain": "sevendaysmarket.com",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 77,
+   "domain": "banndd.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 78,
+   "domain": "ban2you.com",
+   "status": "down",
+   "special": false
+  },
+  {
+   "order": 79,
+   "domain": "saleteedinth.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 80,
+   "domain": "คอนโดไทยแลนด์.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 81,
+   "domain": "thpostpop.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 82,
+   "domain": "ที่ดินไทยแลนด์.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 83,
+   "domain": "adsdealfree.com",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 84,
+   "domain": "propertyguideline.com",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 85,
+   "domain": "bogie2.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 86,
+   "domain": "อาคารพาณิชย์ไทยแลนด์.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 87,
+   "domain": "phuketrealestate.in.th",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 88,
+   "domain": "kaiteedin.net",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 89,
+   "domain": "quickdealfree.com",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 90,
+   "domain": "อสังหาราคาดี.com",
+   "status": "down",
+   "special": false
+  },
+  {
+   "order": 91,
+   "domain": "teesuay.com",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 92,
+   "domain": "ประกาศฟรี.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 93,
+   "domain": "บ้านไทยแลนด์.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 94,
+   "domain": "market.onlineoops.com",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 95,
+   "domain": "ploychao.com",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 96,
+   "domain": "poolprop.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 97,
+   "domain": "thisads.com",
+   "status": "blocked",
+   "special": false
+  },
+  {
+   "order": 98,
+   "domain": "proptecheasy.com",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": 99,
+   "domain": "boonprakongproperty.com",
+   "status": "gone",
+   "special": false
+  },
+  {
+   "order": 100,
+   "domain": "homedd.co.th",
+   "status": "online",
+   "special": false
+  },
+  {
+   "order": null,
+   "domain": "ddproperty.com",
+   "status": "online",
+   "special": true
+  },
+  {
+   "order": null,
+   "domain": "hipflat.co.th",
+   "status": "blocked",
+   "special": true
+  },
+  {
+   "order": null,
+   "domain": "facebook.com",
+   "status": "online",
+   "special": true
+  }
+ ]
+}

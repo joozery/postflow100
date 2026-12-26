@@ -11,6 +11,7 @@ import { useCan } from "@/hooks/use-api";
 import { api } from "@/lib/api";
 import { formatDate, formatDuration } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
+import { CaptchaAnswer } from "./captcha";
 import type { Job, JobStatus } from "@/types";
 
 export const RUNNING: JobStatus[] = ["processing", "authenticating", "uploading_images", "publishing"];
@@ -36,7 +37,7 @@ export function JobActions({ job, showLog = true }: { job: Job; showLog?: boolea
   });
   return (
     <div className="flex items-center gap-1">
-      {can.edit && job.status === "verification_required" && (
+      {can.edit && job.status === "verification_required" && !job.challenge && (
         <Confirm title={t("job.verifyTitle")} description={t("job.verifyHint")} onConfirm={() => action.mutate("verify-complete")}>
           <Button size="sm"><ShieldCheck className="size-3.5" />{t("job.verified")}</Button>
         </Confirm>
@@ -96,6 +97,7 @@ export function JobTable({ jobs }: { jobs: Job[] }) {
               </td>
               <td className={table.td}>
                 <p className={`max-w-64 text-xs ${job.status === "failed" ? "text-error" : "text-muted"}`}>{job.message}</p>
+                {job.challenge && <div className="mt-1"><CaptchaAnswer job={job} /></div>}
               </td>
               <td className={table.td}><JobActions job={job} /></td>
             </tr>

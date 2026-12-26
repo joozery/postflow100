@@ -7,22 +7,15 @@ from fastapi.responses import HTMLResponse
 
 from app.errors import ApiError, not_found
 from app.security.auth import DB
-from app.services.storage import LocalStorage, check_signature, get_storage
+from app.services.storage import check_signature, get_private_storage, get_storage
 
 router = APIRouter(tags=["files"])
 TYPES = {"jpeg": "image/jpeg", "png": "image/png", "webp": "image/webp"}
 
 
-def _local() -> LocalStorage:
-    storage = get_storage()
-    if not isinstance(storage, LocalStorage):
-        raise not_found()
-    return storage
-
-
 @router.put("/files/{key:path}", status_code=200)
 async def upload(key: str, exp: int, sig: str, size: int, request: Request):
-    storage = _local()
+    storage = get_storage()
     check_signature("PUT", key, exp, sig, str(size))
     data = bytearray()
     async for chunk in request.stream():
@@ -35,7 +28,7 @@ async def upload(key: str, exp: int, sig: str, size: int, request: Request):
 
 @router.get("/files/{key:path}")
 async def download(key: str, exp: int, sig: str):
-    storage = _local()
+    storage = get_private_storage()  # bucket files are served by the bucket
     check_signature("GET", key, exp, sig)
     return Response(
         await storage.get(key), media_type=TYPES.get(key.rsplit(".", 1)[-1]),

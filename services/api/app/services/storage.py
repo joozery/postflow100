@@ -29,6 +29,18 @@ def check_signature(method: str, key: str, expires: int, signature: str, extra: 
         raise forbidden("Invalid or expired file link")
 
 
+def _api_url(key: str, method: str, expires: int, extra: str = "") -> str:
+    signature = sign(method, key, expires, extra)
+    base = get_settings().public_api_url
+    return f"{base}/api/v1/files/{quote(key)}?exp={expires}&sig={signature}"
+
+
+def api_upload_target(key: str, content_type: str, size: int) -> dict:
+    """Uploads go through our API, so the bucket needs no CORS rules."""
+    url = _api_url(key, "PUT", int(time.time()) + 600, str(size))
+    return {"url": f"{url}&size={size}", "headers": {"Content-Type": content_type}}
+
+
 class LocalStorage:
     def path(self, key: str) -> Path:
         root = Path(get_settings().local_storage_dir).resolve()
@@ -37,18 +49,12 @@ class LocalStorage:
             raise forbidden("Invalid file key")
         return target
 
-    def _url(self, method: str, key: str, expires: int, extra: str = "") -> str:
-        signature = sign(method, key, expires, extra)
-        base = get_settings().public_api_url
-        return f"{base}/api/v1/files/{quote(key)}?exp={expires}&sig={signature}"
-
     def upload_target(self, key: str, content_type: str, size: int) -> dict:
-        url = self._url("PUT", key, int(time.time()) + 600, str(size))
-        return {"url": f"{url}&size={size}", "headers": {"Content-Type": content_type}}
+        return api_upload_target(key, content_type, size)
 
     def url(self, key: str) -> str:
         # Rounded expiry keeps URLs stable so browsers can cache images.
-        return self._url("GET", key, (int(time.time()) // URL_TTL + 2) * URL_TTL)
+        return _api_url(key, "GET", (int(time.time()) // URL_TTL + 2) * URL_TTL)
 
     async def put(self, key: str, data: bytes, content_type: str) -> None:
         def write() -> None:
@@ -85,14 +91,11 @@ class S3Storage:
         )
 
     def upload_target(self, key: str, content_type: str, size: int) -> dict:
-        url = self.client.generate_presigned_url(
-            "put_object", ExpiresIn=600,
-            Params={"Bucket": self.bucket, "Key": key, "ContentType": content_type,
-                    "ContentLength": size},
-        )
-        return {"url": url, "headers": {"Content-Type": content_type}}
+        return api_upload_target(key, content_type, size)
 
     def url(self, key: str) -> str:
+        if public := get_settings().s3_public_url:
+            return f"{public.rstrip('/')}/{quote(key)}"
         return self.client.generate_presigned_url(
             "get_object", ExpiresIn=URL_TTL, Params={"Bucket": self.bucket, "Key": key}
         )
@@ -120,3 +123,8 @@ class S3Storage:
 @lru_cache
 def get_storage() -> LocalStorage | S3Storage:
     return S3Storage() if get_settings().storage_driver == "s3" else LocalStorage()
+
+
+def get_private_storage() -> LocalStorage:
+    """Payment slips carry personal data and never go to the publicly readable bucket."""
+    return LocalStorage()

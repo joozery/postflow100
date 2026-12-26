@@ -92,6 +92,9 @@ class Context:
     reference: str = ""  # property code: how a listing is recognised on the website
     session_state: dict | None = None  # browser cookies; persisted encrypted
     scratch: dict = field(default_factory=dict)  # per-run resources, freed by `close`
+    # Shows a picture (CAPTCHA, question) to the account owner and returns what they typed,
+    # or None when nobody answered in time.
+    ask_human: Callable[[bytes], Awaitable[str | None]] | None = None
 
 
 class WebsiteAdapter(ABC):

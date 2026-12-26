@@ -14,3 +14,8 @@ __pycache__/
 next-env.d.ts
 .DS_Store
 banks-logo-master/
+
+# Old third-party programs kept for reference: they contain passwords. Never commit.
+post/
+POST-ASSETS*/
+โปรแกรมที่ลบทิ้ง/

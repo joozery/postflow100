@@ -30,7 +30,11 @@ The property code is written into the description and used to find the listing a
 `listing_link_selector` must match elements whose text shows it (override `find_listing` if
 the site's "my listings" page shows only titles).
 
-CAPTCHA / OTP pause the job. Sign in by hand with `scripts/connect_session.py <account id>`
+A typed CAPTCHA or arithmetic question (`answer_image_selector`, `answer_input_selector`) is
+shown on the job and typed by the account owner while the browser waits 150 seconds. No program
+reads it. `before_form` clicks through category pages before the form.
+
+Widgets such as reCAPTCHA, and OTP, pause the job. Sign in by hand with `scripts/connect_session.py <account id>`
 (opens a visible browser on the same computer; a headless server would need a remote-view
 tool, which is not built), then press resume.
 

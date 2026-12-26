@@ -13,7 +13,7 @@ from app.errors import ApiError, not_found
 from app.security.auth import Principal
 from app.services import slipcheck
 from app.services.images import FORMATS, inspect_image
-from app.services.storage import get_storage
+from app.services.storage import get_private_storage
 
 PLAN_CODE = "monthly"
 PAYMENT_SETTING = "payment"
@@ -51,7 +51,7 @@ async def payment_info(db: Database) -> dict:
 def view(payment: Doc, with_slip: bool = False) -> dict:
     data = serialize({k: v for k, v in payment.items() if k != "slipKey"})
     if with_slip:
-        data["slipUrl"] = get_storage().url(payment["slipKey"])
+        data["slipUrl"] = get_private_storage().url(payment["slipKey"])
     return data
 
 
@@ -77,7 +77,7 @@ async def submit(
     if checked.outcome == "refused":
         raise ApiError(422, slipcheck.REFUSED[checked.code], "This slip cannot be accepted")
     key = f"slips/{principal.organization_id}/{uuid.uuid4().hex}.{FORMATS[content_type].lower()}"
-    await get_storage().put(key, data, content_type)
+    await get_private_storage().put(key, data, content_type)
     stamp = now()
     payment: Doc = {
         "organizationId": principal.organization_id, "planCode": PLAN_CODE,
@@ -92,7 +92,7 @@ async def submit(
     try:
         payment["_id"] = (await db.payments.insert_one(payment)).inserted_id
     except DuplicateKeyError as exc:
-        await get_storage().delete(key)
+        await get_private_storage().delete(key)
         if await db.payments.find_one({"$or": [
             {"slipHash": digest}, {"transRef": checked.trans_ref or digest},
         ]}):

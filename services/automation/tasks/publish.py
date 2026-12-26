@@ -1,6 +1,7 @@
 """The publishing engine. One call processes one job; Celery only schedules calls."""
 
 import asyncio
+import base64
 import logging
 import secrets
 from dataclasses import dataclass
@@ -37,6 +38,8 @@ from automation.utils.locks import acquire, rate_limit_wait, release
 from automation.utils.redact import redact
 
 log = logging.getLogger("post100.engine")
+
+ANSWER_WAIT_SECONDS = 150  # must stay well inside `job_timeout_seconds`
 
 ACTION_CAPABILITY = {
     JobAction.PUBLISH: Capability.CREATE, JobAction.UPDATE: Capability.UPDATE,
@@ -99,6 +102,41 @@ class Run:
                 raise Cancelled
         await self.set({"status": status.value, "progress": progress, "message": message})
         await self.log(message)
+
+    async def ask(self, picture: bytes) -> str | None:
+        """Show a CAPTCHA to the user and wait, with the browser still open."""
+        previous, progress = self.job["status"], self.job["progress"]
+        image = "data:image/png;base64," + base64.b64encode(picture).decode()
+        await self.set({
+            "status": JobStatus.VERIFICATION.value,
+            "message": "Type the CAPTCHA shown on this job",
+            "challenge": {"image": image,
+                          "expiresAt": now() + timedelta(seconds=ANSWER_WAIT_SECONDS)},
+        }, ["challengeAnswer"])
+        await self.log("Waiting for the CAPTCHA answer", "warning")
+        await notify(
+            self.db, self.org, {self.job["createdBy"]}, JobStatus.VERIFICATION.value,
+            f"{self.job['propertyCode']} → {self.job['websiteName']}",
+            "Type the CAPTCHA shown on this job", f"/jobs/{self.job['_id']}",
+        )
+        answer = None
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + ANSWER_WAIT_SECONDS
+        while loop.time() < deadline and not answer:
+            await asyncio.sleep(1)
+            fresh = await self.db.publishing_jobs.find_one(
+                {"_id": self.job["_id"], "organizationId": self.org},
+                {"challengeAnswer": 1, "cancelRequested": 1, "status": 1},
+            )
+            if not fresh or fresh.get("cancelRequested") or fresh["status"] == "cancelled":
+                await self.set({}, ["challenge", "challengeAnswer"])
+                raise Cancelled
+            answer = fresh.get("challengeAnswer")
+        await self.set(
+            {"status": previous, "progress": progress, "message": "Continuing"},
+            ["challenge", "challengeAnswer"],
+        )
+        return answer
 
     async def finish(
         self, status: JobStatus, message: str, code: str | None = None
@@ -231,6 +269,7 @@ async def _execute(run: Run) -> Result:
             step_delay=settings.demo_step_delay_seconds,
             reference=job["propertyCode"],
             session_state=load_session(account),
+            ask_human=run.ask,
         )
         before = ctx.session_state
         try:

@@ -222,12 +222,32 @@ async def retry(db: Database, redis: Redis, principal: Principal, job_id: str) -
 
 async def verification_done(db: Database, redis: Redis, principal: Principal, job_id: str) -> Doc:
     job = await get_job(db, principal, job_id)
+    if await db.publishing_jobs.count_documents(
+        {"_id": job["_id"], "challenge.expiresAt": {"$gt": now()}}, limit=1
+    ):
+        raise ApiError(409, "CHALLENGE_WAITING", "Type the CAPTCHA instead; it is still waiting")
     updated = await _transition(
         db, redis, principal, job, ["verification_required"],
         {**_requeue_fields("Verification confirmed by user"), "verificationCompleted": True,
          "attempts": 0},
     )
     await enqueue(updated["_id"])
+    return updated
+
+
+async def answer_challenge(
+    db: Database, principal: Principal, job_id: str, answer: str
+) -> Doc:
+    """Hand the typed CAPTCHA to the worker that is waiting with the browser open."""
+    job = await get_job(db, principal, job_id)
+    updated = await repo(db, principal, "publishing_jobs").collection.find_one_and_update(
+        {"_id": job["_id"], "organizationId": job["organizationId"],
+         "status": "verification_required", "challenge.expiresAt": {"$gt": now()}},
+        {"$set": {"challengeAnswer": answer.strip(), "updatedAt": now()}},
+        return_document=True,
+    )
+    if not updated:
+        raise ApiError(409, "CHALLENGE_EXPIRED", "Too late. Resume the job to get a new one")
     return updated
 
 

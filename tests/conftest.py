@@ -12,6 +12,7 @@ from datetime import timedelta
 
 os.environ.update(
     ENVIRONMENT="test",
+    S3_PUBLIC_URL="",
     # Always local: the tests drop their database, so they must never follow .env elsewhere.
     MONGODB_URL="mongodb://127.0.0.1:27017",
     MONGODB_DB="post100_test",

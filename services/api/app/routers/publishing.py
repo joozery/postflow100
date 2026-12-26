@@ -4,7 +4,13 @@ from app.database.mongo import serialize
 from app.models.enums import JobStatus, Role
 from app.repositories.tenant import oid
 from app.schemas.common import page
-from app.schemas.inputs import AutoRenewIn, CampaignIn, CampaignTargets, ListingActionIn
+from app.schemas.inputs import (
+    AutoRenewIn,
+    CampaignIn,
+    CampaignTargets,
+    ChallengeIn,
+    ListingActionIn,
+)
 from app.security.auth import DB, Auth, Editor, repo
 from app.services import publishing as service
 from app.services.activity import audit
@@ -117,6 +123,13 @@ async def cancel(job_id: str, db: DB, principal: Editor, request: Request):
 async def verify_complete(job_id: str, db: DB, principal: Editor, request: Request):
     doc = await service.verification_done(db, request.app.state.redis, principal, job_id)
     await audit(db, principal, "job.verification_confirmed", doc["propertyCode"], doc["_id"])
+    return job_view(doc)
+
+
+@router.post("/jobs/{job_id}/challenge")
+async def answer_challenge(job_id: str, body: ChallengeIn, db: DB, principal: Editor):
+    doc = await service.answer_challenge(db, principal, job_id, body.answer)
+    await audit(db, principal, "job.captcha_answered", doc["propertyCode"], doc["_id"])
     return job_view(doc)
 
 

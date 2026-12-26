@@ -1,0 +1,46 @@
+"""taladx.com. DRAFT: not registered, so customers cannot use it.
+
+The listing form was filled on the live site on 2026-12-26 without submitting. Signing in,
+submitting, "my listings", renew and delete need a real account to finish and test.
+
+The site's terms say not to post the same listing many times: keep renewal off until checked.
+"""
+
+from automation.adapters.browser_site import FormField as F
+from automation.adapters.browser_site import SiteRecipe
+
+SUBCATEGORY = {
+    "house": "1147", "land": "1148", "condominium": "1149", "apartment": "1150",
+    "office": "1151", "commercial": "1153", "townhouse": "1154", "warehouse": "1155",
+}
+
+RECIPE = SiteRecipe(
+    key="taladx.com", name="TALAD X",
+    login_url="https://www.taladx.com/member.php",
+    username_selector="#formmember #email",
+    password_selector="#formmember #password",  # noqa: S106 -- a CSS selector
+    login_submit_selector="#login",
+    new_listing_url="https://www.taladx.com/post-add.php",
+    fields=(
+        F("#type", "", "select", fixed="guest"),  # "private person", not a company
+        F("#want", "listingType", "select", {"sale": "sale", "rent": "forrent"}),
+        F("#status", "", "select", fixed="2hand"),
+        F("#duration", "", "select", fixed="-1"),
+        F("#category", "", "select", fixed="1009"),  # real estate
+        F("#subcategory", "propertyType", "select", SUBCATEGORY),
+        F("#city", "province", "select"),  # options are Thai province names
+        F("#district", "district", "select"),
+        F("#name", "title"), F("#price", "price"),
+        F("#detail", "description", "ckeditor"),
+        F("#contact", "contactName"), F("#formpost #email", "contactEmail"),
+        F("#phone", "contactPhone"), F("#address", "address"),
+        F("#province", "province", "select"), F("#amphur", "district", "select"),
+        F("#zipcode", "postalCode"),
+        F("#accept", "", "check", fixed="yes"),
+    ),
+    image_inputs=tuple(f"#photo{n}" for n in range(1, 7)),
+    answer_image_selector="p:has(#answer)", answer_input_selector="#answer",
+    submit_selector="#postadd",
+    # Unknown until tried with a real account.
+    logged_in_selector="", success_selector="", my_listings_url="", listing_link_selector="",
+)

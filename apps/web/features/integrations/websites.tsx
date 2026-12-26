@@ -4,6 +4,7 @@ import { Grid } from "@/components/ui/data";
 import { Card, DemoBadge, PageHeader, Skeleton, table } from "@/components/ui/misc";
 import { useWebsites } from "@/hooks/use-api";
 import { useI18n } from "@/lib/i18n";
+import { SiteCatalog } from "./site-catalog";
 
 export function Websites() {
   const { t } = useI18n();
@@ -25,6 +26,7 @@ export function Websites() {
           </Grid>
         )}
       </Card>
+      <SiteCatalog />
     </>
   );
 }

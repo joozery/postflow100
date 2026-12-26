@@ -111,6 +111,17 @@ export interface Job {
   finishedAt: string | null;
   createdAt: string;
   cancelRequested: boolean;
+  challenge?: { image: string; expiresAt: string };
+}
+
+export type SiteStatus = "online" | "blocked" | "down" | "gone" | "closed";
+
+export interface CatalogSite {
+  order: number | null;
+  domain: string;
+  status: SiteStatus;
+  special: boolean;
+  supported: boolean;
 }
 
 export interface JobList extends Page<Job> {

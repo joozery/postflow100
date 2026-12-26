@@ -1,4 +1,7 @@
+import json
+from collections import Counter
 from dataclasses import asdict
+from pathlib import Path
 
 from fastapi import APIRouter
 
@@ -10,6 +13,9 @@ from app.services.activity import audit
 from automation.adapters.registry import ADAPTERS
 
 router = APIRouter(tags=["integrations"])
+
+# The sites the business markets to, with the result of the last reachability check.
+CATALOG = Path(__file__).resolve().parents[3] / "automation" / "sites" / "catalog.json"
 
 
 @router.get("/websites")
@@ -25,6 +31,15 @@ async def websites(principal: Auth):
         }
         for a in ADAPTERS.values()
     ]}
+
+
+@router.get("/websites/catalog")
+async def catalog(principal: Auth):
+    data = json.loads(CATALOG.read_text(encoding="utf-8"))
+    # "Supported" comes only from the registry of implemented and tested adapters.
+    items = [{**site, "supported": site["domain"] in ADAPTERS} for site in data["sites"]]
+    return {"checkedAt": data["checkedAt"], "items": items,
+            "summary": Counter(site["status"] for site in items)}
 
 
 @router.get("/accounts")

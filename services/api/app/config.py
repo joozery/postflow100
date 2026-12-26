@@ -30,6 +30,7 @@ class Settings(BaseSettings):
     s3_access_key_id: str = ""
     s3_secret_access_key: str = ""
     s3_region: str = "auto"
+    s3_public_url: str = ""  # public bucket address for listing photos (r2.dev or own domain)
     max_image_bytes: int = 10 * 1024 * 1024
 
     # Slip verification. Empty = every slip is reviewed by a person.

@@ -137,3 +137,7 @@ class PlanIn(Schema):
 class ReadIn(Schema):
     ids: list[str] | None = None
     before: datetime | None = None
+
+
+class ChallengeIn(Schema):
+    answer: str = Field(min_length=1, max_length=50)
