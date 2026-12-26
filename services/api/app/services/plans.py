@@ -24,7 +24,8 @@ DEFAULT_PLANS = [
     {**_plan("monthly", "Monthly", 4, 2000, 100, 20_000, 10, 20_000, True),
      # What can be bought. Edit the document in MongoDB to change prices.
      "options": [{"months": 1, "days": 30, "priceThb": 1200},
-                 {"months": 6, "days": 180, "priceThb": 7200}]},
+                 {"months": 6, "days": 180, "priceThb": 7200},
+                 {"months": 12, "days": 365, "priceThb": 10_000}]},
     _plan("free", "Free", 0, 20, 2, 50, 3, 500, True),
     _plan("starter", "Starter", 1, 200, 5, 1000, 5, 5_000, True),
     _plan("professional", "Professional", 2, 2000, 30, 20_000, 25, 50_000, True),

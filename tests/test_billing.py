@@ -27,7 +27,7 @@ async def test_must_pay_before_using(make_owner, db):
     assert (await user.call("GET", "/auth/me"))["subscriptionActive"] is False
     options = (await user.call("GET", "/billing"))["options"]
     assert [(o["months"], o["priceThb"], o["days"]) for o in options] == [
-        (1, 1200, 30), (6, 7200, 180)]
+        (1, 1200, 30), (6, 7200, 180), (12, 10000, 365)]
     await slip(user, expect=422, months=3)
 
     await slip(user, b"not an image", expect=422)
