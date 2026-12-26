@@ -8,6 +8,7 @@ CAPTCHA or question is shown to the account owner, who types the answer; the bro
 """
 
 import asyncio
+import contextlib
 import html
 import io
 import re
@@ -34,6 +35,7 @@ from automation.adapters.base import (
     VerificationRequired,
     WebsiteAdapter,
 )
+from automation.adapters.login_site import LoginSiteAdapter
 from automation.browser.manager import isolated_context
 
 CHALLENGES = (
@@ -55,11 +57,19 @@ def shrink(data: bytes, max_side: int) -> bytes:
     return out.getvalue()
 
 
+# The same matching as `_pick`, for waiting until the wanted option has arrived.
+MATCHES = """(selector, wanted) => {
+    const bare = t => t.trim().replace(/^(เขต|อำเภอ|แขวง|ตำบล)\\s+/, '')
+    return [...(document.querySelector(selector)?.options || [])]
+        .filter(o => o.value === wanted || bare(o.text) === bare(wanted))
+}"""
+
+
 @dataclass(frozen=True)
 class FormField:
     selector: str
     source: str  # key of the mapped payload
-    kind: str = "fill"  # fill | select | pick | check | ckeditor | tinymce
+    kind: str = "fill"  # fill | select | pick | check | click | ckeditor | tinymce
     values: dict[str, str] = field(default_factory=dict)  # our value -> website's value
     fixed: str = ""  # always this value, whatever the property says
     template: str = ""  # builds the value from several keys, e.g. "{province}-{district}"
@@ -104,6 +114,26 @@ class SiteRecipe:
     # Clicked in order before the listing form appears (category, province, "next").
     before_form: tuple[str, ...] = ()
     rate_limit_per_minute: int = 2
+    # Not yet proven by a real submission: offered as a trial, and never sent a second time.
+    trial: bool = False
+    required: tuple[str, ...] = ()  # property fields this website insists on
+    # "My listings" shows our title, not the code: find the card that carries it.
+    match_title: bool = False
+
+
+# The smallest block around each listing link that holds no other listing.
+CARD = """([selector, needles]) => {
+    const links = [...document.querySelectorAll(selector)]
+    const count = el => new Set([...el.querySelectorAll(selector)].map(a => a.href)).size
+    for (const link of links) {
+        let card = link
+        while (card.parentElement && card.parentElement !== document.body
+               && count(card.parentElement) === 1) card = card.parentElement
+        const text = card.textContent.replace(/\\s+/g, ' ')
+        if (needles.some(n => text.includes(n))) return link.href
+    }
+    return null
+}"""
 
 
 class BrowserSiteAdapter(WebsiteAdapter):
@@ -117,9 +147,12 @@ class BrowserSiteAdapter(WebsiteAdapter):
         self.recipe, self.timeout_ms = recipe, timeout_ms
         self.key, self.name = recipe.key, recipe.name
         self.rate_limit_per_minute = recipe.rate_limit_per_minute
+        self.is_trial = recipe.trial
         self.capabilities = frozenset({
             Capability.VALIDATE_ACCOUNT, Capability.VALIDATE_PROPERTY, Capability.CREATE,
-            Capability.VERIFY, Capability.GET_URL,
+            Capability.GET_URL,
+            # Without VERIFY the engine never submits again after an unconfirmed attempt.
+            *([] if recipe.trial else [Capability.VERIFY]),
             *([Capability.UPLOAD_IMAGES]
               if recipe.image_input_selector or recipe.image_inputs else []),
             *([Capability.RENEW] if recipe.listing_url and recipe.renew_selector
@@ -128,13 +161,20 @@ class BrowserSiteAdapter(WebsiteAdapter):
               and recipe.deleted_selector else []),
         })
 
+    def validate_property(self, data: dict) -> list[str]:
+        return [f"MISSING_FIELD:{name}" for name in self.recipe.required
+                if data.get(name) in (None, "")]
+
     def map_property(self, data: dict, custom: dict[str, str]) -> dict:
         price = data.get("rentalPrice" if data.get("listingType") == "rent" else "salePrice")
         # The code is written into the listing so it can be found again later.
         description = f"{data.get('description', '')}\n\nรหัสทรัพย์: {data.get('code', '')}"
         contact = data.get("contact") or {}
         flat = {f"contact{key[0].upper()}{key[1:]}": value for key, value in contact.items()}
-        return {**data, **flat, "price": int(price) if price else "",
+        location = " ".join(str(data.get(k) or "") for k in
+                            ("address", "subdistrict", "district", "province"))
+        return {**data, **flat, "location": " ".join(location.split()),
+                "price": int(price) if price else "",
                 "description": description, **custom}
 
     @staticmethod
@@ -191,6 +231,10 @@ class BrowserSiteAdapter(WebsiteAdapter):
         recipe = self.recipe
         try:
             page = await self._page(ctx)
+            # Without selectors of its own, a site uses the generic sign-in form.
+            if not recipe.username_selector:
+                await self._generic_sign_in(page, ctx)
+                return
             await self._goto(page, recipe.login_url)
             if not await page.locator(recipe.logged_in_selector).count():
                 if recipe.login_open_selector:
@@ -207,6 +251,15 @@ class BrowserSiteAdapter(WebsiteAdapter):
         except PlaywrightError as exc:
             # The message may echo typed values, so only the type is reported.
             raise TransientError("The website did not respond as expected (sign-in)") from exc
+
+    async def _generic_sign_in(self, page: Page, ctx: Context) -> None:
+        recipe = self.recipe
+        await self._goto(page, recipe.my_listings_url)
+        if not await page.locator(recipe.logged_in_selector).count():
+            generic = LoginSiteAdapter(recipe.key, recipe.login_url)
+            if not await generic._sign_in(page, ctx.credentials):
+                raise PermanentError("Sign-in failed. Check the username and password")
+        ctx.session_state = dict(await page.context.storage_state())
 
     async def validate_account(self, ctx: Context) -> None:
         await self.authenticate(ctx)
@@ -245,6 +298,8 @@ class BrowserSiteAdapter(WebsiteAdapter):
                 await page.evaluate(
                     "([n, v]) => { const e = tinymce.get(n); e.setContent(v); e.save() }",
                     [name, html.escape(value).replace("\n", "<br>")])
+            elif form.kind == "click":  # e.g. "next page"; give it a `fixed` value so it runs
+                await page.click(form.selector)
             elif form.kind == "check":
                 await page.check(form.selector)
             elif form.kind == "ckeditor":  # a rich text box; `selector` is the textarea id
@@ -260,6 +315,8 @@ class BrowserSiteAdapter(WebsiteAdapter):
             await page.set_input_files(recipe.image_input_selector, images)
         for selector, path in zip(recipe.image_inputs, images, strict=False):
             await page.set_input_files(selector, path)
+        if images and recipe.trial and not recipe.image_uploaded_selector:
+            await page.wait_for_load_state("networkidle")  # uploads that start on choosing
         if images and recipe.image_uploaded_selector:
             # Submitting before every upload has finished would publish with photos missing.
             await page.wait_for_function(
@@ -269,10 +326,15 @@ class BrowserSiteAdapter(WebsiteAdapter):
     @staticmethod
     async def _pick(page: Page, selector: str, value: str) -> None:
         """A styled drop-down hides the real one, so choose on it directly by value or text."""
+        # Lists of districts are often loaded after the province is chosen.
+        with contextlib.suppress(PlaywrightError):
+            await page.wait_for_function(f"a => ({MATCHES})(...a).length",
+                                         arg=[selector, value], timeout=10_000)
         chosen = await page.eval_on_selector(selector, """(box, wanted) => {
+            const bare = t => t.trim().replace(/^(เขต|อำเภอ|แขวง|ตำบล)\\s+/, '')
             const all = [...box.options]
             let found = all.filter(o => o.value === wanted)
-            if (!found.length) found = all.filter(o => o.text.trim() === wanted)
+            if (!found.length) found = all.filter(o => bare(o.text) === bare(wanted))
             if (found.length !== 1) return false  // none, or the same name in two places
             const option = found[0]
             box.value = option.value
@@ -290,7 +352,8 @@ class BrowserSiteAdapter(WebsiteAdapter):
         recipe = self.recipe
         try:
             # Listed by hand or by an earlier attempt: record it instead of posting it twice.
-            if recipe.listing_row_selector and (
+            ctx.scratch["title"] = " ".join(str(payload.get("title") or "").split())
+            if (recipe.listing_row_selector or recipe.match_title) and (
                     existing := await self.find_listing(ctx, idempotency_key)):
                 return existing
             page = await self._page(ctx)
@@ -303,7 +366,11 @@ class BrowserSiteAdapter(WebsiteAdapter):
         # From the click on, a failure no longer means "not submitted".
         try:
             await page.click(recipe.submit_selector)
-            await page.locator(recipe.success_selector).wait_for()
+            if recipe.success_selector:
+                await page.locator(recipe.success_selector).wait_for()
+            else:  # not known yet: let the request finish, then look in "my listings"
+                await page.wait_for_timeout(3000)
+                await page.wait_for_load_state("networkidle")
             found = await self.find_listing(ctx, idempotency_key)
         except PlaywrightError as exc:
             raise UncertainSubmission("No confirmation after submitting") from exc
@@ -324,6 +391,12 @@ class BrowserSiteAdapter(WebsiteAdapter):
             await self._goto(page, url)
             if not await page.locator(recipe.logged_in_selector).count():
                 raise TransientError("Signed out while verifying")
+            if recipe.match_title:
+                await page.wait_for_load_state("networkidle")
+                needles = [n for n in (ctx.scratch.get("title"), ctx.reference) if n]
+                if href := await page.evaluate(CARD, [recipe.listing_link_selector, needles]):
+                    return self._listing(href)
+                continue
             if recipe.listing_row_selector:
                 rows = page.locator(recipe.listing_row_selector)
                 if not await rows.count():
@@ -332,9 +405,14 @@ class BrowserSiteAdapter(WebsiteAdapter):
             else:
                 link = page.locator(recipe.listing_link_selector).filter(has_text=self._code(ctx))
             if await link.count():
-                found = urljoin(page.url, await link.first.get_attribute("href") or "")
-                return Listing(found.rstrip("/").rsplit("/", 1)[-1], found)
+                return self._listing(
+                    urljoin(page.url, await link.first.get_attribute("href") or ""))
         return None
+
+    @staticmethod
+    def _listing(url: str) -> Listing:
+        parts = url.rstrip("/").split("/")
+        return Listing(parts[-2] if parts[-1] == "edit" else parts[-1], url)
 
     async def _listing_page(self, ctx: Context, external_id: str) -> Page | None:
         """The listing's page, or None when the website says it no longer exists."""

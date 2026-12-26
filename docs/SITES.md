@@ -25,3 +25,9 @@ whose terms have not been checked.
 `catalog.json` holds the 100 sites of `website_list.xls`. Sign-in tried with the exported
 accounts: besthomecondo.com works (WordPress "Houzez" theme: create-listing/, my-properties/,
 ?edit_property=, delete button, no CAPTCHA seen); teedin108.com refused the password.
+
+## โหมดทดลอง (trial)
+
+`kaifrees.com`, `est2go.com`, `teedintong.com` เปิดแบบทดลอง: กรอกฟอร์มและค้นประกาศเดิมได้แล้ว
+แต่ยังไม่มีการส่งจริงที่ยืนยันผล ถ้ายืนยันไม่ได้ ระบบจะไม่ส่งซ้ำ และไม่นับเป็นเว็บที่รองรับในรายการ
+เมื่อมีประกาศจริงสำเร็จแล้ว ให้เอา `trial=True` ออกและใส่ `success_selector`

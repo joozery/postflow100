@@ -157,6 +157,7 @@ export interface Website {
   name: string;
   method: string;
   isDemo: boolean;
+  isTrial: boolean;
   capabilities: string[];
   rateLimitPerMinute: number;
   credentialFields: FieldSpec[];

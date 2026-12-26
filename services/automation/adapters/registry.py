@@ -6,11 +6,16 @@ from automation.adapters.base import WebsiteAdapter
 from automation.adapters.browser_site import BrowserSiteAdapter
 from automation.adapters.demo_website import DemoWebsiteAdapter
 from automation.adapters.login_site import LoginSiteAdapter
-from automation.sites import besthomecondo
+from automation.sites import besthomecondo, est2go, kaifrees, teedintong
 
-# Only implemented and tested integrations belong here.
+# Implemented and tested integrations, plus recipes marked `trial` until one real listing
+# confirms them.
 ADAPTERS: dict[str, WebsiteAdapter] = {
-    a.key: a for a in [DemoWebsiteAdapter(), BrowserSiteAdapter(besthomecondo.RECIPE)]
+    a.key: a for a in [
+        DemoWebsiteAdapter(),
+        *(BrowserSiteAdapter(site.RECIPE)
+          for site in (besthomecondo, kaifrees, est2go, teedintong)),
+    ]
 }
 
 # Sign-in verified, posting not built yet. A full recipe above always wins.

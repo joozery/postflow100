@@ -51,7 +51,7 @@ export function Wizard({ initialProperties }: { initialProperties: string[] }) {
   const websites = (useWebsites().data?.items ?? []).filter((w) => w.capabilities.includes("create_listing"));
   const accounts = useAccounts().data?.items ?? [];
   const websiteKeys = pickedKeys ?? websites
-    .filter((w) => !w.isDemo && accounts.some((a) => a.websiteKey === w.key && a.status === "connected"))
+    .filter((w) => !w.isDemo && !w.isTrial && accounts.some((a) => a.websiteKey === w.key && a.status === "connected"))
     .map((w) => w.key);
   const usable = accounts.filter((a) => websiteKeys.includes(a.websiteKey) && a.status === "connected");
   // Selections of accounts whose website was unticked afterwards do not count.

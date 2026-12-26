@@ -24,6 +24,7 @@ async def websites(principal: Auth):
     return {"items": [
         {
             "key": a.key, "name": a.name, "method": a.method.value, "isDemo": a.is_demo,
+            "isTrial": getattr(a, "is_trial", False),
             "capabilities": sorted(c.value for c in a.capabilities),
             "rateLimitPerMinute": a.rate_limit_per_minute,
             "credentialFields": [asdict(f) for f in a.credential_fields],
@@ -39,7 +40,9 @@ async def catalog(principal: Auth):
     data = json.loads(CATALOG.read_text(encoding="utf-8"))
     # "Supported" comes only from the registry of implemented and tested adapters.
     def can(domain: str, capability: Capability) -> bool:
-        return domain in ADAPTERS and capability in ADAPTERS[domain].capabilities
+        adapter = ADAPTERS.get(domain)
+        return bool(adapter) and capability in adapter.capabilities and not (
+            capability == Capability.CREATE and getattr(adapter, "is_trial", False))
 
     items = [{**site, "supported": can(site["domain"], Capability.CREATE),
               "connectable": can(site["domain"], Capability.VALIDATE_ACCOUNT)}

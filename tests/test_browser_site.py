@@ -247,3 +247,31 @@ def test_images_are_shrunk_and_lose_their_camera_data():
     Picture.new("RGB", (4000, 2000), "red").save(source, "JPEG", exif=exif)
     with Picture.open(io.BytesIO(shrink(source.getvalue(), 1600))) as out:
         assert out.size == (1600, 800) and not out.getexif()
+
+
+async def test_trial_recipe_is_never_submitted_twice(owner, db, redis, site, monkeypatch):
+    adapter = registry.ADAPTERS["testsite"]
+    trial = BrowserSiteAdapter(replace(
+        adapter.recipe, trial=True, success_selector="", match_title=True,
+        required=("usableArea",)), timeout_ms=4000)
+    monkeypatch.setitem(registry.ADAPTERS, "testsite", trial)
+    account = await account_for(owner)
+    prop = await make_property(owner, usableArea=30)
+    # The website stores the listing without our title or code, so it cannot be found again.
+    monkeypatch.setattr(trial, "recipe", replace(trial.recipe, fields=(
+        FormField("[name=title]", "title", fixed="changed"),
+        FormField("[name=body]", "description", fixed="changed"))))
+    job = await campaign(owner, prop, account)
+    done = await work(db, redis, owner, job, times=3)
+    assert done["status"] == "failed" and done["errorCode"] == "SUBMISSION_UNCERTAIN"
+    assert len(site.listings) == 1
+
+
+async def test_trial_recipe_finds_its_listing_by_title(owner, db, redis, site, monkeypatch):
+    adapter = registry.ADAPTERS["testsite"]
+    monkeypatch.setitem(registry.ADAPTERS, "testsite", BrowserSiteAdapter(replace(
+        adapter.recipe, trial=True, success_selector="", match_title=True), timeout_ms=4000))
+    prop, account = await make_property(owner), await account_for(owner)
+    done = await work(db, redis, owner, await campaign(owner, prop, account))
+    assert done["status"] == "success" and done["publishedUrl"].endswith("/ad/0")
+    assert len(site.listings) == 1
