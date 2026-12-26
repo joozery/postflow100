@@ -1,4 +1,4 @@
-"""kaifrees.com -- TRIAL: the form was filled, but no real submission has been confirmed."""
+"""kaifrees.com -- a real listing was published and found again on 2026-12-27."""
 
 from automation.adapters.browser_site import FormField as F
 from automation.adapters.browser_site import SiteRecipe
@@ -9,7 +9,7 @@ TYPES = {
 }
 
 RECIPE = SiteRecipe(
-    key="kaifrees.com", name="Kaifrees (ทดลอง)", trial=True, match_title=True,
+    key="kaifrees.com", name="Kaifrees", match_title=True,
     required=("description",),
     login_url="https://www.kaifrees.com/login",
     username_selector="", password_selector="", login_submit_selector="",
@@ -32,7 +32,7 @@ RECIPE = SiteRecipe(
     image_input_selector="input[data-up-input]",
     image_uploaded_selector="[data-up-grid] input[name=images]",
     submit_selector="form:has(select[name=category_id]) button:has-text('ลงประกาศ')",
-    success_selector="",  # unknown until a real submission
+    success_selector="",
     my_listings_url="https://www.kaifrees.com/dashboard",
     listing_link_selector="a[href*='/detail/']",
 )

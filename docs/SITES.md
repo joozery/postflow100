@@ -28,6 +28,9 @@ accounts: besthomecondo.com works (WordPress "Houzez" theme: create-listing/, my
 
 ## โหมดทดลอง (trial)
 
-`kaifrees.com`, `est2go.com`, `teedintong.com` เปิดแบบทดลอง: กรอกฟอร์มและค้นประกาศเดิมได้แล้ว
+`est2go.com`, `teedintong.com`, `malldd.com`, `market.onlineoops.com` เปิดแบบทดลอง: กรอกฟอร์มและค้นประกาศเดิมได้แล้ว
 แต่ยังไม่มีการส่งจริงที่ยืนยันผล ถ้ายืนยันไม่ได้ ระบบจะไม่ส่งซ้ำ และไม่นับเป็นเว็บที่รองรับในรายการ
 เมื่อมีประกาศจริงสำเร็จแล้ว ให้เอา `trial=True` ออกและใส่ `success_selector`
+
+`kaifrees.com` ลงจริงสำเร็จแล้ว (2026-12-27) เว็บที่ค้นประกาศด้วยหัวข้อจะไม่ส่งซ้ำอัตโนมัติ
+การอัปรูปของ `malldd.com` ทำหลังลงประกาศ และยังไม่ได้ทดสอบจริง

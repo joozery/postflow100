@@ -24,7 +24,10 @@ async def run(name: str, data: dict, creds: dict, photos: list[Path], out: Path)
     blocked: list[str] = []
 
     async def reads_only(route):
-        if route.request.method in ("GET", "HEAD", "OPTIONS"):
+        # Some drop-downs are filled by a POST that only reads.
+        lookup = route.request.url.split("?")[0].rsplit("/", 1)[-1].startswith("get-")
+        lookup = lookup or "depdrop_" in (route.request.post_data or "")
+        if route.request.method in ("GET", "HEAD", "OPTIONS") or lookup:
             await route.continue_()
         else:
             blocked.append(f"{route.request.method} {route.request.url.split('?')[0]}")

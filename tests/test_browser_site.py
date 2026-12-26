@@ -230,7 +230,8 @@ async def test_site_catalog_claims_no_untested_support(owner):
     data = await owner.call("GET", "/websites/catalog")
     listed = [s for s in data["items"] if not s["special"]]
     assert len(listed) == 100
-    assert [s["domain"] for s in data["items"] if s["supported"]] == ["besthomecondo.com"]
+    assert [s["domain"] for s in data["items"] if s["supported"]] == [
+        "besthomecondo.com", "kaifrees.com"]
 
 
 def test_contact_details_reach_the_form_fields():

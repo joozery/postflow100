@@ -6,7 +6,7 @@ from automation.adapters.base import WebsiteAdapter
 from automation.adapters.browser_site import BrowserSiteAdapter
 from automation.adapters.demo_website import DemoWebsiteAdapter
 from automation.adapters.login_site import LoginSiteAdapter
-from automation.sites import besthomecondo, est2go, kaifrees, teedintong
+from automation.sites import besthomecondo, est2go, kaifrees, malldd, onlineoops, teedintong
 
 # Implemented and tested integrations, plus recipes marked `trial` until one real listing
 # confirms them.
@@ -14,7 +14,7 @@ ADAPTERS: dict[str, WebsiteAdapter] = {
     a.key: a for a in [
         DemoWebsiteAdapter(),
         *(BrowserSiteAdapter(site.RECIPE)
-          for site in (besthomecondo, kaifrees, est2go, teedintong)),
+          for site in (besthomecondo, kaifrees, est2go, teedintong, malldd, onlineoops)),
     ]
 }
 

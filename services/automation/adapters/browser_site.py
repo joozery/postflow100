@@ -59,7 +59,7 @@ def shrink(data: bytes, max_side: int) -> bytes:
 
 # The same matching as `_pick`, for waiting until the wanted option has arrived.
 MATCHES = """(selector, wanted) => {
-    const bare = t => t.trim().replace(/^(เขต|อำเภอ|แขวง|ตำบล)\\s+/, '')
+    const bare = t => t.trim().replace(/^(เขต|อำเภอ|แขวง|ตำบล)\\s*/, '')
     return [...(document.querySelector(selector)?.options || [])]
         .filter(o => o.value === wanted || bare(o.text) === bare(wanted))
 }"""
@@ -119,6 +119,10 @@ class SiteRecipe:
     required: tuple[str, ...] = ()  # property fields this website insists on
     # "My listings" shows our title, not the code: find the card that carries it.
     match_title: bool = False
+    # Websites that take photos only after the listing exists: "...?id={id}" and its file box.
+    photos_url: str = ""
+    photos_input_selector: str = ""
+    id_pattern: str = ""  # picks the listing number out of its address
 
 
 # The smallest block around each listing link that holds no other listing.
@@ -151,8 +155,9 @@ class BrowserSiteAdapter(WebsiteAdapter):
         self.capabilities = frozenset({
             Capability.VALIDATE_ACCOUNT, Capability.VALIDATE_PROPERTY, Capability.CREATE,
             Capability.GET_URL,
-            # Without VERIFY the engine never submits again after an unconfirmed attempt.
-            *([] if recipe.trial else [Capability.VERIFY]),
+            # Without VERIFY the engine never submits again after an unconfirmed attempt. A title
+            # match cannot be repeated later, so it never proves that nothing was posted.
+            *([] if recipe.trial or recipe.match_title else [Capability.VERIFY]),
             *([Capability.UPLOAD_IMAGES]
               if recipe.image_input_selector or recipe.image_inputs else []),
             *([Capability.RENEW] if recipe.listing_url and recipe.renew_selector
@@ -162,15 +167,25 @@ class BrowserSiteAdapter(WebsiteAdapter):
         })
 
     def validate_property(self, data: dict) -> list[str]:
-        return [f"MISSING_FIELD:{name}" for name in self.recipe.required
-                if data.get(name) in (None, "")]
+        values = {**data, **self._contact(data)}
+        problems = [f"MISSING_FIELD:{name}" for name in self.recipe.required
+                    if values.get(name) in (None, "")]
+        for form in self.recipe.fields:
+            if (form.source == "propertyType" and form.values
+                    and data.get("propertyType") not in form.values):
+                problems.append("UNSUPPORTED_PROPERTY_TYPE")
+        return problems
+
+    @staticmethod
+    def _contact(data: dict) -> dict:
+        contact = data.get("contact") or {}
+        return {f"contact{key[0].upper()}{key[1:]}": value for key, value in contact.items()}
 
     def map_property(self, data: dict, custom: dict[str, str]) -> dict:
         price = data.get("rentalPrice" if data.get("listingType") == "rent" else "salePrice")
         # The code is written into the listing so it can be found again later.
         description = f"{data.get('description', '')}\n\nรหัสทรัพย์: {data.get('code', '')}"
-        contact = data.get("contact") or {}
-        flat = {f"contact{key[0].upper()}{key[1:]}": value for key, value in contact.items()}
+        flat = self._contact(data)
         location = " ".join(str(data.get(k) or "") for k in
                             ("address", "subdistrict", "district", "province"))
         return {**data, **flat, "location": " ".join(location.split()),
@@ -331,7 +346,7 @@ class BrowserSiteAdapter(WebsiteAdapter):
             await page.wait_for_function(f"a => ({MATCHES})(...a).length",
                                          arg=[selector, value], timeout=10_000)
         chosen = await page.eval_on_selector(selector, """(box, wanted) => {
-            const bare = t => t.trim().replace(/^(เขต|อำเภอ|แขวง|ตำบล)\\s+/, '')
+            const bare = t => t.trim().replace(/^(เขต|อำเภอ|แขวง|ตำบล)\\s*/, '')
             const all = [...box.options]
             let found = all.filter(o => o.value === wanted)
             if (!found.length) found = all.filter(o => bare(o.text) === bare(wanted))
@@ -340,6 +355,7 @@ class BrowserSiteAdapter(WebsiteAdapter):
             box.value = option.value
             box.dispatchEvent(new Event('change', {bubbles: true}))
             window.jQuery?.(box).trigger('change').selectpicker?.('refresh')
+            window.jQuery?.(box).trigger('depdrop:change')  // dependent lists on some sites
             return true
         }""", value)
         if not chosen:
@@ -374,6 +390,8 @@ class BrowserSiteAdapter(WebsiteAdapter):
                 await page.wait_for_timeout(3000)
                 await page.wait_for_load_state("networkidle")
             found = await self.find_listing(ctx, idempotency_key)
+            if found and images and recipe.photos_url:
+                await self._add_photos(page, found, images)
         except PlaywrightError as exc:
             raise UncertainSubmission("No confirmation after submitting") from exc
         except VerificationRequired as exc:
@@ -381,6 +399,13 @@ class BrowserSiteAdapter(WebsiteAdapter):
         if not found:
             raise UncertainSubmission("Submitted, but not yet visible in my listings")
         return found
+
+    async def _add_photos(self, page: Page, listing: Listing, images: list[str]) -> None:
+        await self._goto(page, self.recipe.photos_url.format(id=listing.external_id))
+        for path in images:  # one at a time: these boxes upload as soon as a file is chosen
+            await page.set_input_files(self.recipe.photos_input_selector, path)
+            await page.wait_for_timeout(1500)
+            await page.wait_for_load_state("networkidle")
 
     async def find_listing(self, ctx: Context, idempotency_key: str) -> Listing | None:
         """Newest listings come first; older pages are read when the recipe can reach them."""
@@ -411,8 +436,9 @@ class BrowserSiteAdapter(WebsiteAdapter):
                     urljoin(page.url, await link.first.get_attribute("href") or ""))
         return None
 
-    @staticmethod
-    def _listing(url: str) -> Listing:
+    def _listing(self, url: str) -> Listing:
+        if self.recipe.id_pattern and (match := re.search(self.recipe.id_pattern, url)):
+            return Listing(match[1], url)
         parts = url.rstrip("/").split("/")
         return Listing(parts[-2] if parts[-1] == "edit" else parts[-1], url)
 
