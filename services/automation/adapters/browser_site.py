@@ -361,6 +361,8 @@ class BrowserSiteAdapter(WebsiteAdapter):
             await self.fill_form(page, payload, images)
             await self._check_challenge(page)
             await self._answer_challenge(page, ctx)
+            # A missing button means nothing was sent, so find it before "submitting".
+            await page.locator(recipe.submit_selector).wait_for()
         except PlaywrightError as exc:
             raise TransientError("The listing form did not look as expected") from exc
         # From the click on, a failure no longer means "not submitted".

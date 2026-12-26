@@ -30,7 +30,8 @@ RECIPE = SiteRecipe(
         F("input[name=phone]", "contactPhone"), F("input[name=line_id]", "contactLineId"),
     ),
     image_input_selector="input[data-up-input]",
-    submit_selector="button[type=submit]:has-text('ลงประกาศ')",
+    image_uploaded_selector="[data-up-grid] input[name=images]",
+    submit_selector="form:has(select[name=category_id]) button:has-text('ลงประกาศ')",
     success_selector="",  # unknown until a real submission
     my_listings_url="https://www.kaifrees.com/dashboard",
     listing_link_selector="a[href*='/detail/']",

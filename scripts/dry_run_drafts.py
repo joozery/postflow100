@@ -49,6 +49,7 @@ async def run(name: str, data: dict, creds: dict, photos: list[Path], out: Path)
         await adapter.fill_form(page, adapter.map_property(data, {}), images)
         await page.wait_for_timeout(3000)
         await page.screenshot(path=out / f"{name}.png", full_page=True)
+        print(name, "submit buttons found:", await page.locator(recipe.submit_selector).count())
         values = await page.evaluate(
             "() => [...document.querySelectorAll('input,select,textarea')]"
             ".filter(e => !['hidden','password','file','search'].includes(e.type) && e.value)"
