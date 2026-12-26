@@ -229,7 +229,7 @@
   "problem.NO_ADAPTER": "Integration is not available",
   "problem.ALREADY_PUBLISHED": "Already published; use Update instead",
   "problem.IN_PROGRESS": "A job for this target is already in progress",
-  "problem.UNVERIFIED": "An earlier submission is unverified; retry that job",
+  "problem.UNVERIFIED": "An earlier submission is unverified. Check the website; if the listing is not there, open Failed jobs and choose \"Not there, publish again\"",
   "accounts.hint": "Credentials are encrypted and never sent back to the browser",
   "accounts.connect": "Connect",
   "accounts.demoWarning": "This is a simulated website. Do not enter a real password.",
