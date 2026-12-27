@@ -129,6 +129,7 @@ export interface CatalogSite {
   /** The integration, when there is one. */
   key: string | null;
   stage: SiteStage;
+  canTrial: boolean;
   reason: { th: string; en: string } | null;
   maxImages: number;
 }
@@ -187,6 +188,7 @@ export interface Website {
   method: string;
   isDemo: boolean;
   isTrial: boolean;
+  requiresAnswer: boolean;
   capabilities: string[];
   rateLimitPerMinute: number;
   credentialFields: FieldSpec[];

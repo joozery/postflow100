@@ -11,6 +11,7 @@ TYPES = {"house": "205", "townhouse": "206", "commercial": "207", "condominium":
 
 RECIPE = SiteRecipe(
     key="talad.me", name="Talad.me (ทดลอง)", trial=True, match_title=True,
+    allow_site_description=True,
     required=("description", "district", "postalCode", "contactPhone"),
     login_url="https://talad.me/user/login",
     username_selector="[name=email]", password_selector="[name=password]",  # noqa: S106

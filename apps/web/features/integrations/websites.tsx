@@ -27,7 +27,8 @@ function Site({ site }: { site: CatalogSite }) {
   const mine = accounts?.filter((a) => a.websiteKey === site.key) ?? [];
   const connected = mine.some((a) => a.status === "connected");
   const ready = site.stage === "ready";
-  const about = [site.reason?.[lang], ready && site.maxImages > 0 && t("websites.photos", { count: site.maxImages }), site.stage !== "unavailable" && site.note].filter(Boolean);
+  const trial = site.stage === "testing" && site.canTrial;
+  const about = [site.reason?.[lang], (ready || trial) && site.maxImages > 0 && t("websites.photos", { count: site.maxImages }), site.stage !== "unavailable" && site.note].filter(Boolean);
   return (
     <li className="-mt-px flex min-h-14 items-center gap-3 border-t border-line px-4 py-2.5">
       <div className="min-w-0 flex-1">
@@ -43,7 +44,11 @@ function Site({ site }: { site: CatalogSite }) {
         </p>
         {about.map((line) => <p key={String(line)} className="text-xs text-muted">{line}</p>)}
       </div>
-      {ready && accounts && (connected ? (
+      {(ready || trial) && site.key && accounts && (connected && can.edit && trial ? (
+        <LinkButton size="sm" href={`/publishing/new?site=${encodeURIComponent(site.key)}`}>
+          <FlaskConical className="size-3.5" />{t("websites.try")}
+        </LinkButton>
+      ) : connected ? (
         <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-green-700"><CircleCheck className="size-4" aria-hidden />{t("websites.connected")}</span>
       ) : can.manage && (
         <LinkButton size="sm" variant={mine.length ? "secondary" : "primary"} href={`/integrations/accounts?site=${encodeURIComponent(site.key ?? "")}`}>

@@ -25,14 +25,14 @@ interface Target {
   accountLabel: string;
   websiteName: string;
   problems: string[];
-  payload: { title?: string; price?: number; category?: string; location?: string } | null;
+  payload: { description?: string; title?: string; price?: number; category?: string; location?: string } | null;
 }
 
 const STEPS = ["properties", "websites", "accounts", "fields", "schedule", "preview", "monitor"] as const;
 
 const toggle = (list: string[], id: string, on: boolean) => (on ? [...list, id] : list.filter((i) => i !== id));
 
-export function Wizard({ initialProperties }: { initialProperties: string[] }) {
+export function Wizard({ initialProperties, initialSite = "" }: { initialProperties: string[]; initialSite?: string }) {
   const { t, lang } = useI18n();
   const [step, setStep] = useState(initialProperties.length ? 1 : 0);
   const [search, setSearch] = useState("");
@@ -48,10 +48,13 @@ export function Wizard({ initialProperties }: { initialProperties: string[] }) {
 
   const properties = useGet<Page<Property>>(`/properties${query({ q: search, status: "active", pageSize: 100 })}`);
   // Websites that can only be signed in to are connected elsewhere, never published to.
-  const websites = (useWebsites().data?.items ?? []).filter((w) => w.capabilities.includes("create_listing"));
+  const sources = useWebsites();
+  const websites = (sources.data?.items ?? []).filter((w) =>
+    w.capabilities.includes("create_listing") && !w.requiresAnswer && (!initialSite || w.key === initialSite)
+  );
   const accounts = useAccounts().data?.items ?? [];
   const websiteKeys = pickedKeys ?? websites
-    .filter((w) => !w.isDemo && !w.isTrial && accounts.some((a) => a.websiteKey === w.key && a.status === "connected"))
+    .filter((w) => (initialSite || (!w.isDemo && !w.isTrial)) && accounts.some((a) => a.websiteKey === w.key && a.status === "connected"))
     .map((w) => w.key);
   const usable = accounts.filter((a) => websiteKeys.includes(a.websiteKey) && a.status === "connected");
   // Selections of accounts whose website was unticked afterwards do not count.
@@ -64,7 +67,7 @@ export function Wizard({ initialProperties }: { initialProperties: string[] }) {
     custom: Object.fromEntries(
       Object.entries(custom)
         .filter(([key]) => websiteKeys.includes(key))
-        .map(([key, values]) => [key, Object.fromEntries(Object.entries(values).filter(([, v]) => v))]),
+        .map(([key, values]) => [key, Object.fromEntries(Object.entries(values).filter(([field, v]) => v && (field !== "siteDescription" || propertyIds.length === 1)))]),
     ),
     // The picker's value has no zone; Date reads it in the browser's local time.
     scheduledAt: later && when ? new Date(when).toISOString() : null,
@@ -92,6 +95,7 @@ export function Wizard({ initialProperties }: { initialProperties: string[] }) {
 
   const problem = (code: string) => {
     const [kind, field] = code.split(":");
+    if (kind === "MIN_IMAGES") return t("problem.MIN_IMAGES", { count: field });
     if (kind === "MISSING_FIELD") return t("problem.MISSING_FIELD", { field: t(`property.${field}`) });
     const key = `problem.${code}`;
     return t(key) === key ? code : t(key);
@@ -111,6 +115,12 @@ export function Wizard({ initialProperties }: { initialProperties: string[] }) {
   return (
     <>
       <PageHeader title={t("nav.newCampaign")} />
+      {initialSite && (
+        <p className="mb-4 rounded-lg bg-blue-50 p-3 text-sm text-blue-900">
+          {sources.data && !websites.length ? t("wizard.noAccounts") : t("wizard.singleSite", { site: initialSite })}
+          {websites[0]?.isTrial && <strong className="block">{t("wizard.realTrial")}</strong>}
+        </p>
+      )}
       <ol className="mb-4 flex flex-wrap gap-2">
         {STEPS.map((key, i) => (
           <li key={key} aria-current={i === step ? "step" : undefined} className={clsx("flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs", i === step ? "border-primary bg-blue-50 font-semibold text-primary" : "border-line bg-surface text-muted")}>
@@ -175,11 +185,15 @@ export function Wizard({ initialProperties }: { initialProperties: string[] }) {
             <legend className="float-left w-full font-medium">{w.name}</legend>
             {!w.customFields.length && <p className="text-muted">{t("wizard.noFields")}</p>}
             {w.customFields.map((f) => {
+              if (f.name === "siteDescription" && propertyIds.length !== 1) return <p key={f.name}>{t("wizard.singleDescription")}</p>;
               const value = custom[w.key]?.[f.name] ?? "";
               const set = (v: string) => setCustom((c) => ({ ...c, [w.key]: { ...c[w.key], [f.name]: v } }));
               return (
                 <Field key={f.name} label={f.label}>
-                  {f.kind === "select" ? (
+                  {f.name === "siteDescription" ? (
+                    <textarea className="w-full rounded-lg border border-line p-3" rows={5} maxLength={500}
+                      value={value} onChange={(e) => set(e.target.value)} />
+                  ) : f.kind === "select" ? (
                     <Select value={value} onChange={set} options={[{ value: "", label: "—" }, ...f.options.map((o) => ({ value: o, label: o }))]} />
                   ) : (
                     <Input value={value} maxLength={500} onChange={(e) => set(e.target.value)} />
@@ -216,7 +230,11 @@ export function Wizard({ initialProperties }: { initialProperties: string[] }) {
                     <td className={table.td}>{item.websiteName}<p className="text-xs text-muted">{item.accountLabel}</p></td>
                     <td className={table.td}>
                       {item.payload ? (
-                        <><p>{item.payload.title}</p><p className="text-xs text-muted">{formatPrice(item.payload.price, lang)} · {item.payload.location}</p></>
+                        <><p>{item.payload.title}</p>
+                          {item.payload.description && <details className="max-w-sm whitespace-normal">
+                            <summary className="cursor-pointer text-primary">{t("property.description")}</summary>
+                            <p className="whitespace-pre-wrap break-words">{item.payload.description}</p>
+                          </details>}<p className="text-xs text-muted">{formatPrice(item.payload.price, lang)} · {item.payload.location}</p></>
                       ) : "—"}
                     </td>
                     <td className={table.td}>

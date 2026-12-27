@@ -175,6 +175,7 @@ class SiteRecipe:
     rate_limit_per_minute: int = 2
     # Not yet proven by a real submission: offered as a trial, and never sent a second time.
     trial: bool = False
+    allow_site_description: bool = False
     required: tuple[str, ...] = ()  # property fields this website insists on
     # "My listings" shows our title, not the code: find the card that carries it.
     match_title: bool = False
@@ -240,6 +241,11 @@ class BrowserSiteAdapter(WebsiteAdapter):
         self.key, self.name = recipe.key, recipe.name
         self.rate_limit_per_minute = recipe.rate_limit_per_minute
         self.is_trial = recipe.trial
+        if recipe.allow_site_description:
+            self.custom_fields = [
+                FieldSpec("siteDescription", "ข้อความเฉพาะเว็บนี้ (เว้นว่างเพื่อใช้ข้อความเดิม)",
+                          required=False)
+            ]
         if recipe.open_access:
             self.credential_fields = [
                 FieldSpec("username", "E-mail"),
@@ -305,6 +311,11 @@ class BrowserSiteAdapter(WebsiteAdapter):
         return {f"contact{key[0].upper()}{key[1:]}": value for key, value in contact.items()}
 
     def map_property(self, data: dict, custom: dict[str, str]) -> dict:
+        if self.recipe.allow_site_description:
+            text = custom.get("siteDescription", "").strip()
+            if text:
+                data = {**data, "description": text}
+            custom = {k: v for k, v in custom.items() if k != "siteDescription"}
         data = self._for_this_site(data)
         description = self._description(data)
         flat = self._contact(data)

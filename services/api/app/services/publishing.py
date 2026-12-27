@@ -42,6 +42,20 @@ async def _targets(db: Database, principal: Principal, body: CampaignTargets) ->
             if not spec or len(value) > 500 or (spec.options and value not in spec.options):
                 raise ApiError(422, "VALIDATION_ERROR", f"Invalid website field {name}")
 
+    photo_counts = {}
+    for site in {account["websiteKey"] for account in accounts}:
+        recipe = getattr(get_adapter(site), "recipe", None)
+        if not getattr(recipe, "min_images", 0):
+            continue
+        # Match the worker: a photo excluded for this website cannot satisfy its minimum.
+        photo_counts[site] = {
+            row["_id"]: row["count"]
+            for row in await repo(db, principal, "property_images").aggregate([
+                {"$match": {"propertyId": {"$in": [p["_id"] for p in properties]},
+                            "ready": True, "skipWebsites": {"$ne": site}}},
+                {"$group": {"_id": "$propertyId", "count": {"$sum": 1}}},
+            ])
+        }
     targets = []
     for prop in properties:
         for account in accounts:
@@ -58,6 +72,9 @@ async def _targets(db: Database, principal: Principal, body: CampaignTargets) ->
                 problems.append("CANNOT_PUBLISH")
             else:
                 problems += adapter.validate_property(prop)
+                minimum = getattr(getattr(adapter, "recipe", None), "min_images", 0)
+                if photo_counts.get(adapter.key, {}).get(prop["_id"], 0) < minimum:
+                    problems.append(f"MIN_IMAGES:{minimum}")
             if await listings.find_one({**pair, "status": "active"}):
                 problems.append("ALREADY_PUBLISHED")
             elif await jobs.find_one({**pair, "activeKey": {"$exists": True}}):
