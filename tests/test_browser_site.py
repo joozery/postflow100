@@ -269,8 +269,10 @@ async def test_trial_recipe_is_never_submitted_twice(owner, db, redis, site, mon
     assert len(site.listings) == 1
 
     # Only a person who has looked at the website can release it.
+    assert (await owner.call("GET", f"/jobs/{done['id']}"))["mustCheckByHand"] is True
     released = await owner.call("POST", f"/jobs/{done['id']}/not-published")
     assert released["status"] == "queued" and released["submissionAttempted"] is False
+    assert released["mustCheckByHand"] is False
     await work(db, redis, owner, job, times=1)
     assert len(site.listings) == 2
 

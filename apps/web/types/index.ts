@@ -106,6 +106,7 @@ export interface Job {
   attempts: number;
   message: string;
   errorCode: string | null;
+  mustCheckByHand?: boolean;
   publishedUrl?: string;
   scheduledAt: string | null;
   startedAt: string | null;
