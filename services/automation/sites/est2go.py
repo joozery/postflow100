@@ -1,4 +1,4 @@
-"""est2go.com -- TRIAL: filled, but no real submission is confirmed.
+"""est2go.com -- a real listing was published and checked on 2026-12-27.
 
 The form has four pages ("ถัดไป" three times). Usable area and floor are required.
 There is no "apartment" type; หอพัก is nearest.
@@ -14,7 +14,7 @@ TYPES = {
 }
 
 RECIPE = SiteRecipe(
-    key="est2go.com", name="EST2GO (ทดลอง)", trial=True, match_title=True,
+    key="est2go.com", name="EST2GO", match_title=True,
     required=("description", "usableArea", "floorNumber", "bedrooms", "bathrooms", "address"),
     login_url="https://est2go.com/auth/signin",
     username_selector="", password_selector="", login_submit_selector="",

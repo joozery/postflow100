@@ -175,6 +175,9 @@ class BrowserSiteAdapter(WebsiteAdapter):
             if (form.source == "propertyType" and form.values
                     and data.get("propertyType") not in form.values):
                 problems.append("UNSUPPORTED_PROPERTY_TYPE")
+            if (form.source == "province" and form.values
+                    and data.get("province") not in form.values):
+                problems.append("UNSUPPORTED_PROVINCE")
         return problems
 
     @staticmethod
@@ -319,7 +322,7 @@ class BrowserSiteAdapter(WebsiteAdapter):
             elif form.kind == "click":  # e.g. "next page"; give it a `fixed` value so it runs
                 await page.click(form.selector)
             elif form.kind == "check":
-                await page.check(form.selector)
+                await page.check(form.selector.replace("{value}", value))
             elif form.kind == "ckeditor":  # a rich text box; `selector` is the textarea id
                 name = form.selector.lstrip("#")
                 await page.wait_for_function(

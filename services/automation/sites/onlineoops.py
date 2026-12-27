@@ -1,4 +1,4 @@
-"""market.onlineoops.com -- TRIAL: filled, but no real submission is confirmed."""
+"""market.onlineoops.com -- a real listing was published and checked on 2026-12-27."""
 
 from automation.adapters.browser_site import FormField as F
 from automation.adapters.browser_site import SiteRecipe
@@ -8,7 +8,7 @@ TYPES = {"house": "home", "condominium": "condominium", "townhouse": "townhouse"
          "office": "office-space", "warehouse": "others"}
 
 RECIPE = SiteRecipe(
-    key="market.onlineoops.com", name="OnlineOops (ทดลอง)", trial=True, match_title=True,
+    key="market.onlineoops.com", name="OnlineOops", match_title=True,
     required=("description", "contactPhone"),
     login_url="https://market.onlineoops.com/user/login",
     username_selector="", password_selector="", login_submit_selector="",
@@ -27,7 +27,7 @@ RECIPE = SiteRecipe(
     ),
     image_input_selector="#postmarketthth-images", max_images=6,
     submit_selector="#post-form button:has-text('ยืนยันลงประกาศ')",
-    success_selector="",  # unknown until a real submission
+    success_selector="",
     my_listings_url="https://market.onlineoops.com/post/my-classified",
     listing_link_selector="a[href^='/1'], a[href^='/2'], a[href^='/3']",
     id_pattern=r"/(\d+)$",

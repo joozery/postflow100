@@ -233,7 +233,8 @@ async def test_site_catalog_claims_no_untested_support(owner):
     listed = [s for s in data["items"] if not s["special"]]
     assert len(listed) == 100
     assert [s["domain"] for s in data["items"] if s["supported"]] == [
-        "besthomecondo.com", "malldd.com", "kaifrees.com"]
+        "besthomecondo.com", "malldd.com", "est2go.com", "kaifrees.com",
+        "market.onlineoops.com"]
 
 
 def test_contact_details_reach_the_form_fields():
@@ -324,3 +325,10 @@ async def test_no_more_photos_than_the_website_accepts(site):
             assert len(await limited.upload_images(ctx, photos)) == sent
         finally:
             await limited.close(ctx)
+
+
+def test_regional_websites_refuse_other_provinces():
+    data = {"description": "x", "address": "1", "subdistrict": "x", "propertyType": "house"}
+    north = registry.ADAPTERS["ขายบ้านเชียงใหม่.com"]
+    assert north.validate_property({**data, "province": "เชียงใหม่"}) == []
+    assert north.validate_property({**data, "province": "ชลบุรี"}) == ["UNSUPPORTED_PROVINCE"]

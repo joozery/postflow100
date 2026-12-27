@@ -223,6 +223,7 @@
   "wizard.confirm": "ยืนยันและเผยแพร่",
   "wizard.confirmSchedule": "ยืนยันและตั้งเวลา",
   "problem.UNSUPPORTED_PROPERTY_TYPE": "เว็บนี้ไม่รองรับทรัพย์ประเภทนี้",
+  "problem.UNSUPPORTED_PROVINCE": "เว็บนี้ไม่รับทรัพย์ในจังหวัดนี้",
   "problem.MISSING_FIELD": "ยังไม่ได้กรอก: {field}",
   "problem.NOT_ACTIVE": "ทรัพย์ยังไม่เปิดใช้งาน",
   "problem.ACCOUNT_NOT_CONNECTED": "บัญชีไม่ได้เชื่อมต่อ",
