@@ -99,6 +99,10 @@ onlineoops รับรูปไม่เกิน 6 รูป เกินก�
   `property.smeswww.com` (เปิดใช้งานไม่ได้), `thelist.group` (บล็อกเบราว์เซอร์อัตโนมัติ)
 - `cokoh.com` (เว็บห้องเรียน), `star-circuit.com`, `forlady.thai-forum.net`, `thaifranchisecenter.com` (คนละเรื่องกับอสังหาฯ)
 - เว็บราชการ (.go.th) 7 เว็บ
+- `thailand.classifiedsfree.co`: รับเฉพาะประกาศภาษาอังกฤษ และเงื่อนไขห้ามโปรแกรมอ่านเนื้อหาเว็บอัตโนมัติ
+  (ลงเองได้โดยไม่ต้องเป็นสมาชิก หัวข้อไม่เกิน 60 ห้ามใส่เบอร์ อีเมล ลิงก์ในข้อความ ห้ามลงซ้ำใน 30 วัน)
+- `smbwheel.com` (ร้านขายล้อแม็กและยาง), `racingweb.site` (ส่งต่อไปกลุ่ม Facebook ของคนเล่นรถ)
+- `lampangcenter.com`: ตอบ 403 Forbidden ทั้งจากเบราว์เซอร์และ curl
 - `acnaraproperty.com`, `dealbaan.com`, `toptenestate.com`: ต้องติ๊ก reCAPTCHA ทุกประกาศ
 - `9teedin`: เงื่อนไขห้ามใช้บอต
 - `buydee.com` (โดเมนประกาศขาย), `postmyzone.com` (โดเมนหมดอายุ), `concept.in.th` (ไม่มีฟอร์มลงประกาศ),
