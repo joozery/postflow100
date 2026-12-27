@@ -18,9 +18,9 @@ router = APIRouter(tags=["integrations"])
 CATALOG = Path(__file__).resolve().parents[3] / "automation" / "sites" / "catalog.json"
 
 
-# Trials with working forms awaiting suitable property data or revised listing text.
+# Trials with working forms awaiting suitable property data.
 # Exclude paid, blocked, broken and unconfirmed prior submissions.
-TRIAL_SITES = {"bkkasset.com", "prakardteedin.com", "พร้อมเช่า.com", "athomegroup.net", "talad.me"}
+TRIAL_SITES = {"bkkasset.com", "prakardteedin.com", "พร้อมเช่า.com", "athomegroup.net"}
 
 
 def needs_answer(adapter) -> bool:

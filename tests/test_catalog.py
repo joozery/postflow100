@@ -32,7 +32,7 @@ async def test_trial_paths_skip_challenges_and_keep_unproven_sites_in_testing():
     items = (await catalog(None))["items"]
     trials = {s["key"] for s in items if s["canTrial"]}
     assert trials == {"bkkasset.com", "prakardteedin.com", "พร้อมเช่า.com",
-                      "athomegroup.net", "talad.me"}
+                      "athomegroup.net"}
     assert all(s["stage"] == "testing" for s in items if s["canTrial"])
     challenged = {s["key"] for s in (await websites(None))["items"] if s["requiresAnswer"]}
     assert {"thaihomelist.com", "myhomedd.com", "10property.com",

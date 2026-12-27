@@ -889,12 +889,7 @@
    "domain": "talad.me",
    "status": "down",
    "note": "",
-   "special": false,
-   "stage": "testing",
-   "reason": {
-    "th": "เว็บไม่รับข้อความของประกาศที่ทดสอบ ต้องปรับข้อความก่อน",
-    "en": "The website refused the test listing’s wording"
-   }
+   "special": false
   },
   {
    "order": 82,

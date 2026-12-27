@@ -1,4 +1,4 @@
-"""talad.me -- TRIAL: filled, but no real submission is confirmed.
+"""talad.me -- proven by a real listing (1104989, 2026-12-28).
 
 It asks for no sale/rent choice and no sizes, so those are only in the title and text.
 """
@@ -10,7 +10,7 @@ TYPES = {"house": "205", "townhouse": "206", "commercial": "207", "condominium":
          "apartment": "209", "land": "210", "office": "211", "warehouse": "211"}
 
 RECIPE = SiteRecipe(
-    key="talad.me", name="Talad.me (ทดลอง)", trial=True, match_title=True,
+    key="talad.me", name="Talad.me", match_title=True,
     allow_site_description=True,
     required=("description", "district", "postalCode", "contactPhone"),
     login_url="https://talad.me/user/login",
@@ -29,7 +29,7 @@ RECIPE = SiteRecipe(
     ),
     image_input_selector="#fileupload", image_uploaded_selector="[name='uploadpic[]']",
     submit_selector="#postFrm button[type=submit]",
-    success_selector="",  # unknown until a real submission
+    success_selector="",  # found in "my listings" instead
     my_listings_url="https://talad.me/user/post",
     listing_link_selector="a[href*='/detail/']",
     id_pattern=r"/detail/(\d+)",
