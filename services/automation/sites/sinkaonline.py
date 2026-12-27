@@ -1,4 +1,6 @@
-"""sinkaonline.com -- TRIAL: filled, but no real submission is confirmed.
+"""sinkaonline.com -- TRIAL: a real listing went in on 2026-12-27, but with repeated photos.
+
+It names photos by the second; the pause between photos that solves this is not yet confirmed.
 
 Every listing has a password of its own; it gets the password of the connected account.
 "My listings" cuts titles short, so a new listing is looked up by the number the form gives it.
@@ -36,6 +38,7 @@ RECIPE = SiteRecipe(
     ),
     image_each_input=f"{UPLOAD} [name=myfile]", image_each_button=f"{UPLOAD} [name=submitBtn]",
     image_each_done="[name=x_Pic{n}]:not([value=''])", max_images=6,
+    image_each_pause_ms=2500,
     submit_selector="a[href*='dataCheck()']",
     success_selector="",  # unknown until a real submission
     listing_id_selector="[name=nowid]",

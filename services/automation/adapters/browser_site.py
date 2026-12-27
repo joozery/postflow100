@@ -193,6 +193,8 @@ class SiteRecipe:
     image_each_input: str = ""
     image_each_button: str = ""
     image_each_done: str = ""
+    # Some websites name photos by the second, so a quick next photo replaces the one before.
+    image_each_pause_ms: int = 0
     # Posting without membership: there is nothing to sign in to.
     open_access: bool = False
     # "My listings" is a list everybody writes to: a title match only counts when the listing's
@@ -552,6 +554,8 @@ class BrowserSiteAdapter(WebsiteAdapter):
     async def _photos_one_by_one(self, page: Page, images: list[str]) -> None:
         recipe = self.recipe
         for number, path in enumerate(images, 1):
+            if number > 1:
+                await page.wait_for_timeout(recipe.image_each_pause_ms)
             await page.set_input_files(recipe.image_each_input.format(n=number), path)
             if recipe.image_each_button:
                 await page.click(recipe.image_each_button.format(n=number))

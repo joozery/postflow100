@@ -637,15 +637,16 @@ async def test_photos_sent_one_at_a_time(tmp_path):
         (tmp_path / name).write_bytes(b"x")
         photos.append(str(tmp_path / name))
     recipe = bare_recipe(image_each_input="#f{n}", image_each_button="#b{n}",
-                         image_each_done="#p{n}:not([value=''])")
+                         image_each_done="#p{n}:not([value=''])", image_each_pause_ms=1200)
     async with isolated_context(None, 5_000) as context:
         page = await context.new_page()
         await page.set_content("".join(
             f"<input type=file id=f{n}><button id=b{n} onclick=\"setTimeout(() => "
-            f"p{n}.value = f{n}.files[0].name, 100)\">up</button>"
+            f"{{p{n}.value = f{n}.files[0].name; p{n}.dataset.at = Date.now()}}, 100)\">up</button>"
             f"<input type=hidden id=p{n} value=''>" for n in (1, 2)))
         await BrowserSiteAdapter(recipe, 5_000).fill_form(page, {}, photos)
         assert [await page.input_value(f"#p{n}") for n in (1, 2)] == ["a.jpg", "b.jpg"]
+        assert await page.evaluate("p2.dataset.at - p1.dataset.at") >= 1200
 
 
 async def test_a_public_list_only_counts_when_our_code_is_on_the_page():
