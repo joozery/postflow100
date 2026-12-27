@@ -1,7 +1,10 @@
-from fastapi import APIRouter, Query, Request
+from typing import Literal
+
+from fastapi import APIRouter, Query, Request, Response
 
 from app.database.mongo import serialize
-from app.models.enums import JobStatus, Role
+from app.errors import ApiError
+from app.models.enums import JobStatus
 from app.repositories.tenant import oid
 from app.schemas.common import page
 from app.schemas.inputs import (
@@ -12,10 +15,12 @@ from app.schemas.inputs import (
     ListingActionIn,
 )
 from app.security.auth import DB, Auth, Editor, repo
+from app.services import listings as listing_service
 from app.services import publishing as service
+from app.services import report
 from app.services.activity import audit
 from app.services.events import job_view
-from app.services.properties import properties_repo, visible_to
+from app.services.storage import get_storage
 
 router = APIRouter(tags=["publishing"])
 
@@ -146,14 +151,47 @@ async def listings(
     pageSize: int = Query(20, ge=1, le=100),
 ):
     repository = repo(db, principal, "published_listings")
-    query: dict = {"status": "active"}
-    if principal.role == Role.AGENT:
-        mine = await properties_repo(db, principal).find(
-            visible_to(principal), projection={"_id": 1}
-        )
-        query["propertyId"] = {"$in": [p["_id"] for p in mine]}
+    query = await listing_service.visible_listings(db, principal)
     docs = await repository.find(query, [("publishedAt", -1)], (number - 1) * pageSize, pageSize)
     return page(serialize(docs), await repository.count(query), number, pageSize)
+
+
+@router.get("/listings/by-property")
+async def listings_by_property(
+    db: DB, principal: Auth, number: int = Query(1, alias="page", ge=1),
+    pageSize: int = Query(10, ge=1, le=50), q: str = Query("", max_length=100),
+    website: str = Query("", max_length=100),
+):
+    visible = await listing_service.visible_listings(db, principal)
+    groups, total = await listing_service.grouped(
+        db, principal, listing_service.narrow(visible, q, website),
+        (number - 1) * pageSize, pageSize,
+    )
+    items = [{**{k: v for k, v in g.items() if k != "coverKey"},
+              "coverUrl": get_storage().url(g["coverKey"]) if g["coverKey"] else None}
+             for g in groups]
+    return {**page(serialize(items), total, number, pageSize),
+            "summary": await listing_service.summary(db, principal, visible)}
+
+
+@router.get("/listings/report")
+async def listings_report(
+    db: DB, principal: Auth, q: str = Query("", max_length=100),
+    website: str = Query("", max_length=100), propertyId: str = Query("", max_length=24),
+    lang: Literal["th", "en"] = "th",
+):
+    """The same listings as on the page, as a PDF."""
+    visible = await listing_service.visible_listings(db, principal)
+    groups, total = await listing_service.grouped(
+        db, principal, listing_service.narrow(visible, q, website, propertyId),
+        0, report.MAX_PROPERTIES,
+    )
+    if not groups:
+        raise ApiError(404, "NOTHING_TO_REPORT", "There are no published listings to report")
+    organization = await db.organizations.find_one({"_id": principal.organization_id})
+    html = await report.build_html(groups, total, (organization or {}).get("name", ""), lang)
+    return Response(await report.pdf(html), media_type="application/pdf",
+                    headers={"Content-Disposition": 'attachment; filename="listings.pdf"'})
 
 
 @router.post("/listings/{listing_id}/actions", status_code=201)

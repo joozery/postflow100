@@ -3,9 +3,11 @@
 import asyncio
 import html
 import io
+import re
 import threading
 from dataclasses import replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from types import SimpleNamespace
 from urllib.parse import parse_qs
 
@@ -245,6 +247,13 @@ async def test_site_catalog_claims_no_untested_support(owner):
         "ezymar.com", "besthomecondo.com", "malldd.com", "est2go.com", "sbaset.com",
         "hometophit.com", "sawasdmarket.com", "mall2hand.com", "meekhong.com",
         "ทรัพย์ดีอสังหาระยอง.com", "kaifrees.com", "market.onlineoops.com", "board.rakpaktai.com"]
+
+
+async def test_the_home_page_names_exactly_the_supported_websites(owner):
+    items = (await owner.call("GET", "/websites/catalog"))["items"]
+    source = Path(registry.__file__).parents[3] / "apps/web/features/home/sites.ts"
+    named = re.findall(r'^  "(.+)",$', source.read_text(), re.M)
+    assert named == [s["domain"] for s in items if s["supported"]]
 
 
 def test_contact_details_reach_the_form_fields():

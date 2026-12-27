@@ -9,6 +9,8 @@ export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (pathname === "/login" || pathname === "/register") return;
   const signedIn = request.cookies.getAll().some((c) => /^(__Secure-)?authjs\.session-token(\.\d+)?$/.test(c.name));
+  // The home page is for visitors; people who are signed in go straight to work.
+  if (pathname === "/") return signedIn ? NextResponse.redirect(new URL("/dashboard", request.nextUrl)) : undefined;
   if (!signedIn) return NextResponse.redirect(new URL("/login", request.nextUrl));
 }
 

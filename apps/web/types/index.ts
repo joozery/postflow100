@@ -147,6 +147,28 @@ export interface Listing {
   publishedAt: string;
   renewedAt: string | null;
   autoRenew?: boolean;
+  actions: ("update" | "renew" | "delete")[];
+}
+
+/** One property with every website it is live on. */
+export interface PublishedProperty {
+  propertyId: string;
+  code: string;
+  title: string;
+  listingType: string | null;
+  price: number | null;
+  district: string | null;
+  province: string | null;
+  coverUrl: string | null;
+  listings: Listing[];
+}
+
+export interface PublishedSummary {
+  listings: number;
+  properties: number;
+  autoRenew: number;
+  renewable: number;
+  websites: { key: string; name: string; count: number }[];
 }
 
 export interface FieldSpec {

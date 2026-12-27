@@ -1,0 +1,91 @@
+from bson import ObjectId
+from conftest import jpeg, make_property
+
+from app.database.mongo import now
+from app.services import report
+
+
+async def publish(db, prop, website="demo", **changes):
+    """A live listing, as the engine leaves it."""
+    home = await db.properties.find_one({"_id": ObjectId(prop["id"])})
+    await db.published_listings.insert_one({
+        "organizationId": home["organizationId"], "propertyId": home["_id"],
+        "websiteAccountId": ObjectId(), "status": "active", "websiteKey": website,
+        "websiteName": website, "propertyCode": home["code"], "propertyTitle": home["title"],
+        "accountLabel": "me", "externalId": "1", "url": f"https://{website}/1", "jobId": ObjectId(),
+        "publishedAt": now(), "renewedAt": None, "createdAt": now(), "deletedAt": None, **changes})
+
+
+async def test_listings_are_grouped_by_property(owner, make_owner, db):
+    first, second = await make_property(owner, title="River house"), await make_property(owner)
+    await publish(db, first)
+    await publish(db, second, "kaifrees.com")
+    await publish(db, second, autoRenew=True)
+    await publish(db, second, "gone.com", status="removed")
+
+    data = await owner.call("GET", "/listings/by-property")
+    assert [(g["propertyId"], len(g["listings"])) for g in data["items"]] == [
+        (second["id"], 2), (first["id"], 1)]
+    assert data["total"] == 2
+    assert data["items"][0]["price"] == 1_000_000
+    # Only what the website can really do is offered.
+    assert {r["websiteKey"]: r["actions"] for r in data["items"][0]["listings"]} == {
+        "demo": ["update", "renew", "delete"], "kaifrees.com": []}
+    assert {k: v for k, v in data["summary"].items() if k != "websites"} == {
+        "listings": 3, "properties": 2, "autoRenew": 1, "renewable": 2}
+    assert [(w["key"], w["count"]) for w in data["summary"]["websites"]] == [
+        ("demo", 2), ("kaifrees.com", 1)]
+
+    found = await owner.call("GET", "/listings/by-property", params={"q": "river"})
+    assert [g["title"] for g in found["items"]] == ["River house"]
+    assert found["summary"]["listings"] == 3  # the totals do not follow the search
+    found = await owner.call("GET", "/listings/by-property", params={"website": "kaifrees.com"})
+    assert [len(g["listings"]) for g in found["items"]] == [1]
+    paged = await owner.call("GET", "/listings/by-property", params={"page": 2, "pageSize": 1})
+    assert ([g["propertyId"] for g in paged["items"]], paged["total"]) == ([first["id"]], 2)
+
+    stranger = await make_owner()
+    assert (await stranger.call("GET", "/listings/by-property"))["total"] == 0
+    await stranger.call("GET", "/listings/report", expect=404,
+                        params={"propertyId": first["id"]})
+
+
+async def test_agents_only_see_and_report_their_own_properties(owner, http, db, team_plan):
+    from conftest import sign_in
+    email = f"{ObjectId()}@test.example.com"
+    await owner.call("POST", "/team", json={
+        "name": "Agent", "email": email, "password": "password-123", "role": "agent"})
+    agent = await sign_in(http, email, "password-123")
+    prop = await make_property(owner)
+    await publish(db, prop)
+    data = await agent.call("GET", "/listings/by-property")
+    assert (data["total"], data["summary"]["listings"]) == (0, 0)
+    await agent.call("GET", "/listings/report", expect=404)
+
+
+async def test_the_report_is_a_pdf_with_links_that_open(owner, db):
+    prop = await make_property(owner, title="บ้านเดี่ยว <b>ริมน้ำ</b>")
+    data = jpeg()
+    base = f"/properties/{prop['id']}/images"
+    target = await owner.call("POST", f"{base}/presign", json={
+        "filename": "a.jpg", "contentType": "image/jpeg", "size": len(data)})
+    await owner.http.put(target["url"].removeprefix("http://test"), content=data)
+    await owner.call("POST", f"{base}/{target['imageId']}/complete")
+    await publish(db, prop)
+    await publish(db, prop, "bad.com", url="javascript:alert(1)")
+    for lang in ("th", "en"):
+        pdf = await owner.call("GET", "/listings/report",
+                               params={"propertyId": prop["id"], "lang": lang})
+        assert pdf.startswith(b"%PDF") and b"https://demo/1" in pdf
+        assert b"javascript:" not in pdf
+
+
+async def test_the_report_escapes_text_and_says_when_it_is_cut():
+    group = {"title": "<script>x</script>", "code": "A1", "price": 9000, "listingType": "rent",
+             "district": None, "province": "กรุงเทพ", "coverKey": "missing", "listings": [
+                 {"websiteName": "<i>w", "websiteKey": "w", "url": "https://w/?a=1&b=\"2",
+                  "publishedAt": now(), "renewedAt": None}]}
+    html = await report.build_html([group], 5, "A & B", "th")
+    assert "<script>" not in html and "<i>w" not in html and "A &amp; B" in html
+    assert 'href="https://w/?a=1&amp;b=&quot;2"' in html and "฿9,000/เดือน" in html
+    assert "1 ทรัพย์ล่าสุดจากทั้งหมด 5" in html
