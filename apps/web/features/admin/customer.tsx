@@ -17,12 +17,12 @@ import { Avatar, Figures, Panel, StateDot, StatusDot, Table } from "./parts";
 import { PaymentTable } from "./payments";
 import type { CustomerDetail } from "./types";
 
-const DAY = 86_400_000;
-const EXTRA = [7, 30, 180, 365];
+export const DAY = 86_400_000;
+export const EXTRA = [7, 30, 180, 365];
 /** The date in Thailand, as a date box wants it. */
-const day = (time: number) => new Date(time).toLocaleDateString("sv-SE", { timeZone: "Asia/Bangkok" });
+export const day = (time: number) => new Date(time).toLocaleDateString("sv-SE", { timeZone: "Asia/Bangkok" });
 
-const useSave = (id: string) =>
+export const useSave = (id: string) =>
   useAction((body: { endsAt?: string; suspended?: boolean; planCode?: string }) => api(`/admin/customers/${id}`, { method: "PATCH", body }));
 
 function Switch({ customer }: { customer: CustomerDetail }) {

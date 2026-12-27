@@ -1,8 +1,9 @@
 "use client";
 
 import clsx from "clsx";
-import { Search } from "lucide-react";
+import { Search, X } from "lucide-react";
 import Link from "next/link";
+import { Dialog } from "radix-ui";
 import type { ReactNode } from "react";
 import { useI18n } from "@/lib/i18n";
 import type { CustomerRow } from "./types";
@@ -49,6 +50,25 @@ export function Table({ head, children }: { head: { key: string; right?: boolean
   );
 }
 
+/** A small form over the page. Render it only while it is open. */
+export function Modal({ title, hint, onClose, children }: { title: ReactNode; hint?: ReactNode; onClose: () => void; children: ReactNode }) {
+  const { t } = useI18n();
+  return (
+    <Dialog.Root open onOpenChange={(open) => !open && onClose()}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-slate-900/40" />
+        <Dialog.Content aria-describedby={undefined} className="fixed top-1/2 left-1/2 z-50 max-h-[92vh] w-[min(94vw,28rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl bg-surface shadow-xl">
+          <header className="flex items-start justify-between gap-3 px-6 pt-5 pb-4">
+            <div className="min-w-0"><Dialog.Title className="text-lg font-semibold text-[#14264a]">{title}</Dialog.Title>{hint && <p className="mt-0.5 text-muted">{hint}</p>}</div>
+            <Dialog.Close className="-mt-1 -mr-2 rounded-lg p-2 text-muted hover:bg-slate-100" aria-label={t("adm.closeSlip")}><X className="size-5" aria-hidden /></Dialog.Close>
+          </header>
+          <div className="px-6 pb-6">{children}</div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
+
 /** A few figures in one strip. */
 export function Figures({ items }: { items: { label: string; value: ReactNode; note?: ReactNode }[] }) {
   return (
@@ -64,13 +84,13 @@ export function Figures({ items }: { items: { label: string; value: ReactNode; n
   );
 }
 
-const TONE = { green: "bg-green-600", amber: "bg-amber-500", red: "bg-red-600", blue: "bg-blue-600", grey: "bg-slate-400" };
+export const TONE = { green: "bg-green-600", amber: "bg-amber-500", red: "bg-red-600", blue: "bg-blue-600", grey: "bg-slate-400" };
 
 export function Dot({ tone, children }: { tone: keyof typeof TONE; children: ReactNode }) {
   return <span className="inline-flex items-center gap-2 whitespace-nowrap"><span className={clsx("size-2 shrink-0 rounded-full", TONE[tone])} aria-hidden />{children}</span>;
 }
 
-const STATE = { active: "green", expiring: "amber", expired: "red", unpaid: "grey", suspended: "grey" } as const;
+export const STATE = { active: "green", expiring: "amber", expired: "red", unpaid: "grey", suspended: "grey" } as const;
 const STATUS: Record<string, keyof typeof TONE> = {
   success: "green", approved: "green", connected: "green", failed: "red", rejected: "red", error: "red",
   verification_required: "amber", pending: "amber", scheduled: "grey", queued: "grey", cancelled: "grey", disconnected: "grey",
@@ -92,21 +112,21 @@ export function Avatar({ name, large }: { name: string; large?: boolean }) {
   return <span aria-hidden className={clsx("flex shrink-0 items-center justify-center rounded-lg bg-blue-50 font-semibold text-blue-800", large ? "size-14 text-2xl" : "size-9")}>{letter}</span>;
 }
 
-export function CustomerCell({ customer }: { customer: CustomerRow }) {
+export function CustomerCell({ customer, wholeRow }: { customer: CustomerRow; wholeRow?: boolean }) {
   const { t } = useI18n();
   return (
     <div className="flex min-w-52 items-center gap-3">
       <Avatar name={customer.name} />
       <div className="min-w-0">
-        <p className="flex items-center gap-2"><CustomerLink id={customer.id} name={customer.name} />{customer.isAdmin && <span className="rounded bg-[#14264a] px-1.5 text-[11px] text-white">{t("adm.isAdmin")}</span>}</p>
+        <p className="flex items-center gap-2"><CustomerLink id={customer.id} name={customer.name} className={wholeRow ? "after:absolute after:inset-0" : undefined} />{customer.isAdmin && <span className="rounded bg-[#14264a] px-1.5 text-[11px] text-white">{t("adm.isAdmin")}</span>}</p>
         <p className="truncate text-xs text-muted">{customer.ownerEmail}</p>
       </div>
     </div>
   );
 }
 
-export function CustomerLink({ id, name }: { id: string; name: string }) {
-  return <Link href={`/admin/customers/${id}`} className="font-medium text-[#14264a] hover:text-primary hover:underline">{name || "—"}</Link>;
+export function CustomerLink({ id, name, className }: { id: string; name: string; className?: string }) {
+  return <Link href={`/admin/customers/${id}`} className={clsx("font-medium text-[#14264a] hover:text-primary hover:underline", className)}>{name || "—"}</Link>;
 }
 
 /** One choice out of a few, with how many there are of each. */
