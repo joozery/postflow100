@@ -23,7 +23,9 @@ RECIPE = SiteRecipe(
         F("#poll a[onclick='getVote(12)']", "", "click", fixed="property"),
         F("#poll a[onclick='getVote({value})']", "propertyType", "click", TYPES),
         F("#poll img[src*='10.png']", "", "wait", fixed="chosen"),
-        F("#x_Post_Topic", "title"), F("#detail_thai", "description", "nicedit"),
+        F("#x_Post_Topic", "title"),
+        F("#x_Post_Topic_Eng", "title"),  # refused when empty; the site's translation is broken
+        F("#detail_thai", "description", "nicedit"),
         F("[name=x_Password]", "accountPassword"),
         F("[name=x_ContactName]", "contactName", max_length=30),
         F("[name=x_ContactMoblie]", "contactPhone", max_length=30),

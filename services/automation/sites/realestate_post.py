@@ -1,4 +1,6 @@
-"""One system on several websites -- TRIAL: no real submission is confirmed.
+"""One system on several websites. sbaset, ทรัพย์ดีอสังหาระยอง and meekhong are proven (2026-12-27).
+
+poipetall.com refuses every listing: its own translation service has a wrong key.
 
 The same system also runs acnaraproperty.com, dealbaan.com and toptenestate.com, but those
 want a reCAPTCHA tick for every listing, so they are not automated.
@@ -30,10 +32,10 @@ def recipe(key: str, host: str, *, types: dict[str, str] = TYPES,
            deal: tuple[F, ...] = (F(box("listing_type"), "listingType", "menu", SALE_OR_RENT),),
            size: tuple[F, ...] = SIZE, province: F = F(box("province_id"), "province", "menu"),
            editor: str = QUILL, mine: str = "/cp-account-classified.php",
-           before_form: tuple[str, ...] = ()) -> SiteRecipe:
+           before_form: tuple[str, ...] = (), trial: bool = True) -> SiteRecipe:
     base = f"https://www.{host}"
     return SiteRecipe(
-        key=key, name=f"{key} (ทดลอง)", trial=True, match_title=True,
+        key=key, name=f"{key} (ทดลอง)" if trial else key, trial=trial, match_title=True,
         required=("description",),
         login_url=f"{base}/th/",
         login_open_selector="button.px-4[data-bs-target='#loginModal']",
@@ -64,9 +66,10 @@ def recipe(key: str, host: str, *, types: dict[str, str] = TYPES,
 
 
 RECIPES = (
-    recipe("sbaset.com", "sbaset.com"),
-    recipe("ทรัพย์ดีอสังหาระยอง.com", "xn--72ca1bl9ayacde2emvf4bgft2c33a.com"),
-    recipe("meekhong.com", "meekhong.com", editor="#editor-container",
+    recipe("sbaset.com", "sbaset.com", trial=False),
+    recipe("ทรัพย์ดีอสังหาระยอง.com", "xn--72ca1bl9ayacde2emvf4bgft2c33a.com",
+           trial=False),
+    recipe("meekhong.com", "meekhong.com", editor="#editor-container", trial=False,
            types={**TYPES, "apartment": "หอพัก/อพาร์ตเมนต์"}),
     # Poipet, Aranyaprathet and "other" are the only places it knows.
     recipe("poipetall.com", "poipetall.com", deal=(F("#typeSystemInput", "", "menu", fixed="0"),

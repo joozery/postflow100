@@ -1,4 +1,6 @@
-"""hometophit.com -- TRIAL: filled, but no real submission is confirmed.
+"""hometophit.com -- a real listing was published and checked on 2026-12-27.
+
+The public page shows the first photo only, also for everybody else's listings.
 
 Four photos of at most 85 kB each. Bangkok also asks for a group of districts.
 """
@@ -54,7 +56,7 @@ FORM = "[name=homepost]"
 COUNTS = {str(n): "99" for n in range(11, 1000)}  # "more than 10"
 
 RECIPE = SiteRecipe(
-    key="hometophit.com", name="Hometophit (ทดลอง)", trial=True, match_title=True,
+    key="hometophit.com", name="Hometophit", match_title=True,
     required=("description", "province"),
     login_url="http://www.hometophit.com/hometh/login.php",
     username_selector="#mem_user", password_selector="#mem_pwd",  # noqa: S106

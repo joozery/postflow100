@@ -242,8 +242,9 @@ async def test_site_catalog_claims_no_untested_support(owner):
     listed = [s for s in data["items"] if not s["special"]]
     assert len(listed) == 100
     assert [s["domain"] for s in data["items"] if s["supported"]] == [
-        "ezymar.com", "besthomecondo.com", "malldd.com", "est2go.com",
-        "sawasdmarket.com", "mall2hand.com", "kaifrees.com", "market.onlineoops.com"]
+        "ezymar.com", "besthomecondo.com", "malldd.com", "est2go.com", "sbaset.com",
+        "hometophit.com", "sawasdmarket.com", "mall2hand.com", "meekhong.com",
+        "ทรัพย์ดีอสังหาระยอง.com", "kaifrees.com", "market.onlineoops.com", "board.rakpaktai.com"]
 
 
 def test_contact_details_reach_the_form_fields():
@@ -515,6 +516,37 @@ async def test_a_box_that_shrinks_when_left_does_not_move_the_button_away():
         await BrowserSiteAdapter(recipe, 5_000).fill_form(page, {"description": "x"}, [])
         await page.click("#save")
         assert await page.get_attribute("#save", "data-sent") == "1"
+
+
+async def test_a_refusal_keeps_what_the_website_said():
+    async def site(route):
+        path = route.request.url.removeprefix("http://bare.test")
+        pages = {"/mine": "<i id=in></i>", "/save": "This text has a forbidden word",
+                 "/new": """<form action=/save method=post onsubmit="alert('Check the title')">
+                     <button id=save>Save</button></form>"""}
+        await route.fulfill(body=pages[path], content_type="text/html")
+
+    adapter = BrowserSiteAdapter(bare_recipe(), 5_000)
+    async with isolated_context(None, 5_000) as context:
+        page = await context.new_page()
+        await page.route("**/*", site)
+        ctx = SimpleNamespace(scratch={"page": page}, reference="A1", credentials={})
+        with pytest.raises(UncertainSubmission) as refused:
+            await adapter.create_listing(ctx, {"title": "x"}, [], "key")
+    assert "HTTP 200, /save, Check the title, This text has a forbidden word" in str(refused.value)
+
+
+def test_a_board_without_a_price_box_gets_the_price_in_its_text():
+    data = {"code": "A1", "listingType": "sale", "salePrice": 8_000_000.0, "description": "Nice"}
+    board = BrowserSiteAdapter(bare_recipe(fields=(FormField("#t", "description"),)))
+    assert board.map_property(data, {})["description"] == (
+        "Nice\n\nราคา: 8,000,000 บาท\n\nรหัสทรัพย์: A1")
+    rent = {**data, "listingType": "rent", "rentalPrice": 9000.0}
+    assert "ค่าเช่า: 9,000 บาท/เดือน" in board.map_property(rent, {})["description"]
+    told = {**data, "description": "Only 8,000,000 baht"}
+    assert "ราคา:" not in board.map_property(told, {})["description"]
+    boxed = BrowserSiteAdapter(bare_recipe(fields=(FormField("#p", "price"),)))
+    assert "ราคา:" not in boxed.map_property(data, {})["description"]
 
 
 async def test_too_few_photos_send_nothing():

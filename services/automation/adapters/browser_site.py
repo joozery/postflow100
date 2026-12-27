@@ -14,6 +14,7 @@ import io
 import re
 import tempfile
 from dataclasses import dataclass, field, replace
+from functools import partial
 from pathlib import Path
 from urllib.parse import quote, urljoin, urlsplit
 
@@ -316,6 +317,13 @@ class BrowserSiteAdapter(WebsiteAdapter):
         text = data.get("description") or ""
         code = f"\n\nรหัสทรัพย์: {data.get('code', '')}"
         extra = extra_details(data)
+        price = self._price(data)
+        if price and not any(f.source in ("price", "salePrice", "rentalPrice")
+                             for f in self.recipe.fields) and f"{price:,}" not in text:
+            # Boards have no box for the price, so readers would never see it.
+            label, unit = (("ค่าเช่า", " บาท/เดือน") if data.get("listingType") == "rent"
+                           else ("ราคา", " บาท"))
+            extra = f"{label}: {price:,}{unit}" + (f"\n{extra}" if extra else "")
         body = f"{text}\n\n{extra}" if extra else text
         box = next((f for f in self.recipe.fields if f.source == "description"), None)
         if box and box.max_length and len(body + code) > box.max_length:
@@ -667,12 +675,16 @@ class BrowserSiteAdapter(WebsiteAdapter):
             await page.click(recipe.submit_selector, trial=True)
         except PlaywrightError as exc:
             raise TransientError("The listing form did not look as expected") from exc
+        alerts: list[str] = []
         if recipe.confirm_submit:
             page.on("dialog", self._answer_dialog)
+        else:
+            page.on("dialog", partial(self._note_dialog, alerts))
         answers: list[int] = []
 
         def answered(response: Response) -> None:
-            if response.request.method == "POST" and response.request.resource_type == "document":
+            if response.request.method == "POST" and response.request.is_navigation_request() \
+                    and response.frame == page.main_frame:
                 answers.append(response.status)
 
         page.on("response", answered)
@@ -690,7 +702,7 @@ class BrowserSiteAdapter(WebsiteAdapter):
                 # Maps and advertisements can keep a page busy for ever.
                 with contextlib.suppress(PlaywrightError):
                     await page.wait_for_load_state("networkidle")
-            said = await self._website_said(page, answers)
+            said = await self._website_said(page, answers, alerts)
             if recipe.created_pattern:
                 found = await self._created(page, images)
             else:
@@ -708,7 +720,7 @@ class BrowserSiteAdapter(WebsiteAdapter):
         return found
 
     @staticmethod
-    async def _website_said(page: Page, answers: list[int]) -> str:
+    async def _website_said(page: Page, answers: list[int], alerts: list[str]) -> str:
         """The website's own message after submitting, so a refusal can be understood later."""
         text = ""
         with contextlib.suppress(PlaywrightError):
@@ -718,8 +730,11 @@ class BrowserSiteAdapter(WebsiteAdapter):
                 .filter(e => e.offsetParent || e.classList.contains('swal2-popup'))
                 .map(e => e.innerText.replace(/\\s+/g, ' ').trim()).filter(Boolean))]
                 .join(' / ').slice(0, 300)""")
+            if not text and len(plain := " ".join((await page.inner_text("body")).split())) < 200:
+                text = plain  # a bare page with one sentence
         status = f"HTTP {answers[-1]}" if answers else ""
-        details = ", ".join(part for part in (status, urlsplit(page.url).path, text) if part)
+        details = ", ".join(part for part in
+                            (status, urlsplit(page.url).path, *alerts[:3], text) if part)
         return f" ({details})"
 
     async def _created(self, page: Page, images: list[str]) -> Listing | None:
@@ -745,6 +760,11 @@ class BrowserSiteAdapter(WebsiteAdapter):
                 raise TransientError(f"The listing was created, but the website stored only "
                                      f"{len(stored)} of {len(images)} photos")
         return Listing(match["id"], recipe.public_url.format(**match.groupdict()))
+
+    @staticmethod
+    async def _note_dialog(alerts: list[str], dialog: Dialog) -> None:
+        alerts.append(dialog.message[:200])
+        await dialog.dismiss()
 
     async def _answer_dialog(self, dialog: Dialog) -> None:
         if dialog.type == "confirm" and self.recipe.confirm_submit in dialog.message:

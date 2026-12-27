@@ -1,4 +1,4 @@
-"""board.rakpaktai.com (a forum) -- TRIAL: filled, but no real submission is confirmed.
+"""board.rakpaktai.com (a forum) -- a real listing was published and checked on 2026-12-27.
 
 Text only: the forum takes pictures as links. Listings go to the open market board.
 """
@@ -7,7 +7,7 @@ from automation.adapters.browser_site import FormField as F
 from automation.adapters.browser_site import SiteRecipe
 
 RECIPE = SiteRecipe(
-    key="board.rakpaktai.com", name="รักปักษ์ใต้ (ทดลอง)", trial=True, confirm_code=True,
+    key="board.rakpaktai.com", name="รักปักษ์ใต้", confirm_code=True,
     required=("description",),
     login_url="https://board.rakpaktai.com/index.php?action=login",
     username_selector="", password_selector="", login_submit_selector="",
