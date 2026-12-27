@@ -1,4 +1,4 @@
-"""hyresidence.com -- TRIAL: the listing form is proven, the photo upload after it is not.
+"""hyresidence.com -- TRIAL: a real listing with photos went in; approval is pending.
 
 Submitting the form creates the listing at once; the next page takes the photos. That page also
 has a box for the title deed, which is left empty.
