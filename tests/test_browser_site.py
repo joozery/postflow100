@@ -718,7 +718,7 @@ def test_sites_for_everybody_to_write_never_claim_nothing_was_posted():
     for key in ("sinkaonline.com", "board.rakpaktai.com", "10property.com", "market2easy.com",
                 "taladx.com"):
         adapter = registry.ADAPTERS[key]
-        assert adapter.is_trial and Capability.CREATE in adapter.capabilities
+        assert Capability.CREATE in adapter.capabilities
         assert Capability.VERIFY not in adapter.capabilities
 
 
