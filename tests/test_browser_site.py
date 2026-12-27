@@ -747,3 +747,23 @@ def test_bangkok_is_sent_by_its_full_name():
     assert mapped["province"] == "กรุงเทพมหานคร"
     assert mapped["location"] == "คลองเตย กรุงเทพมหานคร"
     assert adapter.map_property({"province": "ตราด"}, {})["province"] == "ตราด"
+
+
+def test_details_without_a_box_are_added_to_the_text():
+    data = {"code": "A1", "title": "Nice", "description": "มีสระว่ายน้ำ อาคาร 2",
+            "projectName": "The Esse", "building": "B", "facilities": ["สระว่ายน้ำ", "ลิฟต์"],
+            "nearbyLocations": [{"name": "BTS", "distanceKm": 0.5}, {"name": "ตลาด"}]}
+    adapter = BrowserSiteAdapter(bare_recipe(fields=(FormField("#d", "description"),)))
+    assert adapter.map_property(data, {})["description"] == (
+        "มีสระว่ายน้ำ อาคาร 2\n\nโครงการ: The Esse\nอาคาร: B\nสิ่งอำนวยความสะดวก: ลิฟต์\n"
+        "สถานที่ใกล้เคียง: BTS (0.5 กม.), ตลาด\n\nรหัสทรัพย์: A1")
+    plain = adapter.map_property({"code": "A1", "description": "x"}, {})
+    assert plain["description"] == "x\n\nรหัสทรัพย์: A1"
+
+
+def test_a_short_text_box_keeps_the_code():
+    adapter = BrowserSiteAdapter(bare_recipe(
+        fields=(FormField("#d", "description", max_length=60),)))
+    data = {"code": "A1", "projectName": "The Esse", "description": "word " * 30}
+    text = adapter.map_property(data, {})["description"]
+    assert len(text) <= 60 and text.endswith("word\n\nรหัสทรัพย์: A1") and "Esse" not in text

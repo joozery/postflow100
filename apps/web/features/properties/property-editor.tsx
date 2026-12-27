@@ -200,6 +200,7 @@ export function PropertyEditor({ property }: { property?: Property }) {
               <Field label={t("property.description")} error={err("description")} className="sm:col-span-2 lg:col-span-3">
                 <Textarea rows={5} {...register("description")} />
               </Field>
+              <p className="-mt-2 text-xs text-muted sm:col-span-2 lg:col-span-3">{t("property.addedToText")}</p>
             </div>
           </Card>
           <Card title={t("property.location")}>

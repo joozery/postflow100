@@ -13,7 +13,7 @@ import html
 import io
 import re
 import tempfile
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from urllib.parse import quote, urljoin
 
@@ -66,6 +66,30 @@ BANGKOK = {"กรุงเทพ", "กรุงเทพฯ", "กทม", "�
 
 def full_province(name: str | None) -> str | None:
     return "กรุงเทพมหานคร" if name and name.strip() in BANGKOK else name
+
+
+def extra_details(data: dict) -> str:
+    """Project, facilities and nearby places, without what the text already mentions."""
+    def squeeze(text: str) -> str:
+        return "".join(text.split()).lower()
+
+    said = squeeze(f"{data.get('title') or ''} {data.get('description') or ''}")
+
+    def new(name: str | None) -> bool:
+        return bool(name and name.strip()) and squeeze(name or "") not in said
+
+    project, building = data.get("projectName"), data.get("building")
+    facilities = [f.strip() for f in data.get("facilities") or [] if new(f)]
+    nearby = [f"{p['name'].strip()} ({p['distanceKm']:g} กม.)" if p.get("distanceKm")
+              else p["name"].strip()
+              for p in data.get("nearbyLocations") or [] if new(p.get("name"))]
+    return "\n".join(line for line in (
+        f"โครงการ: {project}" if new(project) else "",
+        # "A" alone would be found in almost any text.
+        f"อาคาร: {building}" if building and new(f"อาคาร{building}") else "",
+        f"สิ่งอำนวยความสะดวก: {', '.join(facilities)}" if facilities else "",
+        f"สถานที่ใกล้เคียง: {', '.join(nearby)}" if nearby else "",
+    ) if line)
 
 
 # The same matching as `_pick`, for waiting until the wanted option has arrived.
@@ -274,14 +298,25 @@ class BrowserSiteAdapter(WebsiteAdapter):
     def map_property(self, data: dict, custom: dict[str, str]) -> dict:
         data = self._for_this_site(data)
         price = data.get("rentalPrice" if data.get("listingType") == "rent" else "salePrice")
-        # The code is written into the listing so it can be found again later.
-        description = f"{data.get('description', '')}\n\nรหัสทรัพย์: {data.get('code', '')}"
+        description = self._description(data)
         flat = self._contact(data)
         location = " ".join(str(data.get(k) or "") for k in
                             ("address", "subdistrict", "district", "province"))
         return {**data, **flat, "location": " ".join(location.split()),
                 "price": int(price) if price else "",
                 "description": description, **custom}
+
+    def _description(self, data: dict) -> str:
+        """The text, the details websites have no box for, and the code to find it again."""
+        text = data.get("description") or ""
+        code = f"\n\nรหัสทรัพย์: {data.get('code', '')}"
+        extra = extra_details(data)
+        body = f"{text}\n\n{extra}" if extra else text
+        box = next((f for f in self.recipe.fields if f.source == "description"), None)
+        if box and box.max_length and len(body + code) > box.max_length:
+            # The details go first, then the end of the text; never the code.
+            body = replace(box, max_length=box.max_length - len(code), remove="").text(text)
+        return body + code
 
     @staticmethod
     def _code(ctx: Context) -> re.Pattern[str]:

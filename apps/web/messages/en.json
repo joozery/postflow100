@@ -158,6 +158,7 @@
   "property.clearMap": "Clear",
   "property.nearbyHint": "One per line, with an optional distance in km after |, for example\nBTS Thong Lo | 0.5\nNear a market and a school",
   "property.otherFacility": "Add something else",
+  "property.addedToText": "The project, building, facilities and nearby places are added to the end of the description in each listing",
   "property.cover": "Cover",
   "property.imageCount": "{count} of {max} photos",
   "property.imageLimits": "Up to {max} photos of at most {mb} MB each, as JPG, PNG or WebP. A long side of at least 1,600 pixels is best. The first photo is the cover",

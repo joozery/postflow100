@@ -28,6 +28,8 @@ export function FacebookPost({ property: p }: { property: Property }) {
     place && `ทำเล: ${place}`,
     [p.bedrooms && `${p.bedrooms} ห้องนอน`, p.bathrooms && `${p.bathrooms} ห้องน้ำ`, p.usableArea && `พื้นที่ใช้สอย ${p.usableArea} ตร.ม.`].filter(Boolean).join(" · "),
     p.description,
+    p.facilities?.length ? `สิ่งอำนวยความสะดวก: ${p.facilities.join(", ")}` : "",
+    p.nearbyLocations?.length ? `สถานที่ใกล้เคียง: ${p.nearbyLocations.map((n) => (n.distanceKm ? `${n.name} (${n.distanceKm} กม.)` : n.name)).join(", ")}` : "",
     p.contact && ["ติดต่อ", p.contact.name, p.contact.phone, p.contact.lineId && `LINE: ${p.contact.lineId}`].filter(Boolean).join(" "),
     `รหัสทรัพย์: ${p.code}`,
   ].filter(Boolean).join("\n");
