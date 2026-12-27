@@ -25,7 +25,7 @@ RECIPE = SiteRecipe(
         F("button:has-text('เลือกหมวดหมู่สินค้า')", "", "click", fixed="open"),
         F(CHOICE, "", "click", fixed="อสังหาริมทรัพย์"),
         F(CHOICE, "propertyType", "click", TYPES),
-        F("#postAction{value}", "listingType", "check", {"sale": "sell"}),
+        F("#postAction{value}", "listingType", "check", {"sale": "sell", "rent": "rent"}),
         F("#formControlsTitle", "title", max_length=60, remove=r"[^\w\s\u0E00-\u0E7F,.\-/&@()]"),
         F("#conditionUsed", "", "check", fixed="used"),
         F("#formControlsPrice", "price"),

@@ -12,12 +12,20 @@ from automation.sites import (
     bkkasset,
     est2go,
     ezymar,
+    hometophit,
     kaifrees,
+    mall2hand,
     malldd,
+    myhomedd,
     onlineoops,
+    prakardteedin,
+    realestate_post,
     regional_property,
     sawasdmarket,
+    siamadvisor,
+    talad,
     teedintong,
+    thaihomelist,
 )
 
 # Implemented and tested integrations, plus recipes marked `trial` until one real listing
@@ -25,10 +33,12 @@ from automation.sites import (
 ADAPTERS: dict[str, WebsiteAdapter] = {
     a.key: a for a in [
         DemoWebsiteAdapter(),
-        *(BrowserSiteAdapter(recipe) for recipe in regional_property.RECIPES),
+        *(BrowserSiteAdapter(recipe)
+          for recipe in (*regional_property.RECIPES, *realestate_post.RECIPES)),
         *(BrowserSiteAdapter(site.RECIPE)
           for site in (besthomecondo, kaifrees, est2go, teedintong, malldd, onlineoops,
-                       ezymar, bkkasset, banteedin108, sawasdmarket)),
+                       ezymar, bkkasset, banteedin108, sawasdmarket, talad, mall2hand,
+                       prakardteedin, myhomedd, siamadvisor, thaihomelist, hometophit)),
     ]
 }
 

@@ -45,16 +45,19 @@ CHALLENGES = (
 )
 
 
-def shrink(data: bytes, max_side: int) -> bytes:
+def shrink(data: bytes, max_side: int, max_bytes: int = 0) -> bytes:
     """Upright, at most `max_side` pixels, JPEG, and without the camera's GPS data."""
     with Picture.open(io.BytesIO(data)) as source:
         image = ImageOps.exif_transpose(source).convert("RGBA")
     image.thumbnail((max_side, max_side))
     flat = Picture.new("RGB", image.size, "white")
     flat.paste(image, mask=image)
-    out = io.BytesIO()
-    flat.save(out, "JPEG", quality=85)
-    return out.getvalue()
+    while True:
+        out = io.BytesIO()
+        flat.save(out, "JPEG", quality=85)
+        if not max_bytes or out.tell() <= max_bytes or max(flat.size) < 200:
+            return out.getvalue()
+        flat.thumbnail((flat.width * 9 // 10, flat.height * 9 // 10))
 
 
 # The same matching as `_pick`, for waiting until the wanted option has arrived.
@@ -69,7 +72,8 @@ MATCHES = """(selector, wanted) => {
 class FormField:
     selector: str
     source: str  # key of the mapped payload
-    kind: str = "fill"  # fill | select | pick | check | click | ckeditor | tinymce | html
+    # fill | select | pick | menu | check | click | ckeditor | tinymce | html
+    kind: str = "fill"
     values: dict[str, str] = field(default_factory=dict)  # our value -> website's value
     fixed: str = ""  # always this value, whatever the property says
     template: str = ""  # builds the value from several keys, e.g. "{province}-{district}"
@@ -112,8 +116,11 @@ class SiteRecipe:
     image_popup_submit: str = ""
     image_popup_first: int = 1
     max_image_side: int = 1600
+    max_image_bytes: int = 0  # 0: no known limit. Photos are made smaller until they fit.
     # For sites that upload each photo as soon as it is chosen: appears once per stored photo.
     image_uploaded_selector: str = ""
+    # Removes one leftover photo from a draft the website kept after an unfinished attempt.
+    image_remove_selector: str = ""
     # When "my listings" is a table that shows the code outside the link: one row per listing.
     listing_row_selector: str = ""
     listings_page_url: str = ""  # further pages, e.g. "https://site/mine/page/{page}/"
@@ -140,8 +147,14 @@ class SiteRecipe:
     # Websites that take photos only after the listing exists: "...?id={id}" and its file box.
     photos_url: str = ""
     photos_input_selector: str = ""
+    min_images: int = 0
     max_images: int = 0  # 0: no known limit. Some forms refuse to submit above theirs.
     id_pattern: str = ""  # picks the listing number out of its address
+    # When "my listings" only links to the edit page: "https://site/items/{id}.html".
+    public_url: str = ""
+    # When the address of "my listings" differs per account: the link to it, on that page.
+    my_listings_link: str = ""
+    pause_ms: int = 0  # some forums ignore a post sent within seconds of opening the form
 
 
 # The smallest block around each listing link that holds no other listing.
@@ -196,6 +209,10 @@ class BrowserSiteAdapter(WebsiteAdapter):
             if (form.source == "province" and form.values
                     and data.get("province") not in form.values):
                 problems.append("UNSUPPORTED_PROVINCE")
+            if (form.source == "listingType" and form.values
+                    and data.get("listingType") not in form.values):
+                problems.append("UNSUPPORTED_LISTING_TYPE" if data.get("listingType")
+                                else "MISSING_FIELD:listingType")
         return problems
 
     @staticmethod
@@ -308,7 +325,8 @@ class BrowserSiteAdapter(WebsiteAdapter):
         paths = []
         for index, image in enumerate(images[:self.recipe.max_images or None]):
             path = Path(directory.name) / f"{index:02d}.jpg"
-            data = await asyncio.to_thread(shrink, await image.load(), self.recipe.max_image_side)
+            data = await asyncio.to_thread(shrink, await image.load(), self.recipe.max_image_side,
+                                           self.recipe.max_image_bytes)
             path.write_bytes(data)
             paths.append(str(path))
         return paths
@@ -329,6 +347,8 @@ class BrowserSiteAdapter(WebsiteAdapter):
             if form.template:
                 value = form.template.format_map(payload)
             value = form.text(form.values.get(value, value))
+            if not value:
+                continue  # this website has no such box for this value
             if form.optional and not await page.locator(form.selector).locator(
                     "visible=true").count():
                 continue
@@ -337,6 +357,8 @@ class BrowserSiteAdapter(WebsiteAdapter):
             elif form.kind == "pick":
                 picked.append((form.selector, value,
                                await self._pick(page, form.selector, value)))
+            elif form.kind == "menu":
+                await self._menu(page, form.selector, value)
             elif form.kind == "tinymce":  # `selector` is the textarea id
                 name = form.selector.lstrip("#")
                 # Version 3 has `get` only on the older name, which later versions keep too.
@@ -359,6 +381,11 @@ class BrowserSiteAdapter(WebsiteAdapter):
                     [name, html.escape(value).replace("\n", "<br>")])
             else:
                 await page.fill(form.selector, value)
+        if recipe.image_remove_selector:
+            leftovers = page.locator(recipe.image_remove_selector)
+            while count := await leftovers.count():
+                await leftovers.first.click()
+                await leftovers.nth(count - 1).wait_for(state="detached")
         if recipe.image_popup_link:
             await self._popup_photos(page, images)
         elif images and (recipe.image_input_selector or recipe.image_inputs):
@@ -373,6 +400,21 @@ class BrowserSiteAdapter(WebsiteAdapter):
                 "([s, n]) => document.querySelectorAll(s).length >= n",
                 arg=[recipe.image_uploaded_selector, len(images)], timeout=180_000)
         await self._keep_picks(page, picked)
+        # A text box that shrinks when left would move the button away under the mouse.
+        await page.evaluate("() => document.activeElement?.blur()")
+
+    @staticmethod
+    async def _menu(page: Page, selector: str, value: str) -> None:
+        """A Bootstrap menu that fills a hidden box: `selector` is that box."""
+        chosen = await page.eval_on_selector(selector, """(box, wanted) => {
+            const items = [...box.closest('.dropdown').querySelectorAll('.dropdown-item')]
+                .filter(i => i.dataset.val === wanted || i.textContent.trim() === wanted)
+            if (items.length !== 1) return false
+            items[0].click()
+            return box.value === items[0].dataset.val
+        }""", value)
+        if not chosen:
+            raise PermanentError(f"The website has no single choice called {value!r}")
 
     async def _popup_photos(self, page: Page, images: list[str]) -> None:
         recipe = self.recipe
@@ -442,7 +484,8 @@ class BrowserSiteAdapter(WebsiteAdapter):
             const all = [...box.options]
             let found = all.filter(o => o.value === wanted)
             if (!found.length) found = all.filter(o => bare(o.text) === bare(wanted))
-            if (found.length !== 1) return null  // none, or the same name in two places
+            // None, or one name for two different places. A place listed twice is fine.
+            if (new Set(found.map(o => o.value)).size !== 1) return null
             const option = found[0]
             box.value = option.value
             box.dispatchEvent(new Event('change', {bubbles: true}))
@@ -459,6 +502,8 @@ class BrowserSiteAdapter(WebsiteAdapter):
         self, ctx: Context, payload: dict, images: list[str], idempotency_key: str
     ) -> Listing:
         recipe = self.recipe
+        if len(images) < recipe.min_images:
+            raise PermanentError(f"This website needs at least {recipe.min_images} photos")
         try:
             # Listed by hand or by an earlier attempt: record it instead of posting it twice.
             title = str(payload.get("title") or "")
@@ -476,6 +521,7 @@ class BrowserSiteAdapter(WebsiteAdapter):
             await self._answer_challenge(page, ctx)
             # A missing button means nothing was sent, so find it before "submitting".
             await page.locator(recipe.submit_selector).wait_for()
+            await page.wait_for_timeout(recipe.pause_ms)
         except PlaywrightError as exc:
             raise TransientError("The listing form did not look as expected") from exc
         # From the click on, a failure no longer means "not submitted".
@@ -520,6 +566,9 @@ class BrowserSiteAdapter(WebsiteAdapter):
             await self._goto(page, url)
             if not await page.locator(recipe.logged_in_selector).count():
                 raise TransientError("Signed out while verifying")
+            if recipe.my_listings_link:
+                link = page.locator(recipe.my_listings_link).first
+                await self._goto(page, urljoin(page.url, await link.get_attribute("href") or ""))
             if recipe.match_title:
                 await page.wait_for_load_state("networkidle")
                 needles = [n for n in (ctx.scratch.get("title"), ctx.reference) if n]
@@ -540,7 +589,8 @@ class BrowserSiteAdapter(WebsiteAdapter):
 
     def _listing(self, url: str) -> Listing:
         if self.recipe.id_pattern and (match := re.search(self.recipe.id_pattern, url)):
-            return Listing(match[1], url)
+            return Listing(match[1], self.recipe.public_url.format(id=match[1])
+                           if self.recipe.public_url else url)
         parts = url.rstrip("/").split("/")
         return Listing(parts[-2] if parts[-1] == "edit" else parts[-1], url)
 

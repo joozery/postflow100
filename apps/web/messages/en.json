@@ -224,6 +224,7 @@
   "wizard.confirmSchedule": "Confirm and schedule",
   "problem.UNSUPPORTED_PROPERTY_TYPE": "This website does not take this property type",
   "problem.UNSUPPORTED_PROVINCE": "This website does not take properties in this province",
+  "problem.UNSUPPORTED_LISTING_TYPE": "This website does not take this kind of listing (sale or rent)",
   "problem.MISSING_FIELD": "Missing: {field}",
   "problem.NOT_ACTIVE": "Property is not active",
   "problem.ACCOUNT_NOT_CONNECTED": "Account is not connected",

@@ -16,9 +16,10 @@ from PIL import Image as Picture
 from test_engine import campaign, work
 
 from automation.adapters import registry
-from automation.adapters.base import Context, Image
+from automation.adapters.base import Context, Image, PermanentError
 from automation.adapters.browser_site import BrowserSiteAdapter, FormField, SiteRecipe, shrink
 from automation.browser.manager import isolated_context
+from automation.sites import hometophit, siamadvisor, thaihomelist
 from automation.tasks import publish
 from automation.tasks.publish import run_job
 
@@ -329,7 +330,8 @@ async def test_no_more_photos_than_the_website_accepts(site):
 
 
 def test_regional_websites_refuse_other_provinces():
-    data = {"description": "x", "address": "1", "subdistrict": "x", "propertyType": "house"}
+    data = {"description": "x", "address": "1", "subdistrict": "x", "propertyType": "house",
+            "listingType": "sale"}
     north = registry.ADAPTERS["ขายบ้านเชียงใหม่.com"]
     assert north.validate_property({**data, "province": "เชียงใหม่"}) == []
     assert north.validate_property({**data, "province": "ชลบุรี"}) == ["UNSUPPORTED_PROVINCE"]
@@ -443,3 +445,113 @@ async def test_photos_that_upload_after_save_are_waited_for():
         ctx = SimpleNamespace(scratch={"page": page}, reference="A1", session_state=None)
         listing = await adapter.create_listing(ctx, {"title": "Nice house"}, [], "key")
     assert saved and listing.external_id == "7"
+
+
+async def test_bootstrap_menu_and_boxes_a_value_does_not_need():
+    recipe = bare_recipe(fields=(
+        FormField("#kind", "propertyType", "menu", {"house": "บ้าน"}),
+        FormField("#zone", "province", values={"ชลบุรี": ""}),
+    ))
+    async with isolated_context(None, 5_000) as context:
+        page = await context.new_page()
+        await page.set_content("""<div class=dropdown><input type=hidden id=kind>
+            <a class=dropdown-item data-val=1>บ้าน</a><a class=dropdown-item data-val=2>คอนโด</a>
+            </div><input id=zone>
+            <script>document.querySelectorAll('a').forEach(a =>
+                a.onclick = () => { kind.value = a.dataset.val })</script>""")
+        adapter = BrowserSiteAdapter(recipe, 5_000)
+        await adapter.fill_form(page, {"propertyType": "house", "province": "ชลบุรี"}, [])
+        assert await page.input_value("#kind") == "1" and await page.input_value("#zone") == ""
+        with pytest.raises(PermanentError):
+            await adapter.fill_form(page, {"propertyType": "land"}, [])
+
+
+async def test_photos_left_in_a_draft_are_removed_first(tmp_path):
+    photo = tmp_path / "a.jpg"
+    photo.write_bytes(b"x")
+    recipe = bare_recipe(image_input_selector="#file", image_remove_selector=".old",
+                         image_uploaded_selector=".old")
+    async with isolated_context(None, 5_000) as context:
+        page = await context.new_page()
+        await page.set_content("""<div id=all><button class=old>x</button><button class=old>x
+            </button></div><input type=file id=file><script>
+            document.querySelectorAll('.old').forEach(b =>
+                b.onclick = () => setTimeout(() => b.remove(), 200))
+            file.onchange = () => all.insertAdjacentHTML('beforeend', '<b class=old>new</b>')
+            </script>""")
+        await BrowserSiteAdapter(recipe, 5_000).fill_form(page, {}, [str(photo)])
+        assert await page.locator("#all").inner_text() == "new"
+
+
+async def test_a_box_that_shrinks_when_left_does_not_move_the_button_away():
+    recipe = bare_recipe(fields=(FormField("#text", "description"),))
+    async with isolated_context(None, 5_000) as context:
+        page = await context.new_page()
+        await page.set_content("""<textarea id=text style="height: 50px"
+            onfocus="this.style.height = '400px'" onblur="this.style.height = '50px'"></textarea>
+            <p><button id=save onclick="this.dataset.sent = 1">Save</button>""")
+        await BrowserSiteAdapter(recipe, 5_000).fill_form(page, {"description": "x"}, [])
+        await page.click("#save")
+        assert await page.get_attribute("#save", "data-sent") == "1"
+
+
+async def test_too_few_photos_send_nothing():
+    adapter = BrowserSiteAdapter(bare_recipe(min_images=2))
+    ctx = Context(None, None, None, {}, {})
+    with pytest.raises(PermanentError, match="at least 2 photos"):
+        await adapter.create_listing(ctx, {"title": "x"}, ["one.jpg"], "key")
+    assert not ctx.scratch  # no browser was even opened
+
+
+async def test_listings_behind_an_account_link_with_a_public_address():
+    pages = {
+        "/mine": "<i id=in></i><a class=own href='/list/62'>mine</a>",
+        "/list/62": "<i id=in></i><p><a href='/view/?id=7'>Nice house</a></p>",
+    }
+
+    async def site(route):
+        path = route.request.url.removeprefix("http://bare.test")
+        await route.fulfill(body=pages[path], content_type="text/html")
+
+    adapter = BrowserSiteAdapter(bare_recipe(
+        my_listings_link=".own", id_pattern=r"id=(\d+)",
+        public_url="http://bare.test/items/{id}.html"), 5_000)
+    async with isolated_context(None, 5_000) as context:
+        page = await context.new_page()
+        await page.route("**/*", site)
+        ctx = SimpleNamespace(scratch={"page": page, "title": "Nice house"}, reference="A1")
+        listing = await adapter.find_listing(ctx, "key")
+    assert listing and listing.url == "http://bare.test/items/7.html"
+
+
+def test_photos_are_made_small_enough_for_the_website():
+    source = io.BytesIO()
+    Picture.effect_noise((1200, 900), 90).save(source, "JPEG", quality=95)
+    assert len(shrink(source.getvalue(), 1000)) > 80_000
+    assert len(shrink(source.getvalue(), 1000, 80_000)) <= 80_000
+
+
+def test_new_websites_say_what_they_do_not_accept():
+    data = {"description": "x", "title": "t", "propertyType": "house", "listingType": "sale",
+            "province": "ชลบุรี", "district": "บางละมุง", "contact": {"phone": "1", "name": "n"}}
+    def problems(key: str) -> list[str]:
+        return registry.ADAPTERS[key].validate_property(data)
+    assert problems("athomegroup.net") == ["UNSUPPORTED_LISTING_TYPE"]  # rentals only
+    assert problems("prakardteedin.com") == ["UNSUPPORTED_PROPERTY_TYPE"]  # land only
+    assert problems("talad.me") == ["MISSING_FIELD:postalCode"]
+    data["listingType"] = "rent"
+    assert problems("athomegroup.net") == problems("ezymar.com") == []
+    data["listingType"] = None
+    assert problems("athomegroup.net") == ["MISSING_FIELD:listingType"]
+    data["listingType"] = "sale"
+    assert problems("sbaset.com") == problems("thaihomelist.com") == []
+
+
+def test_places_and_titles_follow_the_website_rules():
+    assert thaihomelist.Area().get("กรุงเทพมหานคร|เขตบางแค") == "Bang Khae / เขตบางแค"
+    assert thaihomelist.Area().get("ชลบุรี|บางละมุง") == "Chon Buri / ชลบุรี"
+    assert hometophit.Zone().get("กรุงเทพมหานคร|บางแค") == "10160"
+    assert hometophit.Zone().get("ชลบุรี|บางละมุง") == ""
+    title = siamadvisor.RECIPE.fields[0]
+    assert title.text("** ขายบ้าน 8,000,000 โทร 095-352-6695 Line ID: @abc") == (
+        "ขายบ้าน 8,000,000 โทร")
