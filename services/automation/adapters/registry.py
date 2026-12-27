@@ -8,7 +8,9 @@ from automation.adapters.demo_website import DemoWebsiteAdapter
 from automation.adapters.login_site import LoginSiteAdapter
 from automation.sites import (
     besthomecondo,
+    bkkasset,
     est2go,
+    ezymar,
     kaifrees,
     malldd,
     onlineoops,
@@ -23,7 +25,8 @@ ADAPTERS: dict[str, WebsiteAdapter] = {
         DemoWebsiteAdapter(),
         *(BrowserSiteAdapter(recipe) for recipe in regional_property.RECIPES),
         *(BrowserSiteAdapter(site.RECIPE)
-          for site in (besthomecondo, kaifrees, est2go, teedintong, malldd, onlineoops)),
+          for site in (besthomecondo, kaifrees, est2go, teedintong, malldd, onlineoops,
+                       ezymar, bkkasset)),
     ]
 }
 

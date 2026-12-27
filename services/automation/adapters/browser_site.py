@@ -20,7 +20,7 @@ from urllib.parse import quote, urljoin
 from PIL import Image as Picture
 from PIL import ImageOps
 from playwright.async_api import Error as PlaywrightError
-from playwright.async_api import Page
+from playwright.async_api import Page, Request
 
 from automation.adapters.base import (
     Capability,
@@ -73,6 +73,19 @@ class FormField:
     values: dict[str, str] = field(default_factory=dict)  # our value -> website's value
     fixed: str = ""  # always this value, whatever the property says
     template: str = ""  # builds the value from several keys, e.g. "{province}-{district}"
+    optional: bool = False  # left out when the form does not show it for this kind of property
+    max_length: int = 0
+    remove: str = ""  # characters the website refuses, as a regular expression
+
+    def text(self, value: str) -> str:
+        if self.remove:
+            value = " ".join(re.sub(self.remove, "", value).split())
+        if not self.max_length or len(value) <= self.max_length:
+            return value
+        # Stop at a space when one is near the end, so that no word is cut in half.
+        short = value[:self.max_length + 1]
+        space = max(short.rfind(" "), short.rfind("\n"))
+        return short[:space if space > self.max_length * 0.6 else self.max_length].rstrip()
 
 
 @dataclass(frozen=True)
@@ -302,12 +315,18 @@ class BrowserSiteAdapter(WebsiteAdapter):
             await page.click(selector)
         picked: list[tuple[str, str, str]] = []
         for form in recipe.fields:
-            value = form.fixed or str(payload.get(form.source) or "")
+            raw = payload.get(form.source) or ""
+            if isinstance(raw, float) and raw.is_integer():
+                raw = int(raw)  # "308.0" becomes 3080 in boxes that drop the point
+            value = form.fixed or str(raw)
             if not value:
                 continue
             if form.template:
                 value = form.template.format_map(payload)
-            value = form.values.get(value, value)
+            value = form.text(form.values.get(value, value))
+            if form.optional and not await page.locator(form.selector).locator(
+                    "visible=true").count():
+                continue
             if form.kind == "select":
                 await page.select_option(form.selector, value)
             elif form.kind == "pick":
@@ -320,7 +339,7 @@ class BrowserSiteAdapter(WebsiteAdapter):
                     "([n, v]) => { const e = tinymce.get(n); e.setContent(v); e.save() }",
                     [name, html.escape(value).replace("\n", "<br>")])
             elif form.kind == "click":  # e.g. "next page"; give it a `fixed` value so it runs
-                await page.click(form.selector)
+                await page.click(form.selector.replace("{value}", value))
             elif form.kind == "check":
                 await page.check(form.selector.replace("{value}", value))
             elif form.kind == "ckeditor":  # a rich text box; `selector` is the textarea id
@@ -332,18 +351,46 @@ class BrowserSiteAdapter(WebsiteAdapter):
                     [name, html.escape(value).replace("\n", "<br>")])
             else:
                 await page.fill(form.selector, value)
-        if images and recipe.image_input_selector:
-            await page.set_input_files(recipe.image_input_selector, images)
-        for selector, path in zip(recipe.image_inputs, images, strict=False):
-            await page.set_input_files(selector, path)
-        if images and recipe.trial and not recipe.image_uploaded_selector:
-            await page.wait_for_load_state("networkidle")  # uploads that start on choosing
+        if images and (recipe.image_input_selector or recipe.image_inputs):
+            async with self._uploads_finished(page):
+                if recipe.image_input_selector:
+                    await page.set_input_files(recipe.image_input_selector, images)
+                for selector, path in zip(recipe.image_inputs, images, strict=False):
+                    await page.set_input_files(selector, path)
         if images and recipe.image_uploaded_selector:
             # Submitting before every upload has finished would publish with photos missing.
             await page.wait_for_function(
                 "([s, n]) => document.querySelectorAll(s).length >= n",
                 arg=[recipe.image_uploaded_selector, len(images)], timeout=180_000)
         await self._keep_picks(page, picked)
+
+    @staticmethod
+    @contextlib.asynccontextmanager
+    async def _uploads_finished(page: Page, quiet: float = 1.5, limit: float = 180):
+        """Some websites upload as soon as a file is chosen: wait until those requests end."""
+        running: set[Request] = set()
+
+        def started(request: Request) -> None:
+            if request.method != "GET" and request.resource_type in ("xhr", "fetch", "document"):
+                running.add(request)
+
+        page.on("request", started)
+        page.on("requestfinished", running.discard)
+        page.on("requestfailed", running.discard)
+        try:
+            yield
+            clock = asyncio.get_running_loop().time
+            end, calm_since = clock() + limit, clock()
+            while clock() - calm_since < quiet:
+                if clock() > end:
+                    raise TransientError("The photos took too long to upload")
+                await asyncio.sleep(0.1)
+                if running:
+                    calm_since = clock()
+        finally:
+            page.remove_listener("request", started)
+            page.remove_listener("requestfinished", running.discard)
+            page.remove_listener("requestfailed", running.discard)
 
     async def _keep_picks(self, page: Page, picked: list[tuple[str, str, str]]) -> None:
         """A dependent list can load twice, and the second load clears what was chosen."""
@@ -390,7 +437,11 @@ class BrowserSiteAdapter(WebsiteAdapter):
         recipe = self.recipe
         try:
             # Listed by hand or by an earlier attempt: record it instead of posting it twice.
-            ctx.scratch["title"] = " ".join(str(payload.get("title") or "").split())
+            title = str(payload.get("title") or "")
+            for form in recipe.fields:  # look for the title as this website stores it
+                if form.source == "title":
+                    title = form.text(title)
+            ctx.scratch["title"] = " ".join(title.split())
             if (recipe.listing_row_selector or recipe.match_title) and (
                     existing := await self.find_listing(ctx, idempotency_key)):
                 return existing

@@ -332,3 +332,38 @@ def test_regional_websites_refuse_other_provinces():
     north = registry.ADAPTERS["ขายบ้านเชียงใหม่.com"]
     assert north.validate_property({**data, "province": "เชียงใหม่"}) == []
     assert north.validate_property({**data, "province": "ชลบุรี"}) == ["UNSUPPORTED_PROVINCE"]
+
+
+def test_text_is_cut_to_what_the_website_stores():
+    title = FormField("#t", "title", max_length=12, remove=r"[!%]")
+    assert title.text("บ้าน 50%! สวย") == "บ้าน 50 สวย"
+    assert title.text("aaaa bbbb cccc") == "aaaa bbbb"
+    assert title.text("a" * 20) == "a" * 12
+    assert FormField("#p", "contactPhone", remove=r"\D+").text("095-352-6695") == "0953526695"
+
+
+async def test_whole_numbers_hidden_boxes_and_slow_uploads():
+    recipe = SiteRecipe(
+        key="slow", name="slow", login_url="", username_selector="", password_selector="",
+        login_submit_selector="", logged_in_selector="", new_listing_url="",
+        fields=(FormField("#area", "usableArea"), FormField("#rent", "price", optional=True)),
+        submit_selector="", success_selector="", my_listings_url="", listing_link_selector="",
+        image_input_selector="#photo")
+    done = []
+
+    async def slow_upload(route):
+        if route.request.method == "POST":
+            await asyncio.sleep(2)
+            done.append(True)
+        await route.fulfill(body="""<input id=area><input id=rent style="display:none">
+            <input id=photo type=file onchange="fetch('/up', {method: 'POST'})">""",
+            content_type="text/html")
+
+    async with isolated_context(None, 5_000) as context:
+        page = await context.new_page()
+        await page.route("**/*", slow_upload)
+        await page.goto("http://slow.test/")
+        await BrowserSiteAdapter(recipe, 5_000).fill_form(
+            page, {"usableArea": 308.0, "price": "9000"}, [__file__])
+        assert done and await page.input_value("#area") == "308"
+        assert await page.input_value("#rent") == ""
