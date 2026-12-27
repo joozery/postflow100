@@ -1,6 +1,7 @@
 """Published listings grouped by property: the page people read and the PDF they send on."""
 
 import re
+from urllib.parse import unquote, urlsplit
 
 from bson import ObjectId
 
@@ -37,6 +38,23 @@ def narrow(query: Doc, q: str = "", website: str = "", property_id: str = "") ->
     return {"$and": parts}
 
 
+def site_name(website_key: str, stored: str) -> str:
+    """Today's name: a stored one may still say "trial", which means nothing for a live listing."""
+    adapter = get_adapter(website_key)
+    return (adapter.name if adapter else stored).removesuffix(" (ทดลอง)")
+
+
+def readable(url: str, longest: int = 80) -> str:
+    """The address as a browser shows it: Thai instead of %E0%B8..., and not endless."""
+    try:
+        host = urlsplit(url).hostname or ""
+        shown = url.replace(host, host.encode().decode("idna"), 1) if "xn--" in host else url
+    except ValueError:  # UnicodeError included
+        shown = url
+    shown = unquote(shown)
+    return shown if len(shown) <= longest else shown[:longest - 1] + "…"
+
+
 ACTIONS = {"update": Capability.UPDATE, "renew": Capability.RENEW, "delete": Capability.DELETE}
 
 
@@ -64,7 +82,8 @@ async def summary(db: Database, principal: Principal, visible: Doc) -> dict:
         "properties": properties[0]["n"] if properties else 0,
         "autoRenew": sum(w["autoRenew"] for w in websites),
         "renewable": sum(w["count"] for w in websites if "renew" in actions(w["_id"])),
-        "websites": [{"key": w["_id"], "name": w["name"], "count": w["count"]} for w in websites],
+        "websites": [{"key": w["_id"], "name": site_name(w["_id"], w["name"]),
+                      "count": w["count"]} for w in websites],
     }
 
 
@@ -106,6 +125,9 @@ async def grouped(
             "district": home.get("district"),
             "province": home.get("province"),
             "coverKey": covers.get(id_),
-            "listings": [{**r, "actions": actions(r["websiteKey"])} for r in own],
+            "listings": [{
+                **r, "actions": actions(r["websiteKey"]), "shownUrl": readable(r["url"]),
+                "websiteName": site_name(r["websiteKey"], r["websiteName"]),
+            } for r in own],
         })
     return groups, total[0]["n"] if total else 0

@@ -2,7 +2,7 @@ from bson import ObjectId
 from conftest import jpeg, make_property
 
 from app.database.mongo import now
-from app.services import report
+from app.services import listings, report
 
 
 async def publish(db, prop, website="demo", **changes):
@@ -84,8 +84,20 @@ async def test_the_report_escapes_text_and_says_when_it_is_cut():
     group = {"title": "<script>x</script>", "code": "A1", "price": 9000, "listingType": "rent",
              "district": None, "province": "กรุงเทพ", "coverKey": "missing", "listings": [
                  {"websiteName": "<i>w", "websiteKey": "w", "url": "https://w/?a=1&b=\"2",
+                  "shownUrl": "https://w/?a=1&b=\"2",
                   "publishedAt": now(), "renewedAt": None}]}
     html = await report.build_html([group], 5, "A & B", "th")
     assert "<script>" not in html and "<i>w" not in html and "A &amp; B" in html
     assert 'href="https://w/?a=1&amp;b=&quot;2"' in html and "฿9,000/เดือน" in html
     assert "1 ทรัพย์ล่าสุดจากทั้งหมด 5" in html
+
+
+def test_addresses_and_names_are_readable():
+    assert listings.readable("https://a.com/%E0%B8%9A%E0%B9%89%E0%B8%B2%E0%B8%99-1") == (
+        "https://a.com/บ้าน-1")
+    thai = "ทรัพย์ดีอสังหาระยอง.com"
+    assert listings.readable(f"https://{thai.encode('idna').decode()}/R1") == f"https://{thai}/R1"
+    long = listings.readable("https://a.com/" + "x" * 200)
+    assert len(long) == 80 and long.endswith("…")
+    assert listings.site_name("sbaset.com", "sbaset.com (ทดลอง)") == "sbaset.com"
+    assert listings.site_name("closed.com", "Closed (ทดลอง)") == "Closed"

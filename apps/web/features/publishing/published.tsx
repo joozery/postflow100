@@ -45,7 +45,7 @@ function Row({ listing, wide }: { listing: Listing; wide: boolean }) {
         </a>
         <p className="truncate text-xs text-muted">{listing.accountLabel}</p>
       </div>
-      <p className="hidden truncate text-xs text-muted lg:block" title={listing.url}>{listing.url}</p>
+      <p className="hidden truncate text-xs text-muted lg:block" title={listing.url}>{listing.shownUrl}</p>
       <div className="col-start-1 text-xs text-muted lg:col-start-auto">
         <p>{t("published.at")} {formatDate(listing.publishedAt, lang)}</p>
         {listing.renewedAt && <p>{t("published.renewed")} {formatDate(listing.renewedAt, lang)}</p>}

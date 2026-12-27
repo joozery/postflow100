@@ -147,6 +147,7 @@ export interface Listing {
   publishedAt: string;
   renewedAt: string | null;
   autoRenew?: boolean;
+  shownUrl: string;
   actions: ("update" | "renew" | "delete")[];
 }
 
