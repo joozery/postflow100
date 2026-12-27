@@ -6,7 +6,7 @@ from app.database.mongo import serialize
 from app.errors import ApiError
 from app.models.enums import ListingType, PropertyStatus, PropertyType
 from app.schemas.common import page
-from app.schemas.inputs import BulkIn, MapLinkIn, OrderIn, PresignIn, PropertyFields
+from app.schemas.inputs import BulkIn, MapLinkIn, OrderIn, PresignIn, PropertyFields, SkipIn
 from app.security.auth import DB, Auth, Editor
 from app.services import excel, images, maps
 from app.services import properties as service
@@ -163,6 +163,14 @@ async def complete_image(property_id: str, image_id: str, db: DB, principal: Edi
 async def order_images(property_id: str, body: OrderIn, db: DB, principal: Editor):
     doc = await service.get_property(db, principal, property_id)
     return await images.reorder(db, principal, doc["_id"], body)
+
+
+@router.put("/{property_id}/images/{image_id}/skip")
+async def skip_image(
+    property_id: str, image_id: str, body: SkipIn, db: DB, principal: Editor
+):
+    doc = await service.get_property(db, principal, property_id)
+    return await images.skip(db, principal, doc["_id"], image_id, body)
 
 
 @router.delete("/{property_id}/images/{image_id}", status_code=204)

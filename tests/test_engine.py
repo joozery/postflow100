@@ -56,6 +56,26 @@ async def test_publish_update_renew_delete(owner, db, redis):
     assert await remote_count(db, account) == 0
 
 
+async def test_a_photo_can_be_left_out_on_one_website(owner, db, redis):
+    prop, account = await setup(owner)
+    base, data, ids = f"/properties/{prop['id']}/images", jpeg(), []
+    for name in ("cover.jpg", "b.jpg", "c.jpg"):
+        target = await owner.call("POST", f"{base}/presign", json={
+            "filename": name, "contentType": "image/jpeg", "size": len(data)})
+        await owner.http.put(target["url"].removeprefix("http://test"), content=data)
+        ids.append((await owner.call("POST", f"{base}/{target['imageId']}/complete"))["id"])
+    await owner.call("PUT", f"{base}/{ids[0]}/skip", json={"websiteKeys": ["nope"]}, expect=422)
+    skipped = await owner.call("PUT", f"{base}/{ids[0]}/skip", json={"websiteKeys": ["demo"]})
+    assert skipped["skipWebsites"] == ["demo"]
+    await owner.call("PUT", f"{base}/{ids[1]}/skip", json={"websiteKeys": ["hyresidence.com"]})
+    job = await work(db, redis, owner, await campaign(owner, prop, account))
+    assert job["status"] == "success"
+    remote = await db.demo_remote_listings.find_one({"accountId": ObjectId(account["id"])})
+    assert remote["images"] == 2
+    listed = (await owner.call("GET", f"/properties/{prop['id']}"))["images"]
+    assert [i["skipWebsites"] for i in listed] == [["demo"], ["hyresidence.com"], []]
+
+
 async def test_no_duplicate_publication(owner, db, redis):
     prop, account = await setup(owner)
     job = await campaign(owner, prop, account)

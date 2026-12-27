@@ -50,6 +50,8 @@ export interface PropertyImage {
   order: number;
   isCover: boolean;
   size: number;
+  /** Keys of websites that must not receive this photo. */
+  skipWebsites: string[];
 }
 
 export interface Property {

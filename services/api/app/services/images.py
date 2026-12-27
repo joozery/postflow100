@@ -10,6 +10,7 @@ from app.repositories.tenant import TenantRepository, oid
 from app.security.auth import Principal, repo
 from app.services.plans import ensure_capacity
 from app.services.storage import get_storage
+from automation.adapters.registry import get_adapter
 
 FORMATS = {"image/jpeg": "JPEG", "image/png": "PNG", "image/webp": "WEBP"}
 MAX_PIXELS = 40_000_000
@@ -24,7 +25,7 @@ def view(image: Doc) -> dict:
     return {
         "id": str(image["_id"]), "url": get_storage().url(image["key"]),
         "filename": image["filename"], "order": image["order"], "isCover": image["isCover"],
-        "size": image["size"],
+        "size": image["size"], "skipWebsites": image.get("skipWebsites", []),
     }
 
 
@@ -100,6 +101,18 @@ async def reorder(db: Database, principal: Principal, property_id, body) -> list
     for order, image_id in enumerate(ids):
         await images.update({"_id": image_id}, {"order": order, "isCover": image_id == cover})
     return [view(i) for i in await list_ready(images, property_id)]
+
+
+async def skip(db: Database, principal: Principal, property_id, image_id: str, body) -> dict:
+    """Websites that must not receive this photo, e.g. those that forbid a phone number in it."""
+    keys = list(dict.fromkeys(body.websiteKeys))
+    if unknown := [k for k in keys if not get_adapter(k)]:
+        raise ApiError(422, "VALIDATION_ERROR", f"Unknown website {unknown[0]}")
+    images = images_repo(db, principal)
+    image = await images.get(image_id, {"propertyId": property_id, "ready": True}, "Image")
+    updated = await images.update({"_id": image["_id"]}, {"skipWebsites": keys})
+    assert updated
+    return view(updated)
 
 
 async def remove(db: Database, principal: Principal, property_id, image_id: str) -> None:

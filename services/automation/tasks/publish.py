@@ -342,7 +342,8 @@ async def _succeed(run: Run, listing: Listing) -> Result:
 
 async def _images(run: Run, property_id: ObjectId) -> list[Image]:
     rows = await TenantRepository(run.db.property_images, run.org).find(
-        {"propertyId": property_id, "ready": True}, sort=[("isCover", -1), ("order", 1)]
+        {"propertyId": property_id, "ready": True, "skipWebsites": {"$ne": run.job["websiteKey"]}},
+        sort=[("isCover", -1), ("order", 1)],
     )
     storage = get_storage()
     return [

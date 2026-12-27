@@ -13,6 +13,7 @@ import { useI18n } from "@/lib/i18n";
 import type { PropertyImage } from "@/types";
 import { AddImages, ImageLimits } from "./add-images";
 import { acceptable, uploadAll } from "./image-upload";
+import { SkipWebsites } from "./skip-websites";
 
 export function ImageManager({ propertyId, images, editable }: { propertyId: string; images: PropertyImage[]; editable: boolean }) {
   const { t } = useI18n();
@@ -80,6 +81,7 @@ export function ImageManager({ propertyId, images, editable }: { propertyId: str
                     <Button size="sm" variant="ghost" onClick={() => order.mutate({ imageIds: ids, coverId: image.id })} aria-label={t("property.setCover")} aria-pressed={image.isCover}>
                       <Star className={clsx("size-3.5", image.isCover && "fill-primary text-primary")} />
                     </Button>
+                    <SkipWebsites propertyId={propertyId} image={image} />
                     <Confirm title={t("property.deleteImage")} onConfirm={() => remove.mutate(image.id)}>
                       <Button size="sm" variant="ghost" aria-label={t("common.delete")}><Trash2 className="size-3.5 text-error" /></Button>
                     </Confirm>
