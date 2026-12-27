@@ -38,8 +38,8 @@ function Tip({ text, children }: { text: string | null; children: ReactNode }) {
   );
 }
 
-const row = "relative flex h-11 items-center rounded-lg outline-none transition-colors focus-visible:ring-2 focus-visible:ring-sky-300";
-const idle = "text-slate-300 hover:bg-white/[0.06] hover:text-white";
+const row = "relative flex h-11 items-center rounded-lg outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary";
+const idle = "text-slate-700 hover:bg-slate-100";
 
 export function AdminSidebar({ collapsed = false, onToggle, onNavigate }: { collapsed?: boolean; onToggle?: () => void; onNavigate?: () => void }) {
   const { t } = useI18n();
@@ -50,15 +50,15 @@ export function AdminSidebar({ collapsed = false, onToggle, onNavigate }: { coll
   const toggleText = t(collapsed ? "adm.expand" : "adm.collapse");
   return (
     <Tooltip.Provider delayDuration={150}>
-      <div className="flex h-full flex-col bg-[#14264a]">
-        <Link href="/admin" onClick={onNavigate} className={clsx("flex h-16 shrink-0 items-center border-b border-white/10", collapsed ? "justify-center" : "justify-between px-5")}>
-          <Brand dark collapsed={collapsed} />
-          {!collapsed && <span className="rounded-md bg-white/10 px-2 py-0.5 text-xs text-slate-200">{t("adm.badge")}</span>}
+      <div className="flex h-full flex-col border-r border-line bg-surface">
+        <Link href="/admin" onClick={onNavigate} className={clsx("flex h-16 shrink-0 items-center", collapsed ? "justify-center" : "justify-between px-5")}>
+          {collapsed ? <Brand collapsed /> : <span className="w-28"><Brand /></span>}
+          {!collapsed && <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{t("adm.badge")}</span>}
         </Link>
-        <nav aria-label={t("adm.badge")} className="min-h-0 flex-1 overflow-y-auto px-3 py-4 [scrollbar-color:#3b5282_transparent] [scrollbar-width:thin]">
+        <nav aria-label={t("adm.badge")} className="min-h-0 flex-1 overflow-y-auto px-3 py-2 [scrollbar-color:#cbd5e1_transparent] [scrollbar-width:thin]">
           {NAV.map(({ title, items }) => (
-            <div key={title ?? ""} className={clsx(title && (collapsed ? "mt-3 border-t border-white/10 pt-3" : "mt-6"))}>
-              {title && <p className={collapsed ? "sr-only" : "mb-1.5 px-3 text-xs text-slate-400"}>{t(title)}</p>}
+            <div key={title ?? ""} className={clsx(title && (collapsed ? "mt-3 border-t border-line pt-3" : "mt-6"))}>
+              {title && <p className={collapsed ? "sr-only" : "mb-1.5 px-3 text-xs text-muted"}>{t(title)}</p>}
               <ul className="space-y-1">
                 {items.map(({ href, key, icon: Icon, count }) => {
                   const current = href === "/admin" ? path === href : path.startsWith(href);
@@ -72,12 +72,12 @@ export function AdminSidebar({ collapsed = false, onToggle, onNavigate }: { coll
                       <Tip text={collapsed ? [name, why].filter(Boolean).join(" · ") : why}>
                         <Link href={href} onClick={onNavigate} aria-current={current ? "page" : undefined}
                           aria-label={why ? `${name}, ${why}` : name}
-                          className={clsx(row, shape, current ? "bg-white/[0.14] font-medium text-white" : idle)}>
-                          <Icon className={clsx("size-5 shrink-0", current ? "text-sky-300" : "text-slate-400")} strokeWidth={1.75} aria-hidden />
+                          className={clsx(row, shape, current ? "bg-[#14264a] font-medium text-white" : idle)}>
+                          <Icon className={clsx("size-5 shrink-0", !current && "text-slate-500")} strokeWidth={1.75} aria-hidden />
                           {!collapsed && <span className="min-w-0 flex-1 truncate">{name}</span>}
                           {waiting > 0 && (collapsed
-                            ? <span className={clsx("absolute top-2 right-2.5 size-2 rounded-full ring-2 ring-[#14264a]", urgent ? "bg-amber-400" : "bg-slate-300")} aria-hidden />
-                            : <span className={clsx("min-w-6 rounded-full px-1.5 py-0.5 text-center text-xs tabular-nums", urgent ? "bg-amber-400 font-semibold text-amber-950" : "bg-white/10 text-slate-200")}>{waiting > 99 ? "99+" : waiting}</span>)}
+                            ? <span className={clsx("absolute top-2 right-2.5 size-2 rounded-full ring-2", current ? "ring-[#14264a]" : "ring-white", urgent ? "bg-amber-400" : "bg-slate-400")} aria-hidden />
+                            : <span className={clsx("min-w-6 rounded-full px-1.5 py-0.5 text-center text-xs tabular-nums", urgent ? "bg-amber-400 font-semibold text-amber-950" : current ? "bg-white/15 text-white" : "bg-slate-100 text-slate-600")}>{waiting > 99 ? "99+" : waiting}</span>)}
                         </Link>
                       </Tip>
                     </li>
@@ -87,10 +87,10 @@ export function AdminSidebar({ collapsed = false, onToggle, onNavigate }: { coll
             </div>
           ))}
         </nav>
-        <div className={clsx("flex shrink-0 gap-1 border-t border-white/10 p-3", collapsed && "flex-col")}>
+        <div className={clsx("flex shrink-0 gap-1 border-t border-line p-3", collapsed && "flex-col")}>
           <Tip text={collapsed ? t("adm.back") : null}>
             <Link href="/dashboard" onClick={onNavigate} aria-label={t("adm.back")} className={clsx(row, shape, idle, "min-w-0 flex-1", collapsed && "flex-none")}>
-              <ArrowLeft className="size-5 shrink-0 text-slate-400" strokeWidth={1.75} aria-hidden />{!collapsed && <span className="truncate">{t("adm.back")}</span>}
+              <ArrowLeft className="size-5 shrink-0 text-slate-500" strokeWidth={1.75} aria-hidden />{!collapsed && <span className="truncate">{t("adm.back")}</span>}
             </Link>
           </Tip>
           {onToggle && (
