@@ -18,7 +18,6 @@ import reportEn from "./shots/report-en.webp";
 import reportTh from "./shots/report-th.webp";
 import sitesEn from "./shots/sites-en.webp";
 import sitesTh from "./shots/sites-th.webp";
-import { PROVEN_SITES } from "./sites";
 
 /** Screens of the real app, filled with sample data. */
 const SHOTS = {
@@ -26,7 +25,7 @@ const SHOTS = {
   en: { app: appEn, phone: appPhoneEn, steps: [propertyEn, sitesEn, queueEn], report: reportEn },
 };
 const LINE = `https://line.me/R/ti/p/${encodeURIComponent("@890asoie")}`;
-const NAV = [["#sites", "navSites"], ["#how", "navHow"], ["#report", "navReport"], ["#features", "navFeatures"], ["#faq", "navFaq"]] as const;
+const NAV = [["#how", "navHow"], ["#report", "navReport"], ["#features", "navFeatures"], ["#faq", "navFaq"]] as const;
 
 const wrap = "mx-auto w-full max-w-[1180px] px-5 sm:px-8";
 const space = "scroll-mt-16 py-20 lg:py-28";
@@ -86,19 +85,6 @@ export function Home() {
               </div>
             </figure>
           </div>
-        </section>
-
-        <section id="sites" className={clsx(wrap, space, "grid gap-10 lg:grid-cols-[1fr_1.9fr] lg:gap-16")}>
-          <div>
-            <h2>
-              <span className="block text-7xl leading-none font-bold text-primary tabular-nums lg:text-8xl">{PROVEN_SITES.length}</span>
-              <span className="mt-4 block text-2xl leading-snug font-bold">{t("home.sitesTitle")}</span>
-            </h2>
-            <p className="mt-3 max-w-sm leading-relaxed text-muted">{t("home.sitesText")}</p>
-          </div>
-          <ul className="grid content-start border-t border-line sm:grid-cols-2 sm:gap-x-10">
-            {PROVEN_SITES.map((site) => <li key={site} className="border-b border-line py-3.5 font-medium">{site}</li>)}
-          </ul>
         </section>
 
         <section id="how" className={clsx("border-t border-line bg-bg", space)}>
