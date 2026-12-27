@@ -375,6 +375,11 @@ async def _perform(
             await run.step(JobStatus.PUBLISHING, 70, "Checking whether it was already submitted",
                            cancellable=False)
             if Capability.VERIFY not in adapter.capabilities:
+                # Some websites show a listing only after a moderator has approved it.
+                assert prop
+                if found := await adapter.already_listed(
+                        ctx, adapter.map_property(prop, job.get("custom", {})), key):
+                    return await _succeed(run, found)
                 return await run.finish(
                     JobStatus.FAILED, "Check the website by hand before publishing again",
                     "SUBMISSION_UNCERTAIN",

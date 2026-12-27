@@ -215,6 +215,7 @@
   "job.cancel": "ยกเลิกงาน",
   "job.cancelTitle": "ยกเลิกงานนี้?",
   "job.verified": "ยืนยันแล้ว ทำต่อ",
+  "job.checkAgain": "ตรวจอีกครั้ง",
   "job.notPublished": "ไม่พบประกาศ ลงใหม่",
   "job.notPublishedTitle": "ตรวจในเว็บแล้ว ไม่พบประกาศนี้ใช่ไหม?",
   "job.notPublishedHint": "ระบบจะลงประกาศอีกครั้งทันที ถ้าประกาศขึ้นอยู่แล้วจะกลายเป็นประกาศซ้ำ",

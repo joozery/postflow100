@@ -136,6 +136,12 @@ class WebsiteAdapter(ABC):
     async def find_listing(self, ctx: Context, idempotency_key: str) -> Listing | None:
         raise NotImplementedError  # only called when Capability.VERIFY is declared
 
+    async def already_listed(
+        self, ctx: Context, payload: dict, idempotency_key: str
+    ) -> Listing | None:
+        """A listing of this property that is already there. None proves nothing."""
+        return None
+
     async def update_listing(self, ctx: Context, external_id: str, payload: dict) -> None:
         raise PermanentError("This website does not support updating")
 

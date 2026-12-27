@@ -13,8 +13,9 @@ def channel(organization_id: object) -> str:
     return f"events:{organization_id}"
 
 
-def retry_is_useless(job: Doc) -> bool:
-    """Unverified, on a website where a retry cannot look the listing up: a person must decide."""
+def must_check_by_hand(job: Doc) -> bool:
+    """Unverified, on a website where not finding the listing proves nothing: a retry only looks
+    again, and a person decides whether to post it once more."""
     from automation.adapters.base import Capability
     from automation.adapters.registry import get_adapter
 
@@ -26,7 +27,7 @@ def retry_is_useless(job: Doc) -> bool:
 def job_view(job: Doc) -> dict:
     hidden = {"activeKey", "idempotencyKey", "workerToken", "custom", "challengeAnswer"}
     view = serialize({k: v for k, v in job.items() if k not in hidden})
-    return {**view, "mustCheckByHand": retry_is_useless(job)}
+    return {**view, "mustCheckByHand": must_check_by_hand(job)}
 
 
 async def publish_job(redis: Redis, job: Doc) -> None:

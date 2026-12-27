@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-27",
+ "checkedAt": "2026-12-28",
  "sites": [
   {
    "order": 1,
@@ -364,13 +364,8 @@
    "order": 34,
    "domain": "siamadvisor.com",
    "status": "online",
-   "note": "",
-   "special": false,
-   "stage": "testing",
-   "reason": {
-    "th": "ส่งจริงแล้ว แต่ประกาศยังไม่ขึ้นหน้าเว็บให้ยืนยัน",
-    "en": "Sent, but no listing is visible to confirm it"
-   }
+   "note": "ลงได้เฉพาะข้อความ ประกาศอาจขึ้นหลังเว็บตรวจแล้ว",
+   "special": false
   },
   {
    "order": 35,
@@ -392,8 +387,8 @@
    "special": false,
    "stage": "testing",
    "reason": {
-    "th": "เว็บตอบข้อผิดพลาดเมื่อเข้าจากเซิร์ฟเวอร์ของเรา",
-    "en": "The website returns an error to our server"
+    "th": "เว็บปฏิเสธการเข้าจากเซิร์ฟเวอร์ของเรา",
+    "en": "The website refuses our server"
    }
   },
   {
@@ -672,8 +667,8 @@
    "special": false,
    "stage": "testing",
    "reason": {
-    "th": "รอทรัพย์ในชลบุรีหรือระยองมาลงทดสอบ",
-    "en": "Waiting for a property in Chonburi or Rayong"
+    "th": "เว็บปฏิเสธการเข้าจากเซิร์ฟเวอร์ของเรา และต้องมีทรัพย์ในชลบุรีหรือระยองมาทดสอบ",
+    "en": "The website refuses our server. It also needs a property in Chonburi or Rayong"
    }
   },
   {
@@ -816,8 +811,8 @@
    "special": false,
    "stage": "testing",
    "reason": {
-    "th": "รอทรัพย์ในภาคเหนือมาลงทดสอบ",
-    "en": "Waiting for a property in the north"
+    "th": "เว็บปฏิเสธการเข้าจากเซิร์ฟเวอร์ของเรา และต้องมีทรัพย์ในภาคเหนือมาทดสอบ",
+    "en": "The website refuses our server. It also needs a property in the north"
    }
   },
   {
@@ -1046,8 +1041,8 @@
    "special": false,
    "stage": "testing",
    "reason": {
-    "th": "ส่งจริงแล้ว แต่ประกาศยังไม่ขึ้นหน้าเว็บให้ยืนยัน",
-    "en": "Sent, but no listing is visible to confirm it"
+    "th": "ลงจริงแล้ว 1 ครั้ง แต่ประกาศหายไปจากเว็บก่อนได้รับอนุมัติ ต้องหาสาเหตุก่อนลงใหม่",
+    "en": "One listing was sent but it is gone from the website before approval. The reason must be found first"
    }
   },
   {

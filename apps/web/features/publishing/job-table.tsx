@@ -42,8 +42,8 @@ export function JobActions({ job, showLog = true }: { job: Job; showLog?: boolea
           <Button size="sm"><ShieldCheck className="size-3.5" />{t("job.verified")}</Button>
         </Confirm>
       )}
-      {can.edit && (job.status === "failed" || job.status === "cancelled") && !job.mustCheckByHand && (
-        <Button size="sm" onClick={() => action.mutate("retry")} loading={action.isPending}><RotateCcw className="size-3.5" />{t("common.retry")}</Button>
+      {can.edit && (job.status === "failed" || job.status === "cancelled") && (
+        <Button size="sm" onClick={() => action.mutate("retry")} loading={action.isPending}><RotateCcw className="size-3.5" />{t(job.mustCheckByHand ? "job.checkAgain" : "common.retry")}</Button>
       )}
       {can.edit && job.status === "failed" && job.errorCode === "SUBMISSION_UNCERTAIN" && (
         <Confirm title={t("job.notPublishedTitle")} description={t("job.notPublishedHint")} onConfirm={() => action.mutate("not-published")}>

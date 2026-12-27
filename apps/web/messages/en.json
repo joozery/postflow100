@@ -215,6 +215,7 @@
   "job.cancel": "Cancel job",
   "job.cancelTitle": "Cancel this job?",
   "job.verified": "Verified, resume",
+  "job.checkAgain": "Check again",
   "job.notPublished": "Not there, publish again",
   "job.notPublishedTitle": "Did you check that the listing is not on the website?",
   "job.notPublishedHint": "It will be submitted again right away. If it is already there, you will get a duplicate.",

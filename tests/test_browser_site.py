@@ -242,7 +242,7 @@ async def test_site_catalog_claims_no_untested_support(owner):
     assert len(data["items"]) == 102  # 99 in the owner's list, one was there twice, and 3 portals
     assert [s["domain"] for s in data["items"] if s["stage"] == "ready"] == [
         "ezymar.com", "besthomecondo.com", "malldd.com", "est2go.com", "sbaset.com",
-        "hometophit.com", "sawasdmarket.com", "mall2hand.com", "meekhong.com",
+        "siamadvisor.com", "hometophit.com", "sawasdmarket.com", "mall2hand.com", "meekhong.com",
         "ทรัพย์ดีอสังหาระยอง.com", "kaifrees.com", "market.onlineoops.com", "board.rakpaktai.com"]
 
 
@@ -286,6 +286,30 @@ async def test_trial_recipe_is_never_submitted_twice(owner, db, redis, site, mon
     assert released["mustCheckByHand"] is False
     await work(db, redis, owner, job, times=1)
     assert len(site.listings) == 2
+
+
+async def test_retry_records_a_listing_that_a_moderator_approved_later(
+        owner, db, redis, site, monkeypatch):
+    adapter = BrowserSiteAdapter(replace(
+        registry.ADAPTERS["testsite"].recipe, success_selector="", match_title=True),
+        timeout_ms=4000)
+    monkeypatch.setitem(registry.ADAPTERS, "testsite", adapter)
+    find = adapter.find_listing
+
+    async def hidden(ctx, key):
+        return None
+
+    monkeypatch.setattr(adapter, "find_listing", hidden)
+    prop, account = await make_property(owner), await account_for(owner)
+    job = await campaign(owner, prop, account)
+    done = await work(db, redis, owner, job, times=3)
+    assert done["errorCode"] == "SUBMISSION_UNCERTAIN" and len(site.listings) == 1
+
+    monkeypatch.setattr(adapter, "find_listing", find)
+    await owner.call("POST", f"/jobs/{done['id']}/retry")
+    done = await work(db, redis, owner, job, times=1)
+    assert done["status"] == "success" and done["publishedUrl"].endswith("/ad/0")
+    assert len(site.listings) == 1  # looked at, never sent again
 
 
 async def test_trial_recipe_finds_its_listing_by_title(owner, db, redis, site, monkeypatch):

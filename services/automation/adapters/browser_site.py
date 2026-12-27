@@ -646,6 +646,19 @@ class BrowserSiteAdapter(WebsiteAdapter):
             raise PermanentError(f"The website has no single choice called {value!r}")
         return chosen
 
+    async def already_listed(
+        self, ctx: Context, payload: dict, idempotency_key: str
+    ) -> Listing | None:
+        recipe = self.recipe
+        title = str(payload.get("title") or "")
+        for form in recipe.fields:  # look for the title as this website stores it
+            if form.source == "title":
+                title = form.text(title)
+        ctx.scratch["title"] = " ".join(title.split())
+        if recipe.listing_row_selector or recipe.match_title or recipe.confirm_code:
+            return await self.find_listing(ctx, idempotency_key)
+        return None
+
     async def create_listing(
         self, ctx: Context, payload: dict, images: list[str], idempotency_key: str
     ) -> Listing:
@@ -654,13 +667,7 @@ class BrowserSiteAdapter(WebsiteAdapter):
             raise PermanentError(f"This website needs at least {recipe.min_images} photos")
         try:
             # Listed by hand or by an earlier attempt: record it instead of posting it twice.
-            title = str(payload.get("title") or "")
-            for form in recipe.fields:  # look for the title as this website stores it
-                if form.source == "title":
-                    title = form.text(title)
-            ctx.scratch["title"] = " ".join(title.split())
-            if (recipe.listing_row_selector or recipe.match_title or recipe.confirm_code) and (
-                    existing := await self.find_listing(ctx, idempotency_key)):
+            if existing := await self.already_listed(ctx, payload, idempotency_key):
                 return existing
             page = await self._page(ctx)
             await self._goto(page, recipe.new_listing_url)

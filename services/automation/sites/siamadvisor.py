@@ -1,14 +1,15 @@
-"""siamadvisor.com, a web board -- TRIAL: filled, but no real submission is confirmed.
+"""siamadvisor.com, a web board -- a real listing was published and checked on 2026-12-28.
 
 Text only: the board takes no photo files. Its rules forbid phone numbers, LINE names and
-leading symbols in the title; they are allowed in the text.
+leading symbols in the title; they are allowed in the text. A listing can take a while to
+appear, so a job may end unconfirmed; retrying it looks again and never posts twice.
 """
 
 from automation.adapters.browser_site import FormField as F
 from automation.adapters.browser_site import SiteRecipe
 
 RECIPE = SiteRecipe(
-    key="siamadvisor.com", name="SiamAdvisor (ทดลอง · ไม่มีรูป)", trial=True, match_title=True,
+    key="siamadvisor.com", name="SiamAdvisor (ไม่มีรูป)", match_title=True,
     required=("description",),
     login_url="https://www.siamadvisor.com/topic/ucp.php?mode=login",
     username_selector="", password_selector="", login_submit_selector="",
