@@ -29,7 +29,7 @@ SIZE = (
 def recipe(key: str, host: str, *, types: dict[str, str] = TYPES,
            deal: tuple[F, ...] = (F(box("listing_type"), "listingType", "menu", SALE_OR_RENT),),
            size: tuple[F, ...] = SIZE, province: F = F(box("province_id"), "province", "menu"),
-           editor: str = QUILL, mine: str = "/th/cp-account-classified.php",
+           editor: str = QUILL, mine: str = "/cp-account-classified.php",
            before_form: tuple[str, ...] = ()) -> SiteRecipe:
     base = f"https://www.{host}"
     return SiteRecipe(
@@ -67,11 +67,9 @@ RECIPES = (
     recipe("sbaset.com", "sbaset.com"),
     recipe("ทรัพย์ดีอสังหาระยอง.com", "xn--72ca1bl9ayacde2emvf4bgft2c33a.com"),
     recipe("meekhong.com", "meekhong.com", editor="#editor-container",
-           mine="/cp-account-classified.php",
            types={**TYPES, "apartment": "หอพัก/อพาร์ตเมนต์"}),
     # Poipet, Aranyaprathet and "other" are the only places it knows.
-    recipe("poipetall.com", "poipetall.com", mine="/cp-account-classified.php",
-           deal=(F("#typeSystemInput", "", "menu", fixed="0"),
+    recipe("poipetall.com", "poipetall.com", deal=(F("#typeSystemInput", "", "menu", fixed="0"),
                  F(box("listing_type"), "listingType", "menu", SALE_OR_RENT)),
            types={"condominium": "คอนโด", "house": "บ้าน–อาคาร–ตึก", "townhouse": "บ้าน–อาคาร–ตึก",
                   "commercial": "บ้าน–อาคาร–ตึก", "apartment": "ห้องพัก–อพาร์ตเมนต์",

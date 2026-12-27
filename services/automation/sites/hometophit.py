@@ -62,7 +62,7 @@ RECIPE = SiteRecipe(
     logged_in_selector="a[href$='logout.php']",
     new_listing_url="http://www.hometophit.com/hometh/home_post.php",
     fields=(
-        F("[name=home_name]", "title"),
+        F("[name=home_name]", "title", remove="!"),  # it drops them itself
         F(f"{FORM} [name=home_type]", "propertyType", "pick",
           {"house": "11", "townhouse": "06", "condominium": "03", "apartment": "25",
            "commercial": "05", "land": "07", "office": "27", "warehouse": "02"}),

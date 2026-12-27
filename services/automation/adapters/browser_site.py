@@ -15,7 +15,7 @@ import re
 import tempfile
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from urllib.parse import quote, urljoin
+from urllib.parse import quote, urljoin, urlsplit
 
 from PIL import Image as Picture
 from PIL import ImageOps
@@ -669,6 +669,14 @@ class BrowserSiteAdapter(WebsiteAdapter):
             raise TransientError("The listing form did not look as expected") from exc
         if recipe.confirm_submit:
             page.on("dialog", self._answer_dialog)
+        answers: list[int] = []
+
+        def answered(response: Response) -> None:
+            if response.request.method == "POST" and response.request.resource_type == "document":
+                answers.append(response.status)
+
+        page.on("response", answered)
+        said = ""
         # From the click on, a failure no longer means "not submitted".
         try:
             if recipe.success_selector:
@@ -679,7 +687,10 @@ class BrowserSiteAdapter(WebsiteAdapter):
                 async with self._uploads_finished(page):
                     await page.click(recipe.submit_selector)
                 await page.wait_for_timeout(3000)
-                await page.wait_for_load_state("networkidle")
+                # Maps and advertisements can keep a page busy for ever.
+                with contextlib.suppress(PlaywrightError):
+                    await page.wait_for_load_state("networkidle")
+            said = await self._website_said(page, answers)
             if recipe.created_pattern:
                 found = await self._created(page, images)
             else:
@@ -687,14 +698,29 @@ class BrowserSiteAdapter(WebsiteAdapter):
             if found and images and recipe.photos_url:
                 await self._add_photos(page, found, images)
         except PlaywrightError as exc:
-            raise UncertainSubmission("No confirmation after submitting") from exc
+            raise UncertainSubmission(f"No confirmation after submitting{said}") from exc
         except TransientError as exc:
             raise UncertainSubmission(str(exc)) from exc
         except VerificationRequired as exc:
             raise UncertainSubmission("Verification appeared after submitting") from exc
         if not found:
-            raise UncertainSubmission("Submitted, but not yet visible in my listings")
+            raise UncertainSubmission(f"Submitted, but not yet visible in my listings{said}")
         return found
+
+    @staticmethod
+    async def _website_said(page: Page, answers: list[int]) -> str:
+        """The website's own message after submitting, so a refusal can be understood later."""
+        text = ""
+        with contextlib.suppress(PlaywrightError):
+            text = await page.evaluate("""() => [...new Set([...document.querySelectorAll(
+                '[role=alert], [role=dialog], .alert, .error, .invalid-feedback, .help-block, ' +
+                '.swal2-popup, .has-error, .message, .notice')]
+                .filter(e => e.offsetParent || e.classList.contains('swal2-popup'))
+                .map(e => e.innerText.replace(/\\s+/g, ' ').trim()).filter(Boolean))]
+                .join(' / ').slice(0, 300)""")
+        status = f"HTTP {answers[-1]}" if answers else ""
+        details = ", ".join(part for part in (status, urlsplit(page.url).path, text) if part)
+        return f" ({details})"
 
     async def _created(self, page: Page, images: list[str]) -> Listing | None:
         recipe = self.recipe
