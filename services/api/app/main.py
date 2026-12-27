@@ -14,6 +14,7 @@ from app.database.mongo import create_client, database
 from app.errors import install_error_handlers
 from app.logs import setup_logging
 from app.routers import (
+    admin,
     auth,
     billing,
     dashboard,
@@ -79,7 +80,8 @@ def create_app() -> FastAPI:
         return response
 
     api = APIRouter(prefix="/api/v1")
-    for module in (auth, properties, publishing, websites, dashboard, management, billing, files):
+    for module in (auth, properties, publishing, websites, dashboard, management, billing,
+                   admin, files):
         api.include_router(module.router)
     app.include_router(api)
     app.include_router(realtime.router)

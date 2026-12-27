@@ -23,7 +23,7 @@ Source of truth: `services/api/app/database/indexes.py` (applied by
 | schedules | campaign timing | scheduledAt+status |
 | automation_logs | per-job step log | jobId+createdAt |
 | notifications | in-app | org+userId+createdAt |
-| subscriptions | plan per organization | organizationId (u) |
+| subscriptions | plan per organization; `suspendedAt` set = switched off by the platform admin | organizationId (u) |
 | subscription_plans | limits (global) | code (u) |
 | audit_logs | who did what | org+createdAt |
 | system_settings | platform settings | key (u) |

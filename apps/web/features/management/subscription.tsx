@@ -72,6 +72,14 @@ function Membership({ data }: { data: Billing }) {
     </div>
   );
 
+  if (data.suspended)
+    return (
+      <div className="mx-auto max-w-5xl">
+        <PageHeader title={t("nav.subscription")} />
+        <p role="status" className="flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 font-semibold"><Lock className="size-6 shrink-0 text-amber-600" aria-hidden />{t("billing.suspended")}</p>
+      </div>
+    );
+
   return (
     <div className="mx-auto max-w-5xl">
       <PageHeader title={t("nav.subscription")} description={t("subscription.hint")} />

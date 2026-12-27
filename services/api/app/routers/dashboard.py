@@ -12,9 +12,9 @@ router = APIRouter(tags=["dashboard"])
 TIMEZONE = "Asia/Bangkok"
 
 
-async def _by_day(jobs, scope: dict, days: int) -> list[dict]:
+async def by_day(aggregate, scope: dict, days: int) -> list[dict]:
     since = now() - timedelta(days=days)
-    rows = await jobs.aggregate([
+    rows = await aggregate([
         {"$match": {**scope, "finishedAt": {"$gte": since},
                     "status": {"$in": ["success", "failed"]}}},
         {"$group": {"_id": {"d": {"$dateToString": {
@@ -69,7 +69,7 @@ async def dashboard(db: DB, principal: Auth):
         "recentProperties": await properties.present(db, principal, recent),
         "activeJobs": [job_view(j) for j in active],
         "accounts": [accounts.view(a) for a in connected[:8]],
-        "chart": await _by_day(jobs, mine, 14),
+        "chart": await by_day(jobs.aggregate, mine, 14),
         "activity": serialize(activity),
         "upcoming": [job_view(j) for j in upcoming],
     }
@@ -95,5 +95,5 @@ async def analytics(db: DB, principal: Auth, days: int = Query(30, ge=7, le=365)
         "_id": "$propertyId", "code": {"$first": "$propertyCode"},
         "title": {"$first": "$propertyTitle"}, **_ratio(),
     }}, {"$sort": {"total": -1}}, {"$limit": 50}])
-    return {"daily": await _by_day(jobs, scope, days), "websites": serialize(websites),
+    return {"daily": await by_day(jobs.aggregate, scope, days), "websites": serialize(websites),
             "properties": serialize(by_property)}

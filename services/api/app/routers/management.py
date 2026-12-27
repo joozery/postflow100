@@ -1,14 +1,12 @@
-import asyncio
-
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, Query
 
 from app.database.mongo import now, serialize
-from app.errors import ApiError, not_found
+from app.errors import ApiError
 from app.models.enums import Role
 from app.repositories.tenant import oid
 from app.schemas.common import page
-from app.schemas.inputs import MemberIn, MemberPatch, OrganizationIn, PlanIn, ReadIn
-from app.security.auth import DB, Auth, Owner, SuperAdmin, repo
+from app.schemas.inputs import MemberIn, MemberPatch, OrganizationIn, ReadIn
+from app.security.auth import DB, Auth, Owner, repo
 from app.services import auth as auth_service
 from app.services.activity import audit
 from app.services.plans import ensure_capacity, plan_for, usage
@@ -121,45 +119,3 @@ async def read(body: ReadIn, db: DB, principal: Auth):
     if body.ids is not None:
         query["_id"] = {"$in": [oid(i) for i in body.ids]}
     await repo(db, principal, "notifications").update_many(query, {"readAt": now()})
-
-
-@router.get("/admin/overview")
-async def overview(db: DB, principal: SuperAdmin, request: Request):
-    from automation.workers.celery_app import celery_app
-
-    def ping() -> list[str]:
-        try:
-            return sorted(n for reply in celery_app.control.ping(timeout=1) for n in reply)
-        except Exception:
-            return []
-
-    orgs = await db.organizations.find().sort("createdAt", -1).limit(100).to_list()
-    subs = {s["organizationId"]: s["planCode"] async for s in db.subscriptions.find()}
-    jobs = await (await db.publishing_jobs.aggregate(
-        [{"$group": {"_id": "$status", "n": {"$sum": 1}}}]
-    )).to_list()
-    await db.command("ping")
-    return {
-        "organizations": [{**serialize(o), "planCode": subs.get(o["_id"], "free")} for o in orgs],
-        "plans": [p["code"] async for p in db.subscription_plans.find().sort("order", 1)],
-        "users": await db.users.count_documents({"disabledAt": None}),
-        "jobs": {r["_id"]: r["n"] for r in jobs},
-        "health": {"mongodb": True, "redis": bool(await request.app.state.redis.ping()),
-                   "workers": await asyncio.to_thread(ping)},
-    }
-
-
-@router.patch("/admin/organizations/{organization_id}/plan", status_code=204)
-async def set_plan(organization_id: str, body: PlanIn, db: DB, principal: SuperAdmin):
-    org = oid(organization_id, "Organization")
-    if not await db.organizations.find_one({"_id": org}):
-        raise not_found("Organization")
-    if not await db.subscription_plans.find_one({"code": body.planCode}):
-        raise not_found("Plan")
-    await db.subscriptions.update_one(
-        {"organizationId": org},
-        {"$set": {"planCode": body.planCode, "status": "active", "updatedAt": now()},
-         "$setOnInsert": {"createdAt": now()}},
-        upsert=True,
-    )
-    await audit(db, principal, "admin.set_plan", f"{organization_id}:{body.planCode}")

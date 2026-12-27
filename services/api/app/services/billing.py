@@ -13,6 +13,7 @@ from app.errors import ApiError, not_found
 from app.security.auth import Principal
 from app.services import slipcheck
 from app.services.images import FORMATS, inspect_image
+from app.services.plans import paid
 from app.services.storage import get_private_storage
 
 PLAN_CODE = "monthly"
@@ -21,19 +22,19 @@ MAX_SLIP_BYTES = 5 * 1024 * 1024
 
 
 async def is_active(db: Database, organization_id: ObjectId) -> bool:
-    return bool(await db.subscriptions.find_one(
-        {"organizationId": organization_id, "currentPeriodEnd": {"$gt": now()}}
+    return bool(await db.subscriptions.find_one(paid(organization_id)))
+
+
+async def has_admin(db: Database, organization_id: ObjectId) -> bool:
+    admins = await db.users.distinct("_id", {"isSuperAdmin": True})
+    return bool(await db.memberships.find_one(
+        {"organizationId": organization_id, "userId": {"$in": admins}, "deletedAt": None}
     ))
 
 
 async def may_run(db: Database, organization_id: ObjectId) -> bool:
     """Paid, or an organization that the platform admin belongs to."""
-    if await is_active(db, organization_id):
-        return True
-    admins = await db.users.distinct("_id", {"isSuperAdmin": True})
-    return bool(await db.memberships.find_one(
-        {"organizationId": organization_id, "userId": {"$in": admins}, "deletedAt": None}
-    ))
+    return await is_active(db, organization_id) or await has_admin(db, organization_id)
 
 
 async def plan(db: Database) -> Doc:
@@ -80,6 +81,10 @@ def view(payment: Doc, with_slip: bool = False) -> dict:
 async def submit(
     db: Database, principal: Principal, data: bytes, content_type: str, months: int, code: str = "",
 ) -> dict:
+    if await db.subscriptions.find_one(
+        {"organizationId": principal.organization_id, "suspendedAt": {"$ne": None}}
+    ):
+        raise ApiError(403, "SUSPENDED", "This account is suspended. Contact support")
     if len(data) > MAX_SLIP_BYTES:
         raise ApiError(422, "FILE_TOO_LARGE", "The slip is larger than 5 MB")
     if content_type not in FORMATS or not inspect_image(data, content_type):

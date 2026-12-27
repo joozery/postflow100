@@ -50,6 +50,7 @@ INDEXES: dict[str, list[IndexModel]] = {
         ix(*ORG_CREATED),
         ix("propertyId", "websiteKey"),
         ix("autoRenew", "autoRenewAt"),
+        ix("-createdAt"),
     ],
     "published_listings": [
         ix(ORG, "propertyId", "websiteAccountId", unique=True,
@@ -70,7 +71,7 @@ INDEXES: dict[str, list[IndexModel]] = {
         ix(ORG, name="one_pending", unique=True, partialFilterExpression={"status": "pending"}),
     ],
     "subscription_plans": [ix("code", unique=True)],
-    "audit_logs": [ix(*ORG_CREATED)],
+    "audit_logs": [ix(*ORG_CREATED), ix("-createdAt")],
     "system_settings": [ix("key", unique=True)],
     "demo_remote_listings": [ix("idempotencyKey", unique=True)],
 }

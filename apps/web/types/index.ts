@@ -37,6 +37,7 @@ export interface Payment {
 export interface Billing {
   coupon: string | null;
   active: boolean;
+  suspended: boolean;
   expiresAt: string | null;
   options: { months: number; days: number; priceThb: number; fullPriceThb?: number }[];
   paymentInfo: Partial<PaymentInfo>;

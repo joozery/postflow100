@@ -14,6 +14,7 @@ from app.errors import ApiError, forbidden
 from app.models.enums import Role
 from app.repositories.tenant import TenantRepository
 from app.security.tokens import decode_access_token
+from app.services.plans import paid
 
 
 @dataclass(frozen=True)
@@ -76,10 +77,7 @@ OPEN_PATHS = ("/api/v1/auth/", "/api/v1/billing", "/api/v1/notifications", "/api
 async def require_membership(db: Database, principal: Principal, path: str) -> None:
     if principal.is_super_admin or path.startswith(OPEN_PATHS):
         return
-    paid = await db.subscriptions.find_one(
-        {"organizationId": principal.organization_id, "currentPeriodEnd": {"$gt": now()}}
-    )
-    if not paid:
+    if not await db.subscriptions.find_one(paid(principal.organization_id)):
         raise ApiError(402, "SUBSCRIPTION_REQUIRED", "A paid membership is required")
 
 

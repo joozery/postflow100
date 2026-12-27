@@ -25,7 +25,11 @@ Lists: `{"items": [], "total": 0, "page": 1, "pageSize": 20}`
 | GET `/notifications`, POST `/notifications/read` | any |
 | GET/POST `/team`, PATCH/DELETE `/team/{id}` | owner |
 | GET `/subscription`, `/activity`; GET/PATCH `/organization` | owner (subscription: any) |
-| GET `/admin/overview`, PATCH `/admin/organizations/{id}/plan` | super_admin |
+| GET `/admin/overview`, `/admin/health`, `/admin/websites`, `/admin/activity` | super_admin |
+| GET `/admin/customers`, GET/PATCH `/admin/customers/{id}` (end date, plan, suspended) | super_admin |
+| GET `/admin/payments`, POST `/admin/payments/{id}/approve` or `/reject`, PUT `/admin/payment-info` | super_admin |
+| GET `/admin/pricing`, PUT `/admin/pricing/options`, POST/PATCH `/admin/pricing/coupons` | super_admin |
+| GET `/admin/jobs`, `/admin/jobs/{id}/logs` | super_admin |
 | GET `/health/live`, `/health/ready` | public |
 
 WebSocket `/ws`: send `{"type":"auth","token":"..."}` first; the server answers

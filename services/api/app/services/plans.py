@@ -35,6 +35,12 @@ DEFAULT_PLANS = [
 ]
 
 
+def paid(organization_id: ObjectId) -> Doc:
+    """The one place that decides whose membership counts. Suspended ones do not."""
+    return {"organizationId": organization_id, "currentPeriodEnd": {"$gt": now()},
+            "suspendedAt": None}
+
+
 async def seed_plans(db: Database) -> None:
     for plan in DEFAULT_PLANS:
         await db.subscription_plans.update_one(
