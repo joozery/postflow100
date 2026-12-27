@@ -3,28 +3,16 @@
 import { PropertyPhoto } from "./property-photo";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import { ArrowLeft, ArrowRight, Star, Trash2, Upload } from "lucide-react";
+import { ArrowLeft, ArrowRight, Star, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Confirm } from "@/components/ui/confirm";
 import { Card, Empty } from "@/components/ui/misc";
-import { toastError } from "@/components/ui/toast";
-import { api, ApiError } from "@/lib/api";
+import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import type { PropertyImage } from "@/types";
-
-const ACCEPTED = ["image/jpeg", "image/png", "image/webp"];
-
-async function upload(base: string, file: File) {
-  if (!ACCEPTED.includes(file.type)) throw new ApiError(422, "INVALID_IMAGE", file.name);
-  const target = await api<{ imageId: string; url: string; headers: Record<string, string> }>(`${base}/presign`, {
-    method: "POST",
-    body: { filename: file.name, contentType: file.type, size: file.size },
-  });
-  const response = await fetch(target.url, { method: "PUT", headers: target.headers, body: file });
-  if (!response.ok) throw new ApiError(response.status, "UPLOAD_FAILED", file.name);
-  await api(`${base}/${target.imageId}/complete`, { method: "POST" });
-}
+import { AddImages, ImageLimits } from "./add-images";
+import { acceptable, uploadAll } from "./image-upload";
 
 export function ImageManager({ propertyId, images, editable }: { propertyId: string; images: PropertyImage[]; editable: boolean }) {
   const { t } = useI18n();
@@ -34,9 +22,7 @@ export function ImageManager({ propertyId, images, editable }: { propertyId: str
   const refresh = () => client.invalidateQueries({ queryKey: [`/properties/${propertyId}`] });
 
   const add = useMutation({
-    mutationFn: async (files: File[]) => {
-      for (const file of files) await upload(base, file).catch(toastError);
-    },
+    mutationFn: (files: File[]) => uploadAll(propertyId, acceptable(files, images.length, t)),
     onSettled: refresh,
   });
   const order = useMutation({
@@ -55,25 +41,14 @@ export function ImageManager({ propertyId, images, editable }: { propertyId: str
   return (
     <Card
       title={t("property.gallery")}
-      actions={editable && (
-        <label className={clsx("inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md border border-line px-2 text-xs font-medium in-data-keyboard:focus-within:outline-2 in-data-keyboard:focus-within:outline-primary", add.isPending && "opacity-50")}>
-          <Upload className="size-3.5" />
-          {t(add.isPending ? "common.uploading" : "property.addImages")}
-          <input
-            type="file" multiple accept={ACCEPTED.join(",")} className="sr-only" disabled={add.isPending}
-            onChange={(e) => {
-              add.mutate(Array.from(e.target.files ?? []));
-              e.target.value = "";
-            }}
-          />
-        </label>
-      )}
+      actions={editable && <AddImages count={images.length} busy={add.isPending} onAdd={(files) => add.mutate(files)} />}
     >
+      <ImageLimits count={images.length} />
       <div
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {
           e.preventDefault();
-          if (editable && e.dataTransfer.files.length) add.mutate(Array.from(e.dataTransfer.files));
+          if (editable && !add.isPending && e.dataTransfer.files.length) add.mutate(Array.from(e.dataTransfer.files));
         }}
       >
         {!images.length ? (

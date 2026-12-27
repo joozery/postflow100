@@ -53,13 +53,12 @@ with sync_playwright() as p:
     expect(page.get_by_label("รายละเอียด", exact=True)).to_have_value("ทดสอบผ่านเบราว์เซอร์")
     print("ok draft and autosave")
 
-    for field, choice in (("ประเภททรัพย์", "บ้านเดี่ยว"), ("ประเภทประกาศ", "ขาย")):
+    for field, choice in (("ประเภททรัพย์ที่จะขาย", "บ้านเดี่ยว"), ("ประเภทประกาศ", "ขาย"),
+                          ("จังหวัด", "กรุงเทพมหานคร"), ("อำเภอ/เขต", "บางนา")):
         page.get_by_role("combobox", name=field).click()
         page.get_by_role("option", name=choice, exact=True).click()
-    expect(page.get_by_role("combobox", name="ประเภททรัพย์")).to_have_text("บ้านเดี่ยว")
+    expect(page.get_by_role("combobox", name="ประเภททรัพย์ที่จะขาย")).to_have_text("บ้านเดี่ยว")
     page.get_by_label("ราคาขาย (บาท)").fill("4500000")
-    page.get_by_label("จังหวัด").fill("กรุงเทพมหานคร")
-    page.get_by_label("อำเภอ/เขต").fill("บางนา")
     page.get_by_role("button", name="บันทึกและเปิดใช้งาน").click()
     expect(page.locator("main").get_by_role("link", name="เผยแพร่", exact=True)).to_be_visible()
     page.locator("input[type=file]").set_input_files(
@@ -73,7 +72,6 @@ with sync_playwright() as p:
     def publish(account: str) -> None:
         page.goto(f"{WEB}/publishing/new?property={property_url.rsplit('/', 1)[1]}")
         next_button = page.get_by_role("button", name="ถัดไป")
-        next_button.click()
         page.get_by_role("checkbox", name="Demo Website (simulated)").click()
         next_button.click()
         page.get_by_role("checkbox", name=account).click()
@@ -109,7 +107,7 @@ with sync_playwright() as p:
         "publishing/queue", "publishing/scheduled", "publishing/published", "publishing/failed",
         "publishing/history", "integrations/websites", "integrations/accounts",
         "integrations/status", "analytics/publishing", "analytics/websites",
-        "analytics/properties", "team", "subscription", "notifications", "activity",
+        "analytics/properties", "subscription", "notifications", "activity",
         "settings", "admin",
     ]
     for path in pages:

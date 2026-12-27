@@ -726,6 +726,21 @@ async def test_a_description_is_pasted_and_checked():
             await adapter.fill_form(page, {"description": "**a**\n- b"}, [])
 
 
+def test_for_sale_and_rent_uses_the_kind_the_website_takes():
+    data = {"listingType": "sale_rent", "salePrice": 2_000_000.0, "rentalPrice": 9_000.0,
+            "propertyType": "condominium", "description": "x"}
+    both = registry.ADAPTERS["hyresidence.com"].map_property(data, {})
+    assert (both["listingType"], both["price"]) == ("sale", 2_000_000)
+    assert "ขาย 2,000,000 บาท หรือ ให้เช่า 9,000 บาท/เดือน" in both["description"]
+    rent_only = BrowserSiteAdapter(bare_recipe(
+        fields=(FormField("#a", "listingType", values={"rent": "1"}),)))
+    assert rent_only.map_property(data, {})["price"] == 9_000
+    assert not rent_only.validate_property(data)
+    # Nobody has checked which websites take a lease transfer, so it is refused, not guessed.
+    lease = {**data, "listingType": "lease_transfer"}
+    assert "UNSUPPORTED_LISTING_TYPE" in rent_only.validate_property(lease)
+
+
 def test_bangkok_is_sent_by_its_full_name():
     adapter = registry.ADAPTERS["hyresidence.com"]
     mapped = adapter.map_property({"province": "กรุงเทพฯ", "district": "คลองเตย"}, {})

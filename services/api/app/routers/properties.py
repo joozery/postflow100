@@ -6,9 +6,9 @@ from app.database.mongo import serialize
 from app.errors import ApiError
 from app.models.enums import ListingType, PropertyStatus, PropertyType
 from app.schemas.common import page
-from app.schemas.inputs import BulkIn, OrderIn, PresignIn, PropertyFields
+from app.schemas.inputs import BulkIn, MapLinkIn, OrderIn, PresignIn, PropertyFields
 from app.security.auth import DB, Auth, Editor
-from app.services import excel, images
+from app.services import excel, images, maps
 from app.services import properties as service
 from app.services.activity import audit
 
@@ -47,6 +47,13 @@ async def create_property(body: PropertyFields, db: DB, principal: Editor):
     doc = await service.create(db, principal, body)
     await audit(db, principal, "property.create", doc["code"], doc["_id"])
     return serialize(doc)
+
+
+@router.post("/map-location")
+async def map_location(body: MapLinkIn, principal: Editor):
+    """Turn a pasted Google Maps link into coordinates."""
+    latitude, longitude = await maps.locate(body.text)
+    return {"latitude": latitude, "longitude": longitude}
 
 
 @router.get("/export")

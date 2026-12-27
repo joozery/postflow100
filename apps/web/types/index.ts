@@ -59,7 +59,7 @@ export interface Property {
   title?: string;
   description?: string;
   propertyType?: string;
-  listingType?: "sale" | "rent";
+  listingType?: "sale" | "rent" | "sale_rent" | "lease_transfer";
   salePrice?: number | null;
   rentalPrice?: number | null;
   province?: string;
@@ -67,6 +67,8 @@ export interface Property {
   subdistrict?: string;
   postalCode?: string;
   address?: string;
+  projectName?: string;
+  building?: string;
   latitude?: number | null;
   longitude?: number | null;
   bedrooms?: number | null;

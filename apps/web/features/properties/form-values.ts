@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { Property } from "@/types";
+import { bareName, fullProvince } from "./address";
 
 /** Inputs hold strings; `toPayload` converts them to the API's types. */
 const numeric = z.string().refine((v) => v === "" || Number.isFinite(Number(v)), "validation.number");
@@ -19,6 +20,8 @@ export const propertySchema = z.object({
   subdistrict: z.string().max(100),
   postalCode: z.string().regex(/^(\d{5})?$/, "validation.postalCode"),
   address: z.string().max(500),
+  projectName: z.string().max(150),
+  building: z.string().max(60),
   latitude: numeric.refine((v) => v === "" || Math.abs(Number(v)) <= 90, "validation.number"),
   longitude: numeric.refine((v) => v === "" || Math.abs(Number(v)) <= 180, "validation.number"),
   bedrooms: integer,
@@ -39,13 +42,16 @@ export const propertySchema = z.object({
 export type PropertyValues = z.infer<typeof propertySchema>;
 
 const NUMBERS = ["salePrice", "rentalPrice", "latitude", "longitude", "bedrooms", "bathrooms", "parkingSpaces", "landArea", "usableArea", "floorNumber"] as const;
-const TEXTS = ["code", "title", "description", "province", "district", "subdistrict", "postalCode", "address"] as const;
+const TEXTS = ["code", "title", "description", "province", "district", "subdistrict", "postalCode", "address", "projectName", "building"] as const;
 
 export function toValues(property?: Property): PropertyValues {
   const text = (v: unknown) => (v === null || v === undefined ? "" : String(v));
   const values = Object.fromEntries(Object.keys(propertySchema.shape).map((k) => [k, ""])) as PropertyValues;
   if (!property) return values;
   for (const key of [...TEXTS, ...NUMBERS, "propertyType", "listingType", "categoryId", "assignedAgentId"] as const) values[key] = text(property[key]);
+  values.province = fullProvince(values.province);
+  values.district = bareName(values.district);
+  values.subdistrict = bareName(values.subdistrict);
   values.facilities = (property.facilities ?? []).join(", ");
   values.nearby = (property.nearbyLocations ?? []).map((n) => (n.distanceKm === null || n.distanceKm === undefined ? n.name : `${n.name} | ${n.distanceKm}`)).join("\n");
   values.contactName = property.contact?.name ?? "";

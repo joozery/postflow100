@@ -36,9 +36,9 @@ def missing_for_publish(data: Doc) -> list[str]:
         f for f in ("title", "description", "propertyType", "listingType", "province", "district")
         if not data.get(f)
     ]
-    price = "rentalPrice" if data.get("listingType") == "rent" else "salePrice"
-    if data.get("listingType") and not data.get(price):
-        missing.append(price)
+    prices = {"rent": ["rentalPrice"], "sale_rent": ["salePrice", "rentalPrice"]}
+    if deal := data.get("listingType"):
+        missing += [p for p in prices.get(deal, ["salePrice"]) if not data.get(p)]
     return missing
 
 

@@ -21,6 +21,8 @@ class PropertyType(StrEnum):
 class ListingType(StrEnum):
     SALE = "sale"
     RENT = "rent"
+    SALE_RENT = "sale_rent"  # for sale and for rent at the same time
+    LEASE = "lease_transfer"  # เซ้ง: `salePrice` is the price of taking over the lease
 
 
 class PropertyStatus(StrEnum):

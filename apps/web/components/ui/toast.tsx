@@ -9,13 +9,14 @@ import { useI18n } from "@/lib/i18n";
 interface Item {
   id: number;
   text?: string;
+  failed?: boolean; // `text` tells about a problem
   error?: unknown;
 }
 
 let listener: ((item: Item) => void) | undefined;
 let nextId = 0;
 
-export const toast = (text: string) => listener?.({ id: ++nextId, text });
+export const toast = (text: string, kind?: "error") => listener?.({ id: ++nextId, text, failed: kind === "error" });
 export const toastError = (error: unknown) => listener?.({ id: ++nextId, error });
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -41,7 +42,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         <Toast.Root
           key={item.id}
           onOpenChange={(open) => !open && setItems((c) => c.filter((i) => i.id !== item.id))}
-          className={clsx("rounded-md border bg-surface px-3 py-2 shadow-md", item.text ? "border-line" : "border-error")}
+          className={clsx("rounded-md border bg-surface px-3 py-2 shadow-md", item.text && !item.failed ? "border-line" : "border-error")}
         >
           <Toast.Description className="whitespace-pre-line">{item.text ?? describe(item.error)}</Toast.Description>
         </Toast.Root>

@@ -235,7 +235,7 @@ class BrowserSiteAdapter(WebsiteAdapter):
         })
 
     def validate_property(self, data: dict) -> list[str]:
-        data = {**data, "province": full_province(data.get("province"))}
+        data = self._for_this_site(data)
         values = {**data, **self._contact(data)}
         problems = [f"MISSING_FIELD:{name}" for name in self.recipe.required
                     if values.get(name) in (None, "")]
@@ -252,13 +252,27 @@ class BrowserSiteAdapter(WebsiteAdapter):
                                 else "MISSING_FIELD:listingType")
         return problems
 
+    def _for_this_site(self, data: dict) -> dict:
+        data = {**data, "province": full_province(data.get("province"))}
+        if data.get("listingType") == "sale_rent":
+            # Websites take one kind per listing: for sale where possible, with both prices told.
+            values = next((f.values for f in self.recipe.fields
+                           if f.source == "listingType" and f.values), {"sale": ""})
+            if "sale_rent" not in values:
+                data["listingType"] = "sale" if "sale" in values else "rent"
+            prices = [f"{label} {data[key]:,.0f} บาท{unit}" for label, key, unit in
+                      (("ขาย", "salePrice", ""), ("ให้เช่า", "rentalPrice", "/เดือน"))
+                      if data.get(key)]
+            data["description"] = f"{data.get('description') or ''}\n\n{' หรือ '.join(prices)}"
+        return data
+
     @staticmethod
     def _contact(data: dict) -> dict:
         contact = data.get("contact") or {}
         return {f"contact{key[0].upper()}{key[1:]}": value for key, value in contact.items()}
 
     def map_property(self, data: dict, custom: dict[str, str]) -> dict:
-        data = {**data, "province": full_province(data.get("province"))}
+        data = self._for_this_site(data)
         price = data.get("rentalPrice" if data.get("listingType") == "rent" else "salePrice")
         # The code is written into the listing so it can be found again later.
         description = f"{data.get('description', '')}\n\nรหัสทรัพย์: {data.get('code', '')}"

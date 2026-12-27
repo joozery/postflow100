@@ -53,6 +53,8 @@ class PropertyFields(Schema):
     subdistrict: str | None = Field(None, max_length=100)
     postalCode: str | None = Field(None, pattern=r"^(\d{5})?$")
     address: str | None = Field(None, max_length=500)
+    projectName: str | None = Field(None, max_length=150)
+    building: str | None = Field(None, max_length=60)
     latitude: float | None = Field(None, ge=-90, le=90)
     longitude: float | None = Field(None, ge=-180, le=180)
     bedrooms: int | None = Field(None, ge=0, le=200)
@@ -78,6 +80,10 @@ class PresignIn(Schema):
     filename: str = Field(min_length=1, max_length=200)
     contentType: Literal["image/jpeg", "image/png", "image/webp"]
     size: int = Field(gt=0)
+
+
+class MapLinkIn(Schema):
+    text: str = Field(min_length=3, max_length=2000)
 
 
 class OrderIn(Schema):

@@ -15,12 +15,16 @@ import type { Property } from "@/types";
 export function FacebookPost({ property: p }: { property: Property }) {
   const { t, lang } = useI18n();
   const rent = p.listingType === "rent";
+  const both = p.listingType === "sale_rent";
   const price = rent ? p.rentalPrice : p.salePrice;
+  const verb = rent ? "ให้เช่า" : p.listingType === "lease_transfer" ? "เซ้ง" : "ขาย";
   const place = [p.subdistrict, p.district, p.province].filter(Boolean).join(" ");
   // The post is written in Thai whatever the interface language: it is for buyers.
   const text = [
     p.title,
-    price ? `${rent ? "ให้เช่า" : "ขาย"} ${formatNumber(price, "th")} บาท${rent ? "/เดือน" : ""}` : "",
+    price ? `${verb} ${formatNumber(price, "th")} บาท${rent ? "/เดือน" : ""}` : "",
+    both && p.rentalPrice ? `ให้เช่า ${formatNumber(p.rentalPrice, "th")} บาท/เดือน` : "",
+    [p.projectName && `โครงการ ${p.projectName}`, p.building && `อาคาร ${p.building}`].filter(Boolean).join(" "),
     place && `ทำเล: ${place}`,
     [p.bedrooms && `${p.bedrooms} ห้องนอน`, p.bathrooms && `${p.bathrooms} ห้องน้ำ`, p.usableArea && `พื้นที่ใช้สอย ${p.usableArea} ตร.ม.`].filter(Boolean).join(" · "),
     p.description,

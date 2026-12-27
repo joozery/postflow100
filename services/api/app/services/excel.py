@@ -11,11 +11,12 @@ from app.schemas.inputs import PropertyFields
 COLUMNS = [
     "code", "title", "description", "propertyType", "listingType", "salePrice", "rentalPrice",
     "province", "district", "subdistrict", "postalCode", "address", "latitude", "longitude",
+    "projectName", "building",
     "bedrooms", "bathrooms", "parkingSpaces", "landArea", "usableArea", "floorNumber",
     "facilities", "status",
 ]
 TEXT = {"code", "title", "description", "province", "district", "subdistrict", "postalCode",
-        "address"}
+        "address", "projectName", "building"}
 MAX_ROWS = 500
 MAX_BYTES = 5 * 1024 * 1024
 
