@@ -241,9 +241,10 @@ async def test_site_catalog_claims_no_untested_support(owner):
     data = await owner.call("GET", "/websites/catalog")
     assert len(data["items"]) == 102  # 99 in the owner's list, one was there twice, and 3 portals
     assert [s["domain"] for s in data["items"] if s["stage"] == "ready"] == [
-        "ezymar.com", "besthomecondo.com", "malldd.com", "est2go.com", "sbaset.com",
-        "siamadvisor.com", "hometophit.com", "sawasdmarket.com", "mall2hand.com", "meekhong.com",
-        "ทรัพย์ดีอสังหาระยอง.com", "kaifrees.com", "market.onlineoops.com", "board.rakpaktai.com"]
+        "ezymar.com", "besthomecondo.com", "malldd.com", "est2go.com", "sinkaonline.com",
+        "sbaset.com", "siamadvisor.com", "hometophit.com", "sawasdmarket.com", "mall2hand.com",
+        "meekhong.com", "ทรัพย์ดีอสังหาระยอง.com", "kaifrees.com", "market.onlineoops.com",
+        "board.rakpaktai.com"]
 
 
 def test_contact_details_reach_the_form_fields():

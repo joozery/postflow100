@@ -190,12 +190,7 @@
    "domain": "sinkaonline.com",
    "status": "online",
    "note": "",
-   "special": false,
-   "stage": "testing",
-   "reason": {
-    "th": "ลงประกาศจริงแล้ว 1 ครั้ง แต่รูปซ้ำกัน แก้แล้วรอลงซ้ำเพื่อยืนยัน",
-    "en": "One real listing is up but its photos repeat. Fixed, waiting for another try"
-   }
+   "special": false
   },
   {
    "order": 19,

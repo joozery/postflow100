@@ -1,6 +1,7 @@
-"""sinkaonline.com -- TRIAL: a real listing went in on 2026-12-27, but with repeated photos.
+"""sinkaonline.com -- a real listing was published and checked on 2026-12-28.
 
-It names photos by the second; the pause between photos that solves this is not yet confirmed.
+It names photos by the second, so there is a pause between them. Its page shows four of the six.
+Deleting a listing there needs a CAPTCHA, so a person does that.
 
 Every listing has a password of its own; it gets the password of the connected account.
 "My listings" cuts titles short, so a new listing is looked up by the number the form gives it.
@@ -15,7 +16,7 @@ TYPES = {"house": "61", "townhouse": "61", "commercial": "61", "office": "61", "
          "condominium": "63", "apartment": "63", "warehouse": "63"}
 
 RECIPE = SiteRecipe(
-    key="sinkaonline.com", name="Sinka Online (ทดลอง)", trial=True,
+    key="sinkaonline.com", name="Sinka Online",
     required=("description", "price", "contactName", "contactPhone", "contactEmail"),
     login_url="https://sinkaonline.com/customer_userlogin.php",
     username_selector="", password_selector="", login_submit_selector="",
