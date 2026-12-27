@@ -1,15 +1,8 @@
-"""taladx.com. DRAFT: not registered, so customers cannot use it.
+"""taladx.com -- TRIAL: filled, but no real submission is confirmed.
 
-Checked on the live site on 2026-12-26: the form fills without submitting, and signing in works.
-
-Still to do before registering it:
-- submit one real listing and learn what success looks like;
-- the list page shows titles, not the property code, so finding a listing needs its own method;
-- delete is a link on the list page (manage-post.php?delete=ID) with a confirm box, edit is
-  post-edit.php?id=ID, and the site allows moving a listing up once a day.
-The sign-in page sometimes returns an error page; retry loading it, not submitting it.
-
-The site's terms say not to post the same listing many times: keep renewal off until checked.
+Posted without membership, which the site allows: on 2026-12-27 its sign-in page only returned an
+error page. A person answers the question at the end of the form, and the account's password
+becomes the listing's own password. The terms say not to post the same listing many times.
 """
 
 from automation.adapters.browser_site import FormField as F
@@ -21,11 +14,12 @@ SUBCATEGORY = {
 }
 
 RECIPE = SiteRecipe(
-    key="taladx.com", name="TALAD X",
-    login_url="https://www.taladx.com/member.php",
-    username_selector="#formmember #email",
-    password_selector="#formmember #password",  # noqa: S106 -- a CSS selector
-    login_submit_selector="#login",
+    key="taladx.com", name="TALAD X (ทดลอง)", trial=True, open_access=True, confirm_code=True,
+    required=("description", "price", "district", "contactName", "contactPhone",
+              "contactEmail"),
+    login_url="https://www.taladx.com/post-add.php",
+    username_selector="", password_selector="", login_submit_selector="",
+    logged_in_selector="#postadd",
     new_listing_url="https://www.taladx.com/post-add.php",
     fields=(
         F("#type", "", "select", fixed="guest"),  # "private person", not a company
@@ -34,23 +28,21 @@ RECIPE = SiteRecipe(
         F("#duration", "", "select", fixed="-1"),
         F("#category", "", "select", fixed="1009"),  # real estate
         F("#subcategory", "propertyType", "select", SUBCATEGORY),
-        F("#city", "province", "select"),  # options are Thai province names
-        F("#district", "district", "select"),
+        F("#city", "province", "pick"),  # options are Thai province names
+        F("#district", "district", "pick"),
         F("#name", "title"), F("#price", "price"),
         F("#detail", "description", "ckeditor"),
         F("#contact", "contactName"), F("#formpost #email", "contactEmail"),
         F("#phone", "contactPhone"), F("#address", "address"),
-        F("#province", "province", "select"), F("#amphur", "district", "select"),
+        F("#province", "province", "pick"), F("#amphur", "district", "pick"),
         F("#zipcode", "postalCode"),
+        F("#formpost #password", "accountPassword"),
         F("#accept", "", "check", fixed="yes"),
     ),
-    image_inputs=tuple(f"#photo{n}" for n in range(1, 7)),
+    image_inputs=tuple(f"#photo{n}" for n in range(1, 7)), max_images=6,
     answer_image_selector="p:has(#answer)", answer_input_selector="#answer",
     submit_selector="#postadd",
-    # Checked with a real account.
-    logged_in_selector="a[href$='logout.php']",
-    my_listings_url="https://www.taladx.com/manage-post.php",
-    listing_link_selector="a[href*='/view']",
-    # Unknown until a real listing is submitted.
-    success_selector="",
+    success_selector="",  # unknown until a real submission
+    my_listings_url="https://www.taladx.com/",
+    listing_link_selector="a[href*='/view']", id_pattern=r"/view\D*(\d+)",
 )

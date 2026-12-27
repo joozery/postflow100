@@ -16,15 +16,20 @@ from automation.sites import (
     kaifrees,
     mall2hand,
     malldd,
+    market2easy,
     myhomedd,
     onlineoops,
     prakardteedin,
+    rakpaktai,
     realestate_post,
     regional_property,
     sawasdmarket,
     siamadvisor,
+    sinkaonline,
     talad,
+    taladx,
     teedintong,
+    tenproperty,
     thaihomelist,
 )
 
@@ -38,7 +43,8 @@ ADAPTERS: dict[str, WebsiteAdapter] = {
         *(BrowserSiteAdapter(site.RECIPE)
           for site in (besthomecondo, kaifrees, est2go, teedintong, malldd, onlineoops,
                        ezymar, bkkasset, banteedin108, sawasdmarket, talad, mall2hand,
-                       prakardteedin, myhomedd, siamadvisor, thaihomelist, hometophit)),
+                       prakardteedin, myhomedd, siamadvisor, thaihomelist, hometophit,
+                       sinkaonline, rakpaktai, tenproperty, market2easy, taladx)),
     ]
 }
 

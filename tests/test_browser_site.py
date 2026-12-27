@@ -16,7 +16,14 @@ from PIL import Image as Picture
 from test_engine import campaign, work
 
 from automation.adapters import registry
-from automation.adapters.base import Context, Image, PermanentError
+from automation.adapters.base import (
+    Capability,
+    Context,
+    Image,
+    PermanentError,
+    TransientError,
+    UncertainSubmission,
+)
 from automation.adapters.browser_site import BrowserSiteAdapter, FormField, SiteRecipe, shrink
 from automation.browser.manager import isolated_context
 from automation.sites import hometophit, siamadvisor, thaihomelist
@@ -442,7 +449,8 @@ async def test_photos_that_upload_after_save_are_waited_for():
     async with isolated_context(None, 8_000) as context:
         page = await context.new_page()
         await page.route("**/*", site)
-        ctx = SimpleNamespace(scratch={"page": page}, reference="A1", session_state=None)
+        ctx = SimpleNamespace(scratch={"page": page}, reference="A1", session_state=None,
+                              credentials={})
         listing = await adapter.create_listing(ctx, {"title": "Nice house"}, [], "key")
     assert saved and listing.external_id == "7"
 
@@ -555,3 +563,114 @@ def test_places_and_titles_follow_the_website_rules():
     title = siamadvisor.RECIPE.fields[0]
     assert title.text("** ขายบ้าน 8,000,000 โทร 095-352-6695 Line ID: @abc") == (
         "ขายบ้าน 8,000,000 โทร")
+
+
+async def serve(page, pages: dict[str, str]) -> None:
+    async def site(route):
+        path = route.request.url.removeprefix("http://bare.test")
+        await route.fulfill(body=pages.get(path, ""), content_type="text/html")
+
+    await page.route("**/*", site)
+
+
+async def test_a_dependent_list_is_loaded_once():
+    recipe = bare_recipe(fields=(FormField("#a", "province", "pick"),))
+    async with isolated_context(None, 5_000) as context:
+        page = await context.new_page()
+        await page.set_content("""<select id=a onchange="loads++"><option><option>x</select>
+            <script>var loads = 0, extra = 0
+            window.jQuery = box => ({trigger: name => name === 'change' && box.onchange()})
+            </script>""")
+        await BrowserSiteAdapter(recipe, 5_000).fill_form(page, {"province": "x"}, [])
+        assert await page.evaluate("loads") == 1
+
+
+async def test_photos_sent_one_at_a_time(tmp_path):
+    photos = []
+    for name in ("a.jpg", "b.jpg"):
+        (tmp_path / name).write_bytes(b"x")
+        photos.append(str(tmp_path / name))
+    recipe = bare_recipe(image_each_input="#f{n}", image_each_button="#b{n}",
+                         image_each_done="#p{n}:not([value=''])")
+    async with isolated_context(None, 5_000) as context:
+        page = await context.new_page()
+        await page.set_content("".join(
+            f"<input type=file id=f{n}><button id=b{n} onclick=\"setTimeout(() => "
+            f"p{n}.value = f{n}.files[0].name, 100)\">up</button>"
+            f"<input type=hidden id=p{n} value=''>" for n in (1, 2)))
+        await BrowserSiteAdapter(recipe, 5_000).fill_form(page, {}, photos)
+        assert [await page.input_value(f"#p{n}") for n in (1, 2)] == ["a.jpg", "b.jpg"]
+
+
+async def test_a_public_list_only_counts_when_our_code_is_on_the_page():
+    pages = {
+        "/mine": "<a href='/view/1'>Nice house</a><a href='/view/2'>Nice house, new</a>",
+        "/view/1": "somebody else's, code A10", "/view/2": "code: A1",
+    }
+    adapter = BrowserSiteAdapter(bare_recipe(
+        open_access=True, confirm_code=True, listing_link_selector="a",
+        id_pattern=r"view/(\d+)"), 5_000)
+    async with isolated_context(None, 5_000) as context:
+        page = await context.new_page()
+        await serve(page, pages)
+        ctx = SimpleNamespace(scratch={"page": page, "title": "Nice house"}, reference="A1")
+        found = await adapter.find_listing(ctx, "key")
+        assert found and found.external_id == "2"
+        pages["/view/2"] = "gone"
+        assert await adapter.find_listing(ctx, "key") is None
+
+
+async def submit_with_question(question: str, code_on_page: str, sent: list[str]):
+    pages = {"/view/77": f"code {code_on_page}", "/new": f"""<form action=/save
+        onsubmit="return confirm('{question}')"><input type=hidden name=now value=77>
+        <input id=pw name=pw><button id=save>Save</button></form>"""}
+    adapter = BrowserSiteAdapter(bare_recipe(
+        new_listing_url="http://bare.test/new", submit_selector="#save",
+        fields=(FormField("#pw", "accountPassword"),), confirm_submit="post it",
+        listing_id_selector="[name=now]", public_url="http://bare.test/view/{id}"), 5_000)
+    async with isolated_context(None, 5_000) as context:
+        page = await context.new_page()
+        await serve(page, pages)
+        page.on("request", lambda r: sent.append(r.url) if "/save" in r.url else None)
+        ctx = SimpleNamespace(scratch={"page": page}, reference="A1", session_state=None,
+                              credentials={"username": "u", "password": "own-code"})
+        listing = await adapter.create_listing(ctx, {"title": "x"}, [], "key")
+    return listing
+
+
+async def test_the_form_gives_the_new_listing_its_number():
+    sent: list[str] = []
+    listing = await submit_with_question("Really post it?", "A1", sent)
+    assert sent == ["http://bare.test/save?now=77&pw=own-code"]
+    assert listing.external_id == "77" and listing.url == "http://bare.test/view/77"
+    with pytest.raises(UncertainSubmission):
+        await submit_with_question("Really post it?", "B2", [])
+
+
+async def test_an_unexpected_question_is_declined():
+    sent: list[str] = []
+    with pytest.raises(UncertainSubmission):
+        await submit_with_question("Pay 100 baht?", "B2", sent)
+    assert not sent
+
+
+async def test_websites_without_membership_have_nothing_to_sign_in_to():
+    adapter = BrowserSiteAdapter(bare_recipe(
+        open_access=True, login_url="http://bare.test/new", logged_in_selector="#form"), 5_000)
+    async with isolated_context(None, 5_000) as context:
+        page = await context.new_page()
+        pages = {"/new": "<form id=form></form>"}
+        await serve(page, pages)
+        ctx = SimpleNamespace(scratch={"page": page}, session_state=None)
+        await adapter.authenticate(ctx)
+        pages["/new"] = "error"
+        with pytest.raises(TransientError):
+            await adapter.authenticate(ctx)
+
+
+def test_sites_for_everybody_to_write_never_claim_nothing_was_posted():
+    for key in ("sinkaonline.com", "board.rakpaktai.com", "10property.com", "market2easy.com",
+                "taladx.com"):
+        adapter = registry.ADAPTERS[key]
+        assert adapter.is_trial and Capability.CREATE in adapter.capabilities
+        assert Capability.VERIFY not in adapter.capabilities

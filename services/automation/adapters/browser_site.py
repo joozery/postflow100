@@ -19,8 +19,8 @@ from urllib.parse import quote, urljoin
 
 from PIL import Image as Picture
 from PIL import ImageOps
+from playwright.async_api import Dialog, Page, Request
 from playwright.async_api import Error as PlaywrightError
-from playwright.async_api import Page, Request
 
 from automation.adapters.base import (
     Capability,
@@ -72,7 +72,7 @@ MATCHES = """(selector, wanted) => {
 class FormField:
     selector: str
     source: str  # key of the mapped payload
-    # fill | select | pick | menu | check | click | ckeditor | tinymce | html
+    # fill | select | pick | menu | check | click | wait | ckeditor | tinymce | nicedit | html
     kind: str = "fill"
     values: dict[str, str] = field(default_factory=dict)  # our value -> website's value
     fixed: str = ""  # always this value, whatever the property says
@@ -154,6 +154,21 @@ class SiteRecipe:
     public_url: str = ""
     # When the address of "my listings" differs per account: the link to it, on that page.
     my_listings_link: str = ""
+    # Photos sent one at a time before submitting; {n} counts from 1. `image_each_done` appears
+    # once photo {n} is stored, `image_each_button` is only for boxes that need a click.
+    image_each_input: str = ""
+    image_each_button: str = ""
+    image_each_done: str = ""
+    # Posting without membership: there is nothing to sign in to.
+    open_access: bool = False
+    # "My listings" is a list everybody writes to: a title match only counts when the listing's
+    # own page shows our code.
+    confirm_code: bool = False
+    # A hidden box in the form that already holds the new listing's number. The listing is then
+    # looked up at `public_url` instead of in a list.
+    listing_id_selector: str = ""
+    # The website's own "are you sure?" when submitting. Any other question is declined.
+    confirm_submit: str = ""
     pause_ms: int = 0  # some forums ignore a post sent within seconds of opening the form
 
 
@@ -184,14 +199,21 @@ class BrowserSiteAdapter(WebsiteAdapter):
         self.key, self.name = recipe.key, recipe.name
         self.rate_limit_per_minute = recipe.rate_limit_per_minute
         self.is_trial = recipe.trial
+        if recipe.open_access:
+            self.credential_fields = [
+                FieldSpec("username", "E-mail"),
+                FieldSpec("password", "Password for editing the listings", "password"),
+            ]
         self.capabilities = frozenset({
             Capability.VALIDATE_ACCOUNT, Capability.VALIDATE_PROPERTY, Capability.CREATE,
             Capability.GET_URL,
             # Without VERIFY the engine never submits again after an unconfirmed attempt. A title
             # match cannot be repeated later, so it never proves that nothing was posted.
-            *([] if recipe.trial or recipe.match_title else [Capability.VERIFY]),
+            *([] if recipe.trial or recipe.match_title or recipe.confirm_code
+              or recipe.listing_id_selector else [Capability.VERIFY]),
             *([Capability.UPLOAD_IMAGES]
-              if recipe.image_input_selector or recipe.image_inputs else []),
+              if recipe.image_input_selector or recipe.image_inputs or recipe.image_each_input
+              else []),
             *([Capability.RENEW] if recipe.listing_url and recipe.renew_selector
               and recipe.renewed_selector else []),
             *([Capability.DELETE] if recipe.listing_url and recipe.delete_selector
@@ -285,6 +307,11 @@ class BrowserSiteAdapter(WebsiteAdapter):
         recipe = self.recipe
         try:
             page = await self._page(ctx)
+            if recipe.open_access:
+                await self._goto(page, recipe.login_url)
+                if not await page.locator(recipe.logged_in_selector).count():
+                    raise TransientError("The website did not show its listing form")
+                return
             # Without selectors of its own, a site uses the generic sign-in form.
             if not recipe.username_selector:
                 await self._generic_sign_in(page, ctx)
@@ -345,7 +372,9 @@ class BrowserSiteAdapter(WebsiteAdapter):
             if not value:
                 continue
             if form.template:
-                value = form.template.format_map(payload)
+                value = form.template.format_map({
+                    k: int(v) if isinstance(v, float) and v.is_integer() else v
+                    for k, v in payload.items()})
             value = form.text(form.values.get(value, value))
             if not value:
                 continue  # this website has no such box for this value
@@ -370,6 +399,12 @@ class BrowserSiteAdapter(WebsiteAdapter):
                 await page.fill(form.selector, html.escape(value).replace("\n", "<br>\n"))
             elif form.kind == "click":  # e.g. "next page"; give it a `fixed` value so it runs
                 await page.click(form.selector.replace("{value}", value))
+            elif form.kind == "wait":  # until something loaded by an earlier click is there
+                await page.locator(form.selector).first.wait_for(state="attached")
+            elif form.kind == "nicedit":  # a rich text box; `selector` is the id of its box
+                await page.evaluate(
+                    "([n, v]) => nicEditors.findEditor(n).setContent(v)",
+                    [form.selector.lstrip("#"), html.escape(value).replace("\n", "<br>")])
             elif form.kind == "check":
                 await page.check(form.selector.replace("{value}", value))
             elif form.kind == "ckeditor":  # a rich text box; `selector` is the textarea id
@@ -394,6 +429,8 @@ class BrowserSiteAdapter(WebsiteAdapter):
                     await page.set_input_files(recipe.image_input_selector, images)
                 for selector, path in zip(recipe.image_inputs, images, strict=False):
                     await page.set_input_files(selector, path)
+        if recipe.image_each_input:
+            await self._photos_one_by_one(page, images)
         if images and recipe.image_uploaded_selector:
             # Submitting before every upload has finished would publish with photos missing.
             await page.wait_for_function(
@@ -415,6 +452,15 @@ class BrowserSiteAdapter(WebsiteAdapter):
         }""", value)
         if not chosen:
             raise PermanentError(f"The website has no single choice called {value!r}")
+
+    async def _photos_one_by_one(self, page: Page, images: list[str]) -> None:
+        recipe = self.recipe
+        for number, path in enumerate(images, 1):
+            await page.set_input_files(recipe.image_each_input.format(n=number), path)
+            if recipe.image_each_button:
+                await page.click(recipe.image_each_button.format(n=number))
+            await page.locator(recipe.image_each_done.format(n=number)).wait_for(
+                state="attached", timeout=60_000)
 
     async def _popup_photos(self, page: Page, images: list[str]) -> None:
         recipe = self.recipe
@@ -489,7 +535,9 @@ class BrowserSiteAdapter(WebsiteAdapter):
             const option = found[0]
             box.value = option.value
             box.dispatchEvent(new Event('change', {bubbles: true}))
-            window.jQuery?.(box).trigger('change').selectpicker?.('refresh')
+            // jQuery would run an `onchange` attribute again, and load dependent lists twice.
+            if (!box.onchange) window.jQuery?.(box).trigger('change')
+            window.jQuery?.(box).selectpicker?.('refresh')
             window.jQuery?.(box).trigger('depdrop:change')  // dependent lists on some sites
             return option.value
         }""", value)
@@ -511,12 +559,17 @@ class BrowserSiteAdapter(WebsiteAdapter):
                 if form.source == "title":
                     title = form.text(title)
             ctx.scratch["title"] = " ".join(title.split())
-            if (recipe.listing_row_selector or recipe.match_title) and (
+            if (recipe.listing_row_selector or recipe.match_title or recipe.confirm_code) and (
                     existing := await self.find_listing(ctx, idempotency_key)):
                 return existing
             page = await self._page(ctx)
             await self._goto(page, recipe.new_listing_url)
-            await self.fill_form(page, payload, images)
+            # Some websites ask for a password or e-mail address per listing.
+            account = {"accountUsername": ctx.credentials.get("username", ""),
+                       "accountPassword": ctx.credentials.get("password", "")}
+            await self.fill_form(page, {**payload, **account}, images)
+            if recipe.listing_id_selector:
+                ctx.scratch["listing_id"] = await page.input_value(recipe.listing_id_selector)
             await self._check_challenge(page)
             await self._answer_challenge(page, ctx)
             # A missing button means nothing was sent, so find it before "submitting".
@@ -524,6 +577,8 @@ class BrowserSiteAdapter(WebsiteAdapter):
             await page.wait_for_timeout(recipe.pause_ms)
         except PlaywrightError as exc:
             raise TransientError("The listing form did not look as expected") from exc
+        if recipe.confirm_submit:
+            page.on("dialog", self._answer_dialog)
         # From the click on, a failure no longer means "not submitted".
         try:
             if recipe.success_selector:
@@ -548,6 +603,12 @@ class BrowserSiteAdapter(WebsiteAdapter):
             raise UncertainSubmission("Submitted, but not yet visible in my listings")
         return found
 
+    async def _answer_dialog(self, dialog: Dialog) -> None:
+        if dialog.type == "confirm" and self.recipe.confirm_submit in dialog.message:
+            await dialog.accept()
+        else:
+            await dialog.dismiss()
+
     async def _add_photos(self, page: Page, listing: Listing, images: list[str]) -> None:
         await self._goto(page, self.recipe.photos_url.format(id=listing.external_id))
         for path in images:  # one at a time: these boxes upload as soon as a file is chosen
@@ -559,16 +620,32 @@ class BrowserSiteAdapter(WebsiteAdapter):
         """Newest listings come first; older pages are read when the recipe can reach them."""
         recipe = self.recipe
         page = await self._page(ctx)
+        if recipe.listing_id_selector:
+            number = ctx.scratch.get("listing_id")
+            url = recipe.public_url.format(id=number)
+            return Listing(number, url) if number and await self._shows_code(page, ctx, url) \
+                else None
         urls = [recipe.my_listings_url]
         if recipe.listings_page_url:
             urls += [recipe.listings_page_url.format(page=n) for n in range(2, 11)]
         for url in urls:
             await self._goto(page, url)
-            if not await page.locator(recipe.logged_in_selector).count():
+            if not recipe.open_access and not await page.locator(
+                    recipe.logged_in_selector).count():
                 raise TransientError("Signed out while verifying")
             if recipe.my_listings_link:
                 link = page.locator(recipe.my_listings_link).first
                 await self._goto(page, urljoin(page.url, await link.get_attribute("href") or ""))
+            if recipe.confirm_code:
+                title = ctx.scratch.get("title")
+                found = await page.eval_on_selector_all(
+                    recipe.listing_link_selector, """(links, title) => [...new Set(links
+                        .filter(a => a.textContent.replace(/\\s+/g, ' ').includes(title))
+                        .map(a => a.href))].slice(0, 5)""", title) if title else []
+                for href in found:
+                    if await self._shows_code(page, ctx, href):
+                        return self._listing(href)
+                continue
             if recipe.match_title:
                 await page.wait_for_load_state("networkidle")
                 needles = [n for n in (ctx.scratch.get("title"), ctx.reference) if n]
@@ -586,6 +663,10 @@ class BrowserSiteAdapter(WebsiteAdapter):
                 return self._listing(
                     urljoin(page.url, await link.first.get_attribute("href") or ""))
         return None
+
+    async def _shows_code(self, page: Page, ctx: Context, url: str) -> bool:
+        await self._goto(page, url)
+        return bool(self._code(ctx).search(await page.locator("body").inner_text()))
 
     def _listing(self, url: str) -> Listing:
         if self.recipe.id_pattern and (match := re.search(self.recipe.id_pattern, url)):

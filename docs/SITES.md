@@ -8,13 +8,6 @@ First adapter candidates (online, and the previous iMacros program had a form fo
 taladx.com, prakardproperty.com, teedin108.com, hometophit.com, thaimyland.com, teedin2.com,
 talad.me, market.onlineoops.com. Each needs a real account to build and test.
 
-## taladx.com (draft, not registered)
-Recipe: `services/automation/sites/taladx.py`. Check the form without submitting:
-`cd services && PYTHONPATH=api:. uv run python ../scripts/dry_run_site.py taladx shot.png`
-
-To finish, with a real account: sign-in check, success page, "my listings", edit password field,
-delete and renew. Site rules: one item per listing, no duplicate listings, no links to other sites.
-
 ## renthub.in.th: do not automate
 Its listing agreement (checked 2026-12-26, /agreements) forbids using automated programs to add or
 edit data, and allows one listing per apartment. No adapter unless RentHub gives written permission.
@@ -51,12 +44,11 @@ onlineoops รับรูปไม่เกิน 6 รูป เกินก�
 หน้าเว็บระบุ "ไม่ผ่านนายหน้า" และห้ามประกาศที่เกี่ยวกับจำนำ จำนอง ขายฝาก (ตรวจ 2026-12-27)
 
 ## พักไว้ รอการตัดสินใจ (ตรวจ 2026-12-27)
-- `sinkaonline.com`: ทุกประกาศต้องตั้งรหัสผ่านของตัวเอง, อัปโหลดรูปทีละฟอร์ม (6 รูป), หน้ารายการตัดชื่อประกาศให้สั้น จึงค้นด้วยชื่อไม่ได้
 - `hyresidence.com`: หน้าใส่รูปเปิดได้หลังส่งหน้าแรกจริงเท่านั้น ซึ่งอาจสร้างประกาศค้างไว้
 - `rakpramool.com`: มีร่างที่ `sites/rakpramool.py` ทดสอบกรอกผ่านแล้ว แต่ยังไม่เปิดใช้ เพราะทุกประกาศต้องติ๊กยอมรับข้อ 11-12
   ซึ่งเว็บถือเป็นลายเซ็นดิจิทัลที่มีผลผูกพันตามกฎหมาย เจ้าของบัญชีต้องตกลงก่อน
 - `condoable.com`: รับเฉพาะคอนโด และต้องเลือกชื่อโครงการจากรายชื่อของเว็บ ระบบเรายังไม่มีช่องชื่อโครงการ
-- `board.rakpaktai.com`: เว็บบอร์ด หัวข้อไม่เกิน 80 ตัวอักษร ใส่รูปได้เฉพาะลิงก์รูป
+  หน้าหัวข้อ รายละเอียด และรูป เปิดได้หลังบันทึกหน้าแรกจริงเท่านั้น
 
 ## ไม่ทำ (ตรวจ 2026-12-27)
 - `ecitepage.com`: กติกาบอร์ดห้ามใส่เบอร์โทร อีเมล และลิงก์ และเงื่อนไขของเว็บห้ามใช้เพื่อธุรกิจ
@@ -77,17 +69,36 @@ onlineoops รับรูปไม่เกิน 6 รูป เกินก�
 - `siamadvisor.com`: เว็บบอร์ด ลงได้เฉพาะข้อความ ห้ามใส่เบอร์และ LINE ในหัวข้อ (ระบบตัดออกให้)
   ประกาศอาจต้องรอผู้ดูแลอนุมัติ ระหว่างนั้นระบบจะยืนยันผลไม่ได้
 
+## เพิ่มแบบทดลองอีก 5 เว็บ (2026-12-27)
+ทดสอบแบบเดียวกัน: กรอกฟอร์มจริงแล้วกันคำขอส่งไว้ ยังไม่มีการลงจริงที่ยืนยันผล
+
+- `sinkaonline.com`: รูปไม่เกิน 6 คอนโด อพาร์ตเมนต์ และโกดังลงในกลุ่ม "อื่นๆ" รหัสแก้ไขประกาศ = รหัสผ่านของบัญชี
+  หน้ารายการตัดชื่อสั้น ระบบจึงตรวจผลจากเลขประกาศที่ฟอร์มให้มา และไม่เห็นประกาศเก่าที่ลงเองไว้
+- `board.rakpaktai.com`: เว็บบอร์ด ลงได้เฉพาะข้อความ หัวข้อไม่เกิน 80 ตัวอักษร
+- `10property.com`, `market2easy.com`, `taladx.com`: ลงได้โดยไม่ต้องเป็นสมาชิก คนต้องตอบ CAPTCHA หรือคำถามทุกประกาศ
+  ในหน้าเชื่อมบัญชีให้ใส่อีเมล และรหัสที่จะใช้แก้ไข/ลบประกาศบนเว็บนั้น รายการประกาศเป็นของทุกคน
+  ระบบจึงนับว่าเป็นของเราเฉพาะเมื่อหน้าประกาศมีรหัสทรัพย์
+  - `10property.com`: ต้องมีตำบล รูปไม่เกิน 18 เว็บจะนำประกาศไปขึ้น Facebook ของแต่ละจังหวัด ห้ามลงซ้ำ
+  - `market2easy.com`: หัวข้อไม่เกิน 80 รูปไม่เกิน 6 ประกาศขึ้นหลังกดลิงก์ยืนยันในอีเมลเท่านั้น
+    ผลครั้งแรกจึงเป็น "ยืนยันไม่ได้" เสมอ อย่ากดลงใหม่ก่อนเช็กอีเมล
+  - `taladx.com`: รูปไม่เกิน 6 หน้าล็อกอินของเว็บล่ม (HTTP 500) จึงลงแบบไม่ใช้สมาชิก
+
 ## พักไว้ ต้องมีข้อมูลหรือการตัดสินใจจากเจ้าของบัญชี (ตรวจ 2026-12-27)
-- `10property.com`, `thaiapartment.com`, `thaitopproperty.com`: มี CAPTCHA ก่อนถึงฟอร์มหรือก่อนล็อกอิน ต้องมีคนตอบก่อนจึงจะทดสอบได้
-- `propertydit.com`: ฟอร์มของเว็บเสียเอง หมวดหมู่และจังหวัดขึ้นว่า `null` จึงเลือกไม่ได้
+- `thaiapartment.com`, `thaitopproperty.com`: มี CAPTCHA ก่อนถึงฟอร์มหรือก่อนล็อกอิน ต้องมีคนตอบก่อนจึงจะทดสอบได้
+- `propertydit.com`: ฟอร์มของเว็บเสียเอง หมวดหมู่และจังหวัดขึ้นว่า `null` จึงเลือกไม่ได้ (ตรวจซ้ำวันเดียวกัน ยังเป็นเหมือนเดิม)
 - `urban.in.th`: ต้องกรอกข้อมูลส่วนตัวในบัญชีให้ครบก่อน เว็บจึงเปิดฟอร์มให้
 - `plakard.com`, `rumruay.com`, `sinkardd.com`: ขอเลขบัตรประชาชน 13 หลักทุกประกาศ
 - `click2studio`: ใช้ 15 เครดิตต่อประกาศ บัญชีมี 0
 - `thaimyland.com`: ใส่รูปได้หลังส่งหน้าแรกจริงเท่านั้น
-- `teedin2.com`, `wattajuk.com`: ไม่มีรหัสที่บันทึกไว้; `market2easy.com`: ต้องกดยืนยันจากอีเมลทุกประกาศ
+- `teedin2.com`, `wattajuk.com`: ไม่มีรหัสที่บันทึกไว้
 - `kaiteedin`, `amanahpropertythailand`: ล็อกอินไม่ผ่าน น่าจะเป็นรหัสผ่านผิด
 
 ## ไม่ทำเพิ่มเติม (ตรวจ 2026-12-27)
+- `pantipmarket.com` (ปิดบริการ), `thailandlistings.com` (โดเมนประกาศขาย), `housetheland.com` (หน้าเว็บเสีย),
+  `thailandgoodproperty.com`, `landloanmarkets.com`, `pin-prop.com`, `post.web-dodee.com`, `teedindd.com`,
+  `property.smeswww.com` (เปิดใช้งานไม่ได้), `thelist.group` (บล็อกเบราว์เซอร์อัตโนมัติ)
+- `cokoh.com` (เว็บห้องเรียน), `star-circuit.com`, `forlady.thai-forum.net`, `thaifranchisecenter.com` (คนละเรื่องกับอสังหาฯ)
+- เว็บราชการ (.go.th) 7 เว็บ
 - `acnaraproperty.com`, `dealbaan.com`, `toptenestate.com`: ต้องติ๊ก reCAPTCHA ทุกประกาศ
 - `9teedin`: เงื่อนไขห้ามใช้บอต
 - `buydee.com` (โดเมนประกาศขาย), `postmyzone.com` (โดเมนหมดอายุ), `concept.in.th` (ไม่มีฟอร์มลงประกาศ),
