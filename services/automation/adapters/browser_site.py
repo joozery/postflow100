@@ -122,6 +122,7 @@ class SiteRecipe:
     # Websites that take photos only after the listing exists: "...?id={id}" and its file box.
     photos_url: str = ""
     photos_input_selector: str = ""
+    max_images: int = 0  # 0: no known limit. Some forms refuse to submit above theirs.
     id_pattern: str = ""  # picks the listing number out of its address
 
 
@@ -284,7 +285,7 @@ class BrowserSiteAdapter(WebsiteAdapter):
         directory = tempfile.TemporaryDirectory(prefix="post100-")
         ctx.scratch["directory"] = directory
         paths = []
-        for index, image in enumerate(images):
+        for index, image in enumerate(images[:self.recipe.max_images or None]):
             path = Path(directory.name) / f"{index:02d}.jpg"
             data = await asyncio.to_thread(shrink, await image.load(), self.recipe.max_image_side)
             path.write_bytes(data)

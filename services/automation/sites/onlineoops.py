@@ -25,7 +25,7 @@ RECIPE = SiteRecipe(
         F("#province", "province", "pick"), F("#district_id", "district", "pick"),
         F("#postcontact-mobile", "contactPhone"),
     ),
-    image_input_selector="#postmarketthth-images",
+    image_input_selector="#postmarketthth-images", max_images=6,
     submit_selector="#post-form button:has-text('ยืนยันลงประกาศ')",
     success_selector="",  # unknown until a real submission
     my_listings_url="https://market.onlineoops.com/post/my-classified",

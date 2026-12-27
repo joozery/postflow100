@@ -15,6 +15,7 @@ from PIL import Image as Picture
 from test_engine import campaign, work
 
 from automation.adapters import registry
+from automation.adapters.base import Context, Image
 from automation.adapters.browser_site import BrowserSiteAdapter, FormField, SiteRecipe, shrink
 from automation.browser.manager import isolated_context
 from automation.tasks import publish
@@ -232,7 +233,7 @@ async def test_site_catalog_claims_no_untested_support(owner):
     listed = [s for s in data["items"] if not s["special"]]
     assert len(listed) == 100
     assert [s["domain"] for s in data["items"] if s["supported"]] == [
-        "besthomecondo.com", "kaifrees.com"]
+        "besthomecondo.com", "malldd.com", "kaifrees.com"]
 
 
 def test_contact_details_reach_the_form_fields():
@@ -305,3 +306,21 @@ async def test_a_choice_cleared_by_a_late_reload_is_made_again():
             </script>""")
         await BrowserSiteAdapter(recipe, 5_000).fill_form(page, {"propertyType": "condo"}, [])
         assert await page.input_value("#kind") == "7"
+
+
+async def test_no_more_photos_than_the_website_accepts(site):
+    source = io.BytesIO()
+    Picture.new("RGB", (20, 20)).save(source, "JPEG")
+
+    async def load() -> bytes:
+        return source.getvalue()
+
+    adapter = registry.ADAPTERS["testsite"]
+    photos = [Image(f"{n}.jpg", "image/jpeg", load) for n in range(5)]
+    for limit, sent in ((3, 3), (0, 5)):
+        limited = BrowserSiteAdapter(replace(adapter.recipe, max_images=limit))
+        ctx = Context(None, None, None, {}, {})
+        try:
+            assert len(await limited.upload_images(ctx, photos)) == sent
+        finally:
+            await limited.close(ctx)

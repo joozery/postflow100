@@ -1,4 +1,4 @@
-"""malldd.com -- TRIAL: filled, but no real submission or photo upload is confirmed."""
+"""malldd.com -- a real listing with 13 photos was published and checked on 2026-12-27."""
 
 from automation.adapters.browser_site import FormField as F
 from automation.adapters.browser_site import SiteRecipe
@@ -7,7 +7,7 @@ TYPES = {"house": "26", "townhouse": "27", "commercial": "28", "condominium": "2
          "apartment": "30", "land": "31"}
 
 RECIPE = SiteRecipe(
-    key="malldd.com", name="MallDD (ทดลอง)", trial=True, match_title=True,
+    key="malldd.com", name="MallDD", match_title=True,
     required=("description", "contactPhone", "contactEmail"),
     login_url="https://www.malldd.com/posting",
     username_selector="", password_selector="", login_submit_selector="",
@@ -26,7 +26,7 @@ RECIPE = SiteRecipe(
         F("#form1 [name=checked]", "", "check", fixed="yes"),  # accepts the posting terms
     ),
     submit_selector="#submits",
-    success_selector="",  # unknown until a real submission
+    success_selector="",
     my_listings_url="https://www.malldd.com/maneg_post",
     listing_link_selector="a[href*='/posts/']",
     photos_url="https://www.malldd.com/edit_img.php?id={id}",
