@@ -38,7 +38,7 @@ RECIPE = SiteRecipe(
         F("#formControlsPhone", "contactPhone", remove=r"\D+"),
         F("#formControlsLineID", "contactLineId", max_length=26),
     ),
-    image_input_selector="input[type=file] >> nth=1",
+    image_input_selector="input[type=file] >> nth=1", max_images=8,
     submit_selector="button:has-text('ลงประกาศขาย')",
     success_selector="",  # unknown until a real submission
     my_listings_url="https://www.ezymar.com/member/my-post",

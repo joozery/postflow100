@@ -658,6 +658,8 @@ class BrowserSiteAdapter(WebsiteAdapter):
             # A missing button means nothing was sent, so find it before "submitting".
             await page.locator(recipe.submit_selector).wait_for()
             await page.wait_for_timeout(recipe.pause_ms)
+            # The same checks as a real click: a warning on top of the button stops here.
+            await page.click(recipe.submit_selector, trial=True)
         except PlaywrightError as exc:
             raise TransientError("The listing form did not look as expected") from exc
         if recipe.confirm_submit:

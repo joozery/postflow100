@@ -767,3 +767,17 @@ def test_a_short_text_box_keeps_the_code():
     data = {"code": "A1", "projectName": "The Esse", "description": "word " * 30}
     text = adapter.map_property(data, {})["description"]
     assert len(text) <= 60 and text.endswith("word\n\nรหัสทรัพย์: A1") and "Esse" not in text
+
+
+async def test_a_warning_over_the_button_means_nothing_was_sent():
+    pages = {"/mine": "<i id=in></i>", "/new": """<button id=save
+        onclick="fetch('/save')">Save</button><div style="position: fixed; inset: 0">
+        At most 8 photos</div>"""}
+    adapter = BrowserSiteAdapter(bare_recipe(), 2_000)
+    async with isolated_context(None, 2_000) as context:
+        page = await context.new_page()
+        await serve(page, pages)
+        ctx = SimpleNamespace(scratch={"page": page}, reference="A1", session_state=None,
+                              credentials={})
+        with pytest.raises(TransientError, match="did not look as expected"):
+            await adapter.create_listing(ctx, {"title": "x"}, [], "key")

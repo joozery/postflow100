@@ -22,7 +22,7 @@ accounts: besthomecondo.com works (WordPress "Houzez" theme: create-listing/, my
 ## โหมดทดลอง (trial)
 
 `teedintong.com`, `บ้านพัทยา.com` (ชลบุรี ระยอง), `ขายบ้านเชียงใหม่.com` (9 จังหวัดเหนือ),
-`ezymar.com`, `bkkasset.com` (ไม่มีอพาร์ตเมนต์และที่ดิน), `banteedin108.com` (รูปไม่เกิน 11),
+`ezymar.com` (รูปไม่เกิน 8), `bkkasset.com` (ไม่มีอพาร์ตเมนต์และที่ดิน), `banteedin108.com` (รูปไม่เกิน 11),
 `sawasdmarket.com` (รูปไม่เกิน 6) เปิดแบบทดลอง: กรอกฟอร์มและค้นประกาศเดิมได้แล้ว
 แต่ยังไม่มีการส่งจริงที่ยืนยันผล ถ้ายืนยันไม่ได้ ระบบจะไม่ส่งซ้ำ และไม่นับเป็นเว็บที่รองรับในรายการ
 เมื่อมีประกาศจริงสำเร็จแล้ว ให้เอา `trial=True` ออกและใส่ `success_selector`
