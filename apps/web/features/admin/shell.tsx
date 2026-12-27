@@ -99,13 +99,13 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </Dialog.Portal>
       </Dialog.Root>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-line bg-surface px-3 lg:px-8">
+        <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-line bg-surface px-3 lg:px-6">
           <button type="button" className="rounded-lg p-2 hover:bg-slate-100 lg:hidden" onClick={() => setOpen(true)} aria-label={t("shell.menu")}><Menu className="size-5" aria-hidden /></button>
           <span className="w-24 lg:hidden"><Brand /></span>
           <Find />
           <div className="ml-auto flex items-center gap-1"><Health /><Account name={me.name} email={me.email} /></div>
         </header>
-        <main className="mx-auto w-full max-w-[1360px] min-w-0 flex-1 px-4 py-6 lg:px-8 lg:py-8">{children}</main>
+        <main className="w-full min-w-0 flex-1 p-4 lg:p-6">{children}</main>
       </div>
     </div>
   );
