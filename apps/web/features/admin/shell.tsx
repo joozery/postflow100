@@ -1,72 +1,17 @@
 "use client";
 
 import clsx from "clsx";
-import { ArrowLeft, ChevronDown, Globe, History, Languages, LayoutDashboard, ListOrdered, LogOut, Menu, ReceiptText, Tags, Users } from "lucide-react";
+import { ChevronDown, Languages, LogOut, Menu } from "lucide-react";
 import { signOut } from "next-auth/react";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Dialog, DropdownMenu, Popover } from "radix-ui";
 import { useEffect, useState, type ReactNode } from "react";
 import { Brand } from "@/components/brand";
 import { useGet, useMe } from "@/hooks/use-api";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
-import type { Page } from "@/types";
 import { Avatar, Dot, SearchBox } from "./parts";
-import type { AdminPayment } from "./types";
-
-const NAV = [
-  { title: null, items: [{ href: "/admin", key: "overview", icon: LayoutDashboard }] },
-  { title: "adm.group_business", items: [
-    { href: "/admin/customers", key: "customers", icon: Users },
-    { href: "/admin/payments", key: "payments", icon: ReceiptText },
-    { href: "/admin/pricing", key: "pricing", icon: Tags },
-  ] },
-  { title: "adm.group_system", items: [
-    { href: "/admin/jobs", key: "jobs", icon: ListOrdered },
-    { href: "/admin/websites", key: "websites", icon: Globe },
-    { href: "/admin/activity", key: "activity", icon: History },
-  ] },
-] as const;
-
-function Side({ onNavigate }: { onNavigate?: () => void }) {
-  const { t } = useI18n();
-  const path = usePathname();
-  const waiting = useGet<Page<AdminPayment>>("/admin/payments?pageSize=1", { refetch: 60_000 }).data?.total ?? 0;
-  return (
-    <div className="flex h-full flex-col border-r border-line bg-surface">
-      <Link href="/admin" onClick={onNavigate} className="flex h-16 shrink-0 items-center gap-3 px-5">
-        <span className="w-28"><Brand /></span>
-        <span className="border-l border-line pl-3 text-xs font-medium text-muted">{t("adm.badge")}</span>
-      </Link>
-      <nav aria-label={t("adm.badge")} className="min-h-0 flex-1 overflow-y-auto px-3 py-2">
-        {NAV.map(({ title, items }) => (
-          <div key={title ?? ""} className="mb-5">
-            {title && <p className="mb-1.5 px-3 text-xs text-muted">{t(title)}</p>}
-            <ul className="space-y-0.5">
-              {items.map(({ href, key, icon: Icon }) => {
-                const current = href === "/admin" ? path === href : path.startsWith(href);
-                return (
-                  <li key={href}>
-                    <Link href={href} onClick={onNavigate} aria-current={current ? "page" : undefined}
-                      className={clsx("flex h-10 items-center gap-3 rounded-lg px-3", current ? "bg-[#14264a] font-medium text-white" : "text-slate-700 hover:bg-slate-100")}>
-                      <Icon className={clsx("size-[18px] shrink-0", !current && "text-slate-500")} strokeWidth={1.75} aria-hidden />
-                      <span className="flex-1">{t(`adm.nav_${key}`)}</span>
-                      {key === "payments" && waiting > 0 && <span className="min-w-5 rounded-full bg-amber-400 px-1.5 text-center text-xs font-semibold text-amber-950 tabular-nums">{waiting}</span>}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
-      </nav>
-      <div className="border-t border-line p-3">
-        <Link href="/dashboard" className="flex h-10 items-center gap-3 rounded-lg px-3 text-slate-700 hover:bg-slate-100"><ArrowLeft className="size-[18px] text-slate-500" strokeWidth={1.75} aria-hidden />{t("adm.back")}</Link>
-      </div>
-    </div>
-  );
-}
+import { AdminSidebar } from "./sidebar";
 
 function Health() {
   const { t } = useI18n();
@@ -125,11 +70,19 @@ function Find() {
   );
 }
 
+const COLLAPSED = "admin-sidebar-collapsed";
+
 /** The platform owner's own area. The API checks the right on every request; this only keeps others out of an empty page. */
 export function AdminShell({ children }: { children: ReactNode }) {
   const { t } = useI18n();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  // Nothing is drawn before the user is known, so the stored choice cannot differ from the server's page.
+  const [collapsed, setCollapsed] = useState(() => typeof window !== "undefined" && localStorage.getItem(COLLAPSED) === "1");
+  const toggle = () => {
+    localStorage.setItem(COLLAPSED, collapsed ? "0" : "1");
+    setCollapsed(!collapsed);
+  };
   const me = useMe().data;
   const refused = me?.isSuperAdmin === false;
   useEffect(() => {
@@ -138,11 +91,11 @@ export function AdminShell({ children }: { children: ReactNode }) {
   if (!me?.isSuperAdmin) return null;
   return (
     <div className="flex min-h-screen">
-      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 lg:block"><Side /></aside>
+      <aside className={clsx("sticky top-0 hidden h-screen shrink-0 transition-[width] duration-200 motion-reduce:transition-none lg:block", collapsed ? "w-[76px]" : "w-64")}><AdminSidebar collapsed={collapsed} onToggle={toggle} /></aside>
       <Dialog.Root open={open} onOpenChange={setOpen}>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-40 bg-slate-900/40 lg:hidden" />
-          <Dialog.Content aria-describedby={undefined} className="fixed inset-y-0 left-0 z-50 w-64 lg:hidden"><Dialog.Title className="sr-only">{t("shell.menu")}</Dialog.Title><Side onNavigate={() => setOpen(false)} /></Dialog.Content>
+          <Dialog.Content aria-describedby={undefined} className="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] lg:hidden"><Dialog.Title className="sr-only">{t("shell.menu")}</Dialog.Title><AdminSidebar onNavigate={() => setOpen(false)} /></Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
       <div className="flex min-w-0 flex-1 flex-col">

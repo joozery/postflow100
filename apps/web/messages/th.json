@@ -684,6 +684,8 @@
   "error.ADMIN_CUSTOMER": "ระงับบัญชีของแอดมินไม่ได้",
   "adm.group_business": "ธุรกิจ",
   "adm.group_system": "ระบบ",
+  "adm.collapse": "ย่อเมนู",
+  "adm.expand": "ขยายเมนู",
   "adm.allOk": "ระบบปกติ",
   "adm.someDown": "ระบบมีปัญหา",
   "adm.account": "บัญชีของฉัน",

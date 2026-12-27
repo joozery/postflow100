@@ -684,6 +684,8 @@
   "error.ADMIN_CUSTOMER": "The platform admin's account cannot be suspended",
   "adm.group_business": "Business",
   "adm.group_system": "System",
+  "adm.collapse": "Collapse menu",
+  "adm.expand": "Expand menu",
   "adm.allOk": "All systems working",
   "adm.someDown": "System problem",
   "adm.account": "My account",
