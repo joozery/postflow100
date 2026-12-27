@@ -1149,6 +1149,42 @@
     "th": "ใช้ปุ่ม “เตรียมโพสต์ Facebook” ในหน้าทรัพย์ แล้วโพสต์เองแทน",
     "en": "Use “Prepare Facebook post” on the property page and post it yourself"
    }
+  },
+  {
+   "order": null,
+   "domain": "propertyhub.in.th",
+   "status": "online",
+   "special": false,
+   "note": "",
+   "stage": "unavailable",
+   "reason": {
+    "th": "กติกาของเว็บห้ามใช้โปรแกรมลงประกาศ",
+    "en": "The website’s rules forbid posting by software"
+   }
+  },
+  {
+   "order": null,
+   "domain": "livinginsider.com",
+   "status": "online",
+   "special": false,
+   "note": "",
+   "stage": "unavailable",
+   "reason": {
+    "th": "ระบบของเว็บปิดกั้นโปรแกรมอัตโนมัติ",
+    "en": "The website blocks automated programs"
+   }
+  },
+  {
+   "order": null,
+   "domain": "meezub.com",
+   "status": "online",
+   "special": false,
+   "note": "",
+   "stage": "unavailable",
+   "reason": {
+    "th": "กติกาของเว็บห้ามใช้โปรแกรมลงประกาศ",
+    "en": "The website’s rules forbid posting by software"
+   }
   }
  ]
 }

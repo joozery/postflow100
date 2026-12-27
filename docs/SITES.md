@@ -12,7 +12,7 @@ talad.me, market.onlineoops.com. Each needs a real account to build and test.
 Its listing agreement (checked 2026-12-26, /agreements) forbids using automated programs to add or
 edit data, and allows one listing per apartment. No adapter unless RentHub gives written permission.
 It lists apartments and dormitories; houses and condos go to its sister site propertyhub.in.th,
-whose terms have not been checked.
+which forbids it too (below).
 
 ## 2026-12-26: the list now comes from the old program's own export
 `catalog.json` holds the 100 sites of `website_list.xls`. Sign-in tried with the exported
@@ -136,3 +136,12 @@ onlineoops รับรูปไม่เกิน 6 รูป เกินก�
 `catalog.json` เก็บ `stage` (`testing`, `waiting`, `unavailable`) และ `reason` ของทุกเว็บที่ยังไม่พร้อม
 "พร้อมใช้งาน" มาจากโค้ดเท่านั้น: มีตัวลงประกาศและไม่ใช่ `trial` เมื่อเลิก `trial` แล้วเว็บจะย้ายกลุ่มเอง
 เมื่อสถานะเปลี่ยน ให้แก้ `reason` และ `checkedAt` ด้วย
+
+## 2026-12-28: propertyhub.in.th, livinginsider.com, meezub.com: do not automate
+Added to the catalog at the owner's request, as unavailable. Nothing was posted.
+- propertyhub.in.th: sign-in works, but /agreement forbids automated programs to enter or edit data
+  and threatens legal action. The phone number of the account is not confirmed yet.
+- meezub.com: sign-in works, but /articles/post-condition allows no posting program of any kind.
+  The form also asks for a typed CAPTCHA and takes 2 coins per listing.
+- livinginsider.com: answers 403 to an automated browser; its terms could not be read.
+Only written permission or an official API from the site changes this.
