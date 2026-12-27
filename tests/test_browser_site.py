@@ -388,6 +388,20 @@ def bare_recipe(**changes) -> SiteRecipe:
         match_title=True, trial=True), **changes)
 
 
+def test_a_required_price_is_the_one_of_the_listing_type():
+    adapter = BrowserSiteAdapter(bare_recipe(required=("price",)))
+    assert adapter.validate_property({"listingType": "sale", "salePrice": 5.0}) == []
+    assert adapter.validate_property({"listingType": "rent", "rentalPrice": 5.0}) == []
+    assert adapter.validate_property({"listingType": "rent", "salePrice": 5.0}) == [
+        "MISSING_FIELD:price"]
+
+
+def test_est2go_links_to_the_public_page():
+    listing = registry.ADAPTERS["est2go.com"]._listing(
+        "https://est2go.com/dashboard/properties/826e-05/edit")
+    assert (listing.external_id, listing.url) == ("826e-05", "https://est2go.com/property/826e-05")
+
+
 async def test_one_popup_per_photo_with_a_cover_and_html_text(tmp_path):
     photos = [tmp_path / "a.jpg", tmp_path / "b.jpg"]
     for photo in photos:

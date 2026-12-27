@@ -260,7 +260,8 @@ class BrowserSiteAdapter(WebsiteAdapter):
 
     def validate_property(self, data: dict) -> list[str]:
         data = self._for_this_site(data)
-        values = {**data, **self._contact(data)}
+        # The property has a sale and a rental price; which one counts depends on the listing.
+        values = {**data, **self._contact(data), "price": self._price(data)}
         problems = [f"MISSING_FIELD:{name}" for name in self.recipe.required
                     if values.get(name) in (None, "")]
         for form in self.recipe.fields:
@@ -291,19 +292,23 @@ class BrowserSiteAdapter(WebsiteAdapter):
         return data
 
     @staticmethod
+    def _price(data: dict) -> int | str:
+        price = data.get("rentalPrice" if data.get("listingType") == "rent" else "salePrice")
+        return int(price) if price else ""
+
+    @staticmethod
     def _contact(data: dict) -> dict:
         contact = data.get("contact") or {}
         return {f"contact{key[0].upper()}{key[1:]}": value for key, value in contact.items()}
 
     def map_property(self, data: dict, custom: dict[str, str]) -> dict:
         data = self._for_this_site(data)
-        price = data.get("rentalPrice" if data.get("listingType") == "rent" else "salePrice")
         description = self._description(data)
         flat = self._contact(data)
         location = " ".join(str(data.get(k) or "") for k in
                             ("address", "subdistrict", "district", "province"))
         return {**data, **flat, "location": " ".join(location.split()),
-                "price": int(price) if price else "",
+                "price": self._price(data),
                 "description": description, **custom}
 
     def _description(self, data: dict) -> str:

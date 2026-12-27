@@ -39,5 +39,6 @@ RECIPE = SiteRecipe(
     submit_selector="button:has-text('บันทึก')",  # on the fourth page
     success_selector="",
     my_listings_url="https://est2go.com/dashboard",
-    listing_link_selector="a[href$='/edit']",
+    listing_link_selector="a[href$='/edit']", id_pattern=r"/properties/([\w-]+)/edit",
+    public_url="https://est2go.com/property/{id}",
 )
