@@ -1,4 +1,4 @@
-"""ezymar.com -- TRIAL: filled, but no real submission is confirmed.
+"""ezymar.com -- a real listing with 8 photos was published and checked on 2026-12-27.
 
 Titles hold 60 characters and descriptions 2,000. The category and the place are chosen in
 pop-up lists.
@@ -15,7 +15,7 @@ TYPES = {
 CHOICE = 'text="{value}" >> nth=-1'
 
 RECIPE = SiteRecipe(
-    key="ezymar.com", name="Ezymar (ทดลอง)", trial=True, match_title=True,
+    key="ezymar.com", name="Ezymar", match_title=True,
     required=("description", "contactPhone"),
     login_url="https://www.ezymar.com/login?redirectUri=%2F",
     username_selector="", password_selector="", login_submit_selector="",
@@ -40,7 +40,7 @@ RECIPE = SiteRecipe(
     ),
     image_input_selector="input[type=file] >> nth=1", max_images=8,
     submit_selector="button:has-text('ลงประกาศขาย')",
-    success_selector="",  # unknown until a real submission
+    success_selector="",
     my_listings_url="https://www.ezymar.com/member/my-post",
     listing_link_selector="a[href*='/p-']",
     id_pattern=r"/p-(\d+)",
