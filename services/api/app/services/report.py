@@ -114,7 +114,9 @@ async def _photo(key: str | None) -> str:
 
 def _row(listing: dict, text: dict) -> str:
     url = str(listing.get("url") or "")
-    link = f'<a href="{escape(url)}">{escape(listing["shownUrl"])}</a>' if url.startswith("http") else "–"
+    link = "–"
+    if url.startswith("http"):
+        link = f'<a href="{escape(url)}">{escape(listing["shownUrl"])}</a>'
     return (f"<tr><td>{escape(listing['websiteName'])}</td><td>{link}</td>"
             f"<td>{_date(listing['publishedAt'], text)}</td>"
             f"<td>{_date(listing.get('renewedAt'), text)}</td></tr>")
