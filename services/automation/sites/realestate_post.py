@@ -1,4 +1,5 @@
-"""One system on several websites. sbaset, ทรัพย์ดีอสังหาระยอง and meekhong are proven (2026-12-27).
+"""One system on several websites. sbaset, ทรัพย์ดีอสังหาระยอง and meekhong are proven (2026-12-27),
+athomegroup and พร้อมเช่า too (2026-12-28).
 
 poipetall.com refuses every listing: its own translation service has a wrong key.
 
@@ -80,11 +81,13 @@ RECIPES = (
                   "warehouse": "ที่ดิน–โกดัง–โรงงาน"},
            province=F(box("province_id"), "", "menu", fixed="อื่นๆ")),
     # Rentals only.
-    recipe("athomegroup.net", "athomegroup.net", before_form=("[data-post-system='0']",),
+    recipe("athomegroup.net", "athomegroup.net", trial=False,
+           before_form=("[data-post-system='0']",),
            deal=(F("#dailyMonthlyInput", "listingType", "menu", {"rent": "1"}),
                  F("#dailyMonthlyCountInput", "", fixed="1"),
                  F("#dailyMonthlyDetailInput", "price", template="ค่าเช่า {price} บาทต่อเดือน"))),
     recipe("พร้อมเช่า.com", "xn--b3c3bjh4c6a4gxce.com", editor="#postForm .ql-editor", size=(),
+           trial=False,
            deal=(F("[name=realestate_post_rent_unit][value='{value}']", "listingType", "check",
                    {"rent": "month"}),),
            types={"condominium": "ที่พัก", "house": "ที่พัก", "townhouse": "ที่พัก",

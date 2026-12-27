@@ -20,7 +20,7 @@ CATALOG = Path(__file__).resolve().parents[3] / "automation" / "sites" / "catalo
 
 # Trials with working forms awaiting suitable property data.
 # Exclude paid, blocked, broken and unconfirmed prior submissions.
-TRIAL_SITES = {"bkkasset.com", "prakardteedin.com", "พร้อมเช่า.com", "athomegroup.net"}
+TRIAL_SITES: set[str] = set()
 
 
 def needs_answer(adapter) -> bool:

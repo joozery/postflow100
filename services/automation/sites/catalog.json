@@ -525,12 +525,7 @@
    "domain": "bkkasset.com",
    "status": "online",
    "note": "ลงได้เฉพาะคอนโด",
-   "special": false,
-   "stage": "testing",
-   "reason": {
-    "th": "รอคอนโดหรือบ้านที่เข้าเงื่อนไขของเว็บมาลงทดสอบ",
-    "en": "Waiting for a property this website accepts"
-   }
+   "special": false
   },
   {
    "order": 50,
@@ -552,8 +547,8 @@
    "special": false,
    "stage": "testing",
    "reason": {
-    "th": "รอที่ดินมาลงทดสอบ",
-    "en": "Waiting for a plot of land to test with"
+    "th": "เว็บปฏิเสธการเข้าจากเซิร์ฟเวอร์ของเรา",
+    "en": "The website refuses our server"
    }
   },
   {
@@ -585,12 +580,7 @@
    "domain": "พร้อมเช่า.com",
    "status": "online",
    "note": "เฉพาะให้เช่า",
-   "special": false,
-   "stage": "testing",
-   "reason": {
-    "th": "รอทรัพย์ให้เช่ามาลงทดสอบ",
-    "en": "Waiting for a rental property to test with"
-   }
+   "special": false
   },
   {
    "order": 55,
@@ -865,12 +855,7 @@
    "domain": "athomegroup.net",
    "status": "online",
    "note": "เฉพาะให้เช่า",
-   "special": false,
-   "stage": "testing",
-   "reason": {
-    "th": "รอทรัพย์ให้เช่ามาลงทดสอบ",
-    "en": "Waiting for a rental property to test with"
-   }
+   "special": false
   },
   {
    "order": 80,

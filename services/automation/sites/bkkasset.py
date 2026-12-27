@@ -1,4 +1,4 @@
-"""bkkasset.com -- TRIAL: filled, but no real submission is confirmed. No apartments or land."""
+"""bkkasset.com -- proven by a real listing (6152, 2026-12-28). No apartments or land."""
 
 from automation.adapters.browser_site import FormField as F
 from automation.adapters.browser_site import SiteRecipe
@@ -7,7 +7,7 @@ TYPES = {"condominium": "4", "house": "5", "townhouse": "7", "office": "8", "com
 MANY = {str(n): "4" for n in range(3, 201)}  # "more than two bedrooms"
 
 RECIPE = SiteRecipe(
-    key="bkkasset.com", name="BKKasset (ทดลอง)", trial=True, match_title=True,
+    key="bkkasset.com", name="BKKasset", match_title=True,
     required=("description", "usableArea", "bedrooms", "bathrooms", "floorNumber"),
     login_url="https://www.bkkasset.com/login",
     username_selector="", password_selector="", login_submit_selector="",
@@ -30,7 +30,7 @@ RECIPE = SiteRecipe(
     ),
     image_input_selector="#addfile1", max_images=20,
     submit_selector="#form1 button[type=submit]:has-text('สร้างประกาศ')",
-    success_selector="",  # unknown until a real submission
+    success_selector="",  # found in "my listings" instead
     my_listings_url="https://www.bkkasset.com/mycondo",
     listing_link_selector="a[href*='/property/']",
     id_pattern=r"/property/(\d+)",
