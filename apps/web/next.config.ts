@@ -13,6 +13,8 @@ const config: NextConfig = {
   output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   outputFileTracingRoot: root,
   turbopack: { root },
+  // 90 keeps the text in the home page's screenshots sharp.
+  images: { qualities: [75, 90] },
   poweredByHeader: false,
   devIndicators: false,
   async headers() {
