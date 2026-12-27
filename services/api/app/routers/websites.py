@@ -1,5 +1,4 @@
 import json
-from collections import Counter
 from dataclasses import asdict
 from pathlib import Path
 
@@ -15,7 +14,7 @@ from automation.adapters.registry import ADAPTERS
 
 router = APIRouter(tags=["integrations"])
 
-# The sites the business markets to, with the result of the last reachability check.
+# The sites the business markets to, with why each one is not ready yet.
 CATALOG = Path(__file__).resolve().parents[3] / "automation" / "sites" / "catalog.json"
 
 
@@ -38,17 +37,21 @@ async def websites(principal: Auth):
 @router.get("/websites/catalog")
 async def catalog(principal: Auth):
     data = json.loads(CATALOG.read_text(encoding="utf-8"))
-    # "Supported" comes only from the registry of implemented and tested adapters.
-    def can(domain: str, capability: Capability) -> bool:
-        adapter = ADAPTERS.get(domain)
-        return bool(adapter) and capability in adapter.capabilities and not (
-            capability == Capability.CREATE and getattr(adapter, "is_trial", False))
-
-    items = [{**site, "supported": can(site["domain"], Capability.CREATE),
-              "connectable": can(site["domain"], Capability.VALIDATE_ACCOUNT)}
-             for site in data["sites"]]
-    return {"checkedAt": data["checkedAt"], "items": items,
-            "summary": Counter(site["status"] for site in items)}
+    items = []
+    for site in data["sites"]:
+        # One line can name two addresses of the same service.
+        adapter = next((ADAPTERS[d] for d in site["domain"].split(" / ") if d in ADAPTERS), None)
+        # "Ready" comes only from the registry: posting works and a real listing proved it.
+        ready = bool(adapter) and Capability.CREATE in adapter.capabilities and not getattr(
+            adapter, "is_trial", False)
+        items.append({
+            "domain": site["domain"], "note": site["note"],
+            "key": adapter.key if adapter else None,
+            "stage": "ready" if ready else site.get("stage", "waiting"),
+            "reason": None if ready else site.get("reason"),
+            "maxImages": getattr(getattr(adapter, "recipe", None), "max_images", 0),
+        })
+    return {"checkedAt": data["checkedAt"], "items": items}
 
 
 @router.get("/accounts")

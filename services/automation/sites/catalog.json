@@ -1,12 +1,17 @@
 {
- "checkedAt": "2026-12-26",
+ "checkedAt": "2026-12-27",
  "sites": [
   {
    "order": 1,
    "domain": "thaihometown.com",
    "status": "blocked",
    "note": "แบบแยก",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "กติกาหรือระบบของเว็บไม่ให้ใช้โปรแกรมลงประกาศ",
+    "en": "The website’s rules or protection do not allow posting by software"
+   }
   },
   {
    "order": 2,
@@ -20,7 +25,12 @@
    "domain": "pantipmarket.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "เว็บปิดบริการหรือเปิดไม่ได้แล้ว",
+    "en": "The website has closed or no longer opens"
+   }
   },
   {
    "order": 4,
@@ -34,14 +44,24 @@
    "domain": "thaimyland.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "waiting",
+   "reason": {
+    "th": "มี CAPTCHA ก่อนถึงหน้าลงประกาศ ต้องมีคนช่วยตอบก่อนจึงทดสอบได้",
+    "en": "A CAPTCHA comes before the form. A person must answer it before we can test"
+   }
   },
   {
    "order": 6,
    "domain": "plakard.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "waiting",
+   "reason": {
+    "th": "ต้องให้เลขบัตรประชาชน 13 หลักทุกประกาศ รอตัดสินใจ",
+    "en": "Asks for a national ID number for every listing. Waiting for a decision"
+   }
   },
   {
    "order": 7,
@@ -62,161 +82,264 @@
    "domain": "concept.in.th",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "ไม่มีหน้าให้ลงประกาศ",
+    "en": "There is no page for posting"
+   }
   },
   {
    "order": 10,
    "domain": "thaiapartment.com / codsana.com",
    "status": "online",
    "note": "thaiapartment.com เฉพาะให้เช่าคอนโด / codsana.com อื่น ๆ",
-   "special": false
+   "special": false,
+   "stage": "waiting",
+   "reason": {
+    "th": "มี CAPTCHA ก่อนถึงหน้าลงประกาศ ต้องมีคนช่วยตอบก่อนจึงทดสอบได้",
+    "en": "A CAPTCHA comes before the form. A person must answer it before we can test"
+   }
   },
   {
    "order": 11,
    "domain": "silalaengnews.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "waiting",
+   "reason": {
+    "th": "ยังไม่มีบัญชีที่ล็อกอินผ่าน จึงทดสอบไม่ได้",
+    "en": "No working account yet, so it cannot be tested"
+   }
   },
   {
    "order": 12,
    "domain": "teedin108.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "waiting",
+   "reason": {
+    "th": "ยังไม่มีบัญชีที่ล็อกอินผ่าน จึงทดสอบไม่ได้",
+    "en": "No working account yet, so it cannot be tested"
+   }
   },
   {
    "order": 13,
    "domain": "taladx.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "testing",
+   "reason": {
+    "th": "เว็บตอบข้อผิดพลาดเมื่อเข้าจากเซิร์ฟเวอร์ของเรา",
+    "en": "The website returns an error to our server"
+   }
   },
   {
    "order": 14,
    "domain": "eop.go.th",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "เป็นเว็บของหน่วยงานราชการ ไม่ใช่ที่ลงประกาศอสังหาฯ",
+    "en": "A government website, not a place for property listings"
+   }
   },
   {
    "order": 15,
    "domain": "housetheland.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "หน้าเว็บเสีย ใช้งานไม่ได้",
+    "en": "The website is broken"
+   }
   },
   {
    "order": 16,
    "domain": "thailandgoodproperty.com",
    "status": "down",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "เว็บปิดบริการหรือเปิดไม่ได้แล้ว",
+    "en": "The website has closed or no longer opens"
+   }
   },
   {
    "order": 17,
    "domain": "kobkid.com",
    "status": "online",
    "note": "เฉพาะคอนโด",
-   "special": false
+   "special": false,
+   "stage": "waiting",
+   "reason": {
+    "th": "ยังไม่มีบัญชีที่ล็อกอินผ่าน จึงทดสอบไม่ได้",
+    "en": "No working account yet, so it cannot be tested"
+   }
   },
   {
    "order": 18,
    "domain": "sinkaonline.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "testing",
+   "reason": {
+    "th": "ลงประกาศจริงแล้ว 1 ครั้ง แต่รูปซ้ำกัน แก้แล้วรอลงซ้ำเพื่อยืนยัน",
+    "en": "One real listing is up but its photos repeat. Fixed, waiting for another try"
+   }
   },
   {
    "order": 19,
    "domain": "koklumphan.go.th",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "เป็นเว็บของหน่วยงานราชการ ไม่ใช่ที่ลงประกาศอสังหาฯ",
+    "en": "A government website, not a place for property listings"
+   }
   },
   {
    "order": 20,
    "domain": "click2studio.com/c2shome/th",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "waiting",
+   "reason": {
+    "th": "เว็บคิด 15 เครดิตต่อประกาศ ต้องเติมเครดิตก่อน",
+    "en": "Costs 15 credits per listing. Credits are needed first"
+   }
   },
   {
    "order": 21,
    "domain": "landloanmarkets.com",
    "status": "down",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "เว็บปิดบริการหรือเปิดไม่ได้แล้ว",
+    "en": "The website has closed or no longer opens"
+   }
   },
   {
    "order": 22,
    "domain": "mothai.go.th",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "เป็นเว็บของหน่วยงานราชการ ไม่ใช่ที่ลงประกาศอสังหาฯ",
+    "en": "A government website, not a place for property listings"
+   }
   },
   {
    "order": 23,
    "domain": "classifieds.wattajuk.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "waiting",
+   "reason": {
+    "th": "ยังไม่มีบัญชีที่ล็อกอินผ่าน จึงทดสอบไม่ได้",
+    "en": "No working account yet, so it cannot be tested"
+   }
   },
   {
    "order": 24,
    "domain": "thailandbangkokproperty.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "waiting",
+   "reason": {
+    "th": "ยังไม่มีบัญชีที่ล็อกอินผ่าน จึงทดสอบไม่ได้",
+    "en": "No working account yet, so it cannot be tested"
+   }
   },
   {
    "order": 25,
    "domain": "smbwheel.com",
    "status": "online",
    "note": "",
-   "special": false
-  },
-  {
-   "order": 26,
-   "domain": "silalaengnews.com",
-   "status": "online",
-   "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "เนื้อหาเว็บไม่เกี่ยวกับอสังหาฯ",
+    "en": "Not a property website"
+   }
   },
   {
    "order": 27,
    "domain": "thailand-classified-ads.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "waiting",
+   "reason": {
+    "th": "ยังไม่มีบัญชีที่ล็อกอินผ่าน จึงทดสอบไม่ได้",
+    "en": "No working account yet, so it cannot be tested"
+   }
   },
   {
    "order": 28,
    "domain": "poipetall.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "testing",
+   "reason": {
+    "th": "ระบบบันทึกประกาศของเว็บเสีย ต้องรอเจ้าของเว็บแก้",
+    "en": "The website cannot save listings until its owner fixes it"
+   }
   },
   {
    "order": 29,
    "domain": "teedindd.com",
    "status": "gone",
    "note": "เฉพาะที่ดินเท่านั้น",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "เว็บปิดบริการหรือเปิดไม่ได้แล้ว",
+    "en": "The website has closed or no longer opens"
+   }
   },
   {
    "order": 30,
    "domain": "banteedin108.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "testing",
+   "reason": {
+    "th": "เว็บปฏิเสธการเข้าจากเซิร์ฟเวอร์ของเรา",
+    "en": "The website refuses our server"
+   }
   },
   {
    "order": 31,
    "domain": "thaitopproperty.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "waiting",
+   "reason": {
+    "th": "มี CAPTCHA ก่อนถึงหน้าลงประกาศ ต้องมีคนช่วยตอบก่อนจึงทดสอบได้",
+    "en": "A CAPTCHA comes before the form. A person must answer it before we can test"
+   }
   },
   {
    "order": 32,
@@ -230,28 +353,48 @@
    "domain": "cokoh.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "เนื้อหาเว็บไม่เกี่ยวกับอสังหาฯ",
+    "en": "Not a property website"
+   }
   },
   {
    "order": 34,
    "domain": "siamadvisor.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "testing",
+   "reason": {
+    "th": "ส่งจริงแล้ว แต่ประกาศยังไม่ขึ้นหน้าเว็บให้ยืนยัน",
+    "en": "Sent, but no listing is visible to confirm it"
+   }
   },
   {
    "order": 35,
    "domain": "prakardproperty.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "กติกาหรือระบบของเว็บไม่ให้ใช้โปรแกรมลงประกาศ",
+    "en": "The website’s rules or protection do not allow posting by software"
+   }
   },
   {
    "order": 36,
    "domain": "thaihomelist.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "testing",
+   "reason": {
+    "th": "เว็บตอบข้อผิดพลาดเมื่อเข้าจากเซิร์ฟเวอร์ของเรา",
+    "en": "The website returns an error to our server"
+   }
   },
   {
    "order": 37,
@@ -265,21 +408,36 @@
    "domain": "sivalai.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "กติกาหรือระบบของเว็บไม่ให้ใช้โปรแกรมลงประกาศ",
+    "en": "The website’s rules or protection do not allow posting by software"
+   }
   },
   {
    "order": 39,
    "domain": "property.smeswww.com",
    "status": "gone",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "เว็บปิดบริการหรือเปิดไม่ได้แล้ว",
+    "en": "The website has closed or no longer opens"
+   }
   },
   {
    "order": 40,
    "domain": "condoable.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "waiting",
+   "reason": {
+    "th": "รับเฉพาะคอนโด และหน้าลงประกาศของเว็บขัดข้อง พักไว้ก่อน",
+    "en": "Condos only, and its posting page fails. On hold"
+   }
   },
   {
    "order": 41,
@@ -293,98 +451,168 @@
    "domain": "คอนโดให้เช่า.com",
    "status": "down",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "เว็บปิดบริการหรือเปิดไม่ได้แล้ว",
+    "en": "The website has closed or no longer opens"
+   }
   },
   {
    "order": 43,
    "domain": "propertydit.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "waiting",
+   "reason": {
+    "th": "ฟอร์มของเว็บเสีย เลือกหมวดหมู่และจังหวัดไม่ได้",
+    "en": "The website’s form is broken: category and province cannot be chosen"
+   }
   },
   {
    "order": 44,
    "domain": "ecitepage.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "ห้ามใช้เพื่อธุรกิจ และห้ามใส่เบอร์โทรหรือลิงก์",
+    "en": "Business use, phone numbers and links are not allowed"
+   }
   },
   {
    "order": 45,
    "domain": "buydee.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "โดเมนหมดอายุหรือประกาศขายอยู่ ไม่มีเว็บแล้ว",
+    "en": "The domain has expired or is for sale"
+   }
   },
   {
    "order": 46,
    "domain": "expatriates.com/classifieds/thailand",
    "status": "blocked",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "กติกาหรือระบบของเว็บไม่ให้ใช้โปรแกรมลงประกาศ",
+    "en": "The website’s rules or protection do not allow posting by software"
+   }
   },
   {
    "order": 47,
    "domain": "star-circuit.com/webboard",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "เนื้อหาเว็บไม่เกี่ยวกับอสังหาฯ",
+    "en": "Not a property website"
+   }
   },
   {
    "order": 48,
    "domain": "teedintong.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "testing",
+   "reason": {
+    "th": "หัก 20 เครดิตต่อประกาศ รออนุมัติให้ลงทดสอบ",
+    "en": "Costs 20 credits per listing. Waiting for approval to test"
+   }
   },
   {
    "order": 49,
    "domain": "bkkasset.com",
    "status": "online",
    "note": "ลงได้เฉพาะคอนโด",
-   "special": false
+   "special": false,
+   "stage": "testing",
+   "reason": {
+    "th": "รอคอนโดหรือบ้านที่เข้าเงื่อนไขของเว็บมาลงทดสอบ",
+    "en": "Waiting for a property this website accepts"
+   }
   },
   {
    "order": 50,
    "domain": "teesuay.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "waiting",
+   "reason": {
+    "th": "ยังไม่มีบัญชีที่ล็อกอินผ่าน จึงทดสอบไม่ได้",
+    "en": "No working account yet, so it cannot be tested"
+   }
   },
   {
    "order": 51,
    "domain": "prakardteedin.com / chanood.com",
    "status": "online",
    "note": "prakardteedin.com เฉพาะที่ดิน / chanood.com อื่น ๆ",
-   "special": false
+   "special": false,
+   "stage": "testing",
+   "reason": {
+    "th": "รอที่ดินมาลงทดสอบ",
+    "en": "Waiting for a plot of land to test with"
+   }
   },
   {
    "order": 52,
    "domain": "thaifranchisecenter.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "เนื้อหาเว็บไม่เกี่ยวกับอสังหาฯ",
+    "en": "Not a property website"
+   }
   },
   {
    "order": 53,
    "domain": "rakpramool.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "waiting",
+   "reason": {
+    "th": "ต้องยอมรับข้อตกลงที่ผูกพันตามกฎหมายทุกประกาศ รอตัดสินใจ",
+    "en": "Every listing needs a legally binding agreement. Waiting for a decision"
+   }
   },
   {
    "order": 54,
    "domain": "พร้อมเช่า.com",
    "status": "online",
    "note": "เฉพาะให้เช่า",
-   "special": false
+   "special": false,
+   "stage": "testing",
+   "reason": {
+    "th": "รอทรัพย์ให้เช่ามาลงทดสอบ",
+    "en": "Waiting for a rental property to test with"
+   }
   },
   {
    "order": 55,
    "domain": "r-ga.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "waiting",
+   "reason": {
+    "th": "ยังไม่มีบัญชีที่ล็อกอินผ่าน จึงทดสอบไม่ได้",
+    "en": "No working account yet, so it cannot be tested"
+   }
   },
   {
    "order": 56,
@@ -405,119 +633,204 @@
    "domain": "nongkhlacity.go.th",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "เป็นเว็บของหน่วยงานราชการ ไม่ใช่ที่ลงประกาศอสังหาฯ",
+    "en": "A government website, not a place for property listings"
+   }
   },
   {
    "order": 59,
    "domain": "บ้านที่ดินถูกๆ.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "รับเฉพาะเจ้าของทรัพย์ ไม่รับนายหน้า",
+    "en": "Owners only, agents are not accepted"
+   }
   },
   {
    "order": 60,
    "domain": "sinkardd.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "waiting",
+   "reason": {
+    "th": "ต้องให้เลขบัตรประชาชน 13 หลักทุกประกาศ รอตัดสินใจ",
+    "en": "Asks for a national ID number for every listing. Waiting for a decision"
+   }
   },
   {
    "order": 61,
    "domain": "บ้านพัทยา.com",
    "status": "online",
    "note": "เฉพาะ ชลบุรี ระยอง",
-   "special": false
+   "special": false,
+   "stage": "testing",
+   "reason": {
+    "th": "รอทรัพย์ในชลบุรีหรือระยองมาลงทดสอบ",
+    "en": "Waiting for a property in Chonburi or Rayong"
+   }
   },
   {
    "order": 62,
    "domain": "amanahpropertythailand.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "waiting",
+   "reason": {
+    "th": "ยังไม่มีบัญชีที่ล็อกอินผ่าน จึงทดสอบไม่ได้",
+    "en": "No working account yet, so it cannot be tested"
+   }
   },
   {
    "order": 63,
    "domain": "dealbaan.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "ต้องติ๊ก reCAPTCHA ด้วยตัวเองทุกประกาศ",
+    "en": "A person must pass reCAPTCHA for every listing"
+   }
   },
   {
    "order": 64,
    "domain": "teedin2.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "waiting",
+   "reason": {
+    "th": "ยังไม่มีบัญชีที่ล็อกอินผ่าน จึงทดสอบไม่ได้",
+    "en": "No working account yet, so it cannot be tested"
+   }
   },
   {
    "order": 65,
    "domain": "thaimtb.com/forum",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "waiting",
+   "reason": {
+    "th": "ยังไม่มีบัญชีที่ล็อกอินผ่าน จึงทดสอบไม่ได้",
+    "en": "No working account yet, so it cannot be tested"
+   }
   },
   {
    "order": 66,
    "domain": "moh.go.th",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "เป็นเว็บของหน่วยงานราชการ ไม่ใช่ที่ลงประกาศอสังหาฯ",
+    "en": "A government website, not a place for property listings"
+   }
   },
   {
    "order": 67,
    "domain": "thailandlistings.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "โดเมนหมดอายุหรือประกาศขายอยู่ ไม่มีเว็บแล้ว",
+    "en": "The domain has expired or is for sale"
+   }
   },
   {
    "order": 68,
    "domain": "ขายบ้านชลบุรี.com",
    "status": "online",
    "note": "จ.ชลบุรี, ระยอง",
-   "special": false
+   "special": false,
+   "stage": "waiting",
+   "reason": {
+    "th": "ยังไม่มีบัญชีที่ล็อกอินผ่าน จึงทดสอบไม่ได้",
+    "en": "No working account yet, so it cannot be tested"
+   }
   },
   {
    "order": 69,
    "domain": "10property.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "testing",
+   "reason": {
+    "th": "ต้องมีคนตอบ CAPTCHA ทุกประกาศ รอทดสอบพร้อมกัน",
+    "en": "A person must answer a CAPTCHA for each listing. Waiting to test together"
+   }
   },
   {
    "order": 70,
    "domain": "thelist.group",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "กติกาหรือระบบของเว็บไม่ให้ใช้โปรแกรมลงประกาศ",
+    "en": "The website’s rules or protection do not allow posting by software"
+   }
   },
   {
    "order": 71,
    "domain": "tperty.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "กติกาหรือระบบของเว็บไม่ให้ใช้โปรแกรมลงประกาศ",
+    "en": "The website’s rules or protection do not allow posting by software"
+   }
   },
   {
    "order": 72,
    "domain": "bankhaipattana.go.th",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "เป็นเว็บของหน่วยงานราชการ ไม่ใช่ที่ลงประกาศอสังหาฯ",
+    "en": "A government website, not a place for property listings"
+   }
   },
   {
    "order": 73,
    "domain": "ขายบ้านเชียงใหม่.com",
    "status": "online",
    "note": "ลงได้แค่จังหวัดในภาคเหนือ",
-   "special": false
+   "special": false,
+   "stage": "testing",
+   "reason": {
+    "th": "รอทรัพย์ในภาคเหนือมาลงทดสอบ",
+    "en": "Waiting for a property in the north"
+   }
   },
   {
    "order": 74,
    "domain": "thailand.classifiedsfree.co",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "รับเฉพาะประกาศภาษาอังกฤษ และเงื่อนไขไม่ให้ใช้โปรแกรม",
+    "en": "English listings only, and its terms do not allow software"
+   }
   },
   {
    "order": 75,
@@ -531,7 +844,12 @@
    "domain": "homeland4sale.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "กติกาหรือระบบของเว็บไม่ให้ใช้โปรแกรมลงประกาศ",
+    "en": "The website’s rules or protection do not allow posting by software"
+   }
   },
   {
    "order": 77,
@@ -545,112 +863,192 @@
    "domain": "acnaraproperty.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "ต้องติ๊ก reCAPTCHA ด้วยตัวเองทุกประกาศ",
+    "en": "A person must pass reCAPTCHA for every listing"
+   }
   },
   {
    "order": 79,
    "domain": "athomegroup.net",
    "status": "online",
    "note": "เฉพาะให้เช่า",
-   "special": false
+   "special": false,
+   "stage": "testing",
+   "reason": {
+    "th": "รอทรัพย์ให้เช่ามาลงทดสอบ",
+    "en": "Waiting for a rental property to test with"
+   }
   },
   {
    "order": 80,
    "domain": "myhomedd.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "testing",
+   "reason": {
+    "th": "เว็บปฏิเสธการเข้าจากเซิร์ฟเวอร์ของเรา",
+    "en": "The website refuses our server"
+   }
   },
   {
    "order": 81,
    "domain": "talad.me",
    "status": "down",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "testing",
+   "reason": {
+    "th": "เว็บไม่รับข้อความของประกาศที่ทดสอบ ต้องปรับข้อความก่อน",
+    "en": "The website refused the test listing’s wording"
+   }
   },
   {
    "order": 82,
    "domain": "homeland4rent.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "กติกาหรือระบบของเว็บไม่ให้ใช้โปรแกรมลงประกาศ",
+    "en": "The website’s rules or protection do not allow posting by software"
+   }
   },
   {
    "order": 83,
    "domain": "post.web-dodee.com",
    "status": "gone",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "เว็บปิดบริการหรือเปิดไม่ได้แล้ว",
+    "en": "The website has closed or no longer opens"
+   }
   },
   {
    "order": 84,
    "domain": "postmyzone.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "โดเมนหมดอายุหรือประกาศขายอยู่ ไม่มีเว็บแล้ว",
+    "en": "The domain has expired or is for sale"
+   }
   },
   {
    "order": 85,
    "domain": "urban.in.th",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "waiting",
+   "reason": {
+    "th": "ต้องกรอกข้อมูลส่วนตัวในบัญชีให้ครบก่อน เว็บจึงเปิดให้ลง",
+    "en": "The account profile must be completed before posting opens"
+   }
   },
   {
    "order": 86,
    "domain": "oho4sale.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "กติกาหรือระบบของเว็บไม่ให้ใช้โปรแกรมลงประกาศ",
+    "en": "The website’s rules or protection do not allow posting by software"
+   }
   },
   {
    "order": 87,
    "domain": "toptenestate.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "ต้องติ๊ก reCAPTCHA ด้วยตัวเองทุกประกาศ",
+    "en": "A person must pass reCAPTCHA for every listing"
+   }
   },
   {
    "order": 88,
    "domain": "kaiteedin.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "waiting",
+   "reason": {
+    "th": "ยังไม่มีบัญชีที่ล็อกอินผ่าน จึงทดสอบไม่ได้",
+    "en": "No working account yet, so it cannot be tested"
+   }
   },
   {
    "order": 89,
    "domain": "hongpakkroo.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "เนื้อหาเว็บไม่เกี่ยวกับอสังหาฯ",
+    "en": "Not a property website"
+   }
   },
   {
    "order": 90,
    "domain": "market2easy.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "testing",
+   "reason": {
+    "th": "ต้องมีคนตอบ CAPTCHA ทุกประกาศ รอทดสอบพร้อมกัน",
+    "en": "A person must answer a CAPTCHA for each listing. Waiting to test together"
+   }
   },
   {
    "order": 91,
    "domain": "pin-prop.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "เว็บปิดบริการหรือเปิดไม่ได้แล้ว",
+    "en": "The website has closed or no longer opens"
+   }
   },
   {
    "order": 92,
    "domain": "kohtao.go.th",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "เป็นเว็บของหน่วยงานราชการ ไม่ใช่ที่ลงประกาศอสังหาฯ",
+    "en": "A government website, not a place for property listings"
+   }
   },
   {
    "order": 93,
    "domain": "hyresidence.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "testing",
+   "reason": {
+    "th": "ส่งจริงแล้ว แต่ประกาศยังไม่ขึ้นหน้าเว็บให้ยืนยัน",
+    "en": "Sent, but no listing is visible to confirm it"
+   }
   },
   {
    "order": 94,
@@ -671,56 +1069,96 @@
    "domain": "forlady.thai-forum.net",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "เนื้อหาเว็บไม่เกี่ยวกับอสังหาฯ",
+    "en": "Not a property website"
+   }
   },
   {
    "order": 97,
    "domain": "lampangcenter.com",
    "status": "blocked",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "เว็บปฏิเสธการเข้าใช้งาน (403)",
+    "en": "The website refuses access (403)"
+   }
   },
   {
    "order": 98,
    "domain": "rumruay.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "waiting",
+   "reason": {
+    "th": "ต้องให้เลขบัตรประชาชน 13 หลักทุกประกาศ รอตัดสินใจ",
+    "en": "Asks for a national ID number for every listing. Waiting for a decision"
+   }
   },
   {
    "order": 99,
    "domain": "racingweb.site",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "เนื้อหาเว็บไม่เกี่ยวกับอสังหาฯ",
+    "en": "Not a property website"
+   }
   },
   {
    "order": 100,
    "domain": "9teedin.com",
    "status": "online",
    "note": "",
-   "special": false
+   "special": false,
+   "stage": "unavailable",
+   "reason": {
+    "th": "กติกาหรือระบบของเว็บไม่ให้ใช้โปรแกรมลงประกาศ",
+    "en": "The website’s rules or protection do not allow posting by software"
+   }
   },
   {
    "order": null,
    "domain": "ddproperty.com",
    "status": "online",
    "special": true,
-   "note": ""
+   "note": "",
+   "stage": "waiting",
+   "reason": {
+    "th": "ยังไม่ได้เริ่มทำ",
+    "en": "Not started yet"
+   }
   },
   {
    "order": null,
    "domain": "hipflat.co.th",
    "status": "blocked",
    "special": true,
-   "note": ""
+   "note": "",
+   "stage": "unavailable",
+   "reason": {
+    "th": "กติกาหรือระบบของเว็บไม่ให้ใช้โปรแกรมลงประกาศ",
+    "en": "The website’s rules or protection do not allow posting by software"
+   }
   },
   {
    "order": null,
    "domain": "facebook.com",
    "status": "online",
    "special": true,
-   "note": ""
+   "note": "",
+   "stage": "unavailable",
+   "reason": {
+    "th": "ใช้ปุ่ม “เตรียมโพสต์ Facebook” ในหน้าทรัพย์ แล้วโพสต์เองแทน",
+    "en": "Use “Prepare Facebook post” on the property page and post it yourself"
+   }
   }
  ]
 }

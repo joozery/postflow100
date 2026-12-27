@@ -72,15 +72,16 @@ function stateOf(accounts: Account[]): State {
   return accounts.some((a) => a.status === "connected") ? "connected" : "problem";
 }
 
-export function Accounts({ statusOnly }: { statusOnly?: boolean }) {
+/** `site`: the website somebody came here to connect. */
+export function Accounts({ statusOnly, site = "" }: { statusOnly?: boolean; site?: string }) {
   const { t, lang } = useI18n();
   const can = useCan();
   const client = useQueryClient();
   const accounts = useAccounts();
   const websites = useWebsites().data?.items;
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("all");
-  const [search, setSearch] = useState("");
-  const [open, setOpen] = useState("");
+  const [search, setSearch] = useState(site);
+  const [open, setOpen] = useState(site);
   const check = useMutation({ mutationFn: (id: string) => api(`/accounts/${id}/check`, { method: "POST" }), onSettled: () => client.invalidateQueries() });
   const remove = useMutation({ mutationFn: (id: string) => api(`/accounts/${id}`, { method: "DELETE" }), onSettled: () => client.invalidateQueries() });
   const edit = !statusOnly && can.manage;
@@ -96,7 +97,7 @@ export function Accounts({ statusOnly }: { statusOnly?: boolean }) {
     (row.website.isDemo ? 100 : 0) + (row.state === "problem" ? 0 : row.publish ? 1 : row.state === "connected" ? 2 : 3);
   const shown = rows
     .filter((row) => (!statusOnly || row.mine.length) && matches(row, filter))
-    .filter((row) => row.website.name.toLowerCase().includes(search.trim().toLowerCase()))
+    .filter((row) => `${row.website.name} ${row.website.key}`.toLowerCase().includes(search.trim().toLowerCase()))
     .sort((a, b) => rank(a) - rank(b) || a.website.name.localeCompare(b.website.name));
   const shared = rows.filter((r) => !r.website.isDemo && r.publish && !r.mine.length).map((r) => r.website);
 

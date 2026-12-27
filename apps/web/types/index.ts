@@ -120,16 +120,16 @@ export interface Job {
   challenge?: { image: string; expiresAt: string };
 }
 
-export type SiteStatus = "online" | "blocked" | "down" | "gone" | "closed";
+export type SiteStage = "ready" | "testing" | "waiting" | "unavailable";
 
 export interface CatalogSite {
-  order: number | null;
   domain: string;
-  status: SiteStatus;
   note: string;
-  special: boolean;
-  supported: boolean;
-  connectable: boolean;
+  /** The integration, when there is one. */
+  key: string | null;
+  stage: SiteStage;
+  reason: { th: string; en: string } | null;
+  maxImages: number;
 }
 
 export interface JobList extends Page<Job> {
