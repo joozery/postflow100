@@ -7,7 +7,7 @@ import { NextResponse, type NextRequest } from "next/server";
  */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (pathname === "/" || pathname === "/login" || pathname === "/register") return;
+  if (pathname === "/login" || pathname === "/register") return;
   const signedIn = request.cookies.getAll().some((c) => /^(__Secure-)?authjs\.session-token(\.\d+)?$/.test(c.name));
   if (!signedIn) return NextResponse.redirect(new URL("/login", request.nextUrl));
 }
