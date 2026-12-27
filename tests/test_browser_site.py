@@ -242,8 +242,8 @@ async def test_site_catalog_claims_no_untested_support(owner):
     listed = [s for s in data["items"] if not s["special"]]
     assert len(listed) == 100
     assert [s["domain"] for s in data["items"] if s["supported"]] == [
-        "ezymar.com", "besthomecondo.com", "malldd.com", "est2go.com", "kaifrees.com",
-        "market.onlineoops.com"]
+        "ezymar.com", "besthomecondo.com", "malldd.com", "est2go.com",
+        "sawasdmarket.com", "mall2hand.com", "kaifrees.com", "market.onlineoops.com"]
 
 
 def test_contact_details_reach_the_form_fields():

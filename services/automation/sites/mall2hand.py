@@ -1,4 +1,4 @@
-"""mall2hand.com -- TRIAL: filled, but no real submission is confirmed."""
+"""mall2hand.com -- a real listing with 9 photos was checked on 2026-12-27."""
 
 from automation.adapters.browser_site import FormField as F
 from automation.adapters.browser_site import SiteRecipe
@@ -7,7 +7,7 @@ TYPES = {"house": "74", "townhouse": "75", "condominium": "76", "apartment": "77
          "commercial": "78", "land": "79", "office": "80", "warehouse": "80"}
 
 RECIPE = SiteRecipe(
-    key="mall2hand.com", name="Mall2hand (ทดลอง)", trial=True, match_title=True,
+    key="mall2hand.com", name="Mall2hand", match_title=True,
     required=("description", "district", "contactName"),
     login_url="https://www.mall2hand.com/login/",
     username_selector="", password_selector="", login_submit_selector="",
@@ -27,7 +27,7 @@ RECIPE = SiteRecipe(
     image_input_selector="#filesMulti", image_uploaded_selector=".pic_post .btnDelImg",
     max_images=9,
     submit_selector="#postprakad button[name=Submit]",
-    success_selector="",  # unknown until a real submission
+    success_selector="",
     my_listings_url="https://www.mall2hand.com/prakad.php",
     listing_link_selector="a[href*='edit-post.php?id=']",
     id_pattern=r"id=(\d+)", public_url="https://www.mall2hand.com/items/{id}.html",

@@ -1,4 +1,4 @@
-"""sawasdmarket.com -- TRIAL: filled, but no real submission is confirmed.
+"""sawasdmarket.com -- a real listing with 6 photos was checked on 2026-12-27.
 
 Each photo has its own pop-up. Number 0 is the cover, 1 to 6 are the photos in the listing.
 """
@@ -12,7 +12,7 @@ TYPES = {
 }
 
 RECIPE = SiteRecipe(
-    key="sawasdmarket.com", name="สวัสดีมาร์เก็ต (ทดลอง)", trial=True, match_title=True,
+    key="sawasdmarket.com", name="สวัสดีมาร์เก็ต", match_title=True,
     required=("description",),
     login_url="https://sawasdmarket.com/",
     username_selector="", password_selector="", login_submit_selector="",
@@ -33,7 +33,7 @@ RECIPE = SiteRecipe(
     image_uploaded_selector="#form img[src*='/files/posts/']",
     max_images=6,
     submit_selector="#submit",
-    success_selector="",  # unknown until a real submission
+    success_selector="",
     my_listings_url="https://sawasdmarket.com/member/post",
     listing_link_selector="a[href*='sawasdmarket.com/'][href*='/view/']",
     id_pattern=r"/view/(\d+)",
