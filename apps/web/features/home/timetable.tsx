@@ -2,18 +2,18 @@
 
 import clsx from "clsx";
 import { Play, Square } from "lucide-react";
-import { useEffect, useState, type RefObject } from "react";
+import { useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n";
-import { BEAT_MS, type Sound } from "./sound";
 
 const HOURS = [9, 10, 11, 12, 13, 14, 15, 16];
 const ROWS = ["ttP1", "ttP2", "ttP3"] as const;
-const FILL = ["bg-sky-300", "bg-blue-500", "bg-white"];
+const FILL = ["bg-[#7fa6e6]", "bg-[#3b6fd4]", "bg-[#7fb79d]"];
+const HOUR_MS = 700;
 const START = ["0:0", "0:3", "0:6", "1:1", "1:4", "1:7", "2:2", "2:5"];
 const time = (hour: number) => `${String(hour).padStart(2, "0")}:00`;
 
-/** A day of posting that can be played like a step sequencer. */
-export function Timetable({ sound }: { sound: RefObject<Sound | null> }) {
+/** A day of posting that can be planned and then watched. */
+export function Timetable() {
   const { t } = useI18n();
   const [cells, setCells] = useState<ReadonlySet<string>>(() => new Set(START));
   const [head, setHead] = useState<number | null>(null);
@@ -21,14 +21,9 @@ export function Timetable({ sound }: { sound: RefObject<Sound | null> }) {
 
   useEffect(() => {
     if (head === null) return;
-    ROWS.forEach((_, row) => { if (cells.has(`${row}:${head}`)) sound.current?.pluck(row); });
     // The last hour stays on the board a moment longer, then the day is over.
-    const beat = sound.current?.untilBeat() ?? BEAT_MS;
-    const wait = beat + BEAT_MS * (beat < BEAT_MS / 2 ? 2 : 1); // about two beats, landing on one
-    const timer = setTimeout(() => setHead(head + 1 < HOURS.length ? head + 1 : null), wait);
+    const timer = setTimeout(() => setHead(head + 1 < HOURS.length ? head + 1 : null), HOUR_MS);
     return () => clearTimeout(timer);
-    // Changing a cell while playing must not restart the hour.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [head]);
 
   const toggle = (id: string) => setCells((old) => {
@@ -43,7 +38,7 @@ export function Timetable({ sound }: { sound: RefObject<Sound | null> }) {
       <div className="grid grid-cols-8 gap-1.5 sm:grid-cols-[9.5rem_repeat(8,1fr)] sm:gap-2.5">
         <span className="hidden sm:block" />
         {HOURS.map((hour, i) => (
-          <span key={hour} aria-hidden className={clsx("pb-1 text-center text-xs tabular-nums sm:text-sm", head === i ? "font-bold text-white" : "text-blue-200/70")}>
+          <span key={hour} aria-hidden className={clsx("pb-1 text-center text-xs tabular-nums sm:text-sm", head === i ? "font-bold text-primary" : "text-muted")}>
             {hour}<span className="hidden sm:inline">:00</span>
           </span>
         ))}
@@ -59,12 +54,12 @@ export function Timetable({ sound }: { sound: RefObject<Sound | null> }) {
                   type="button"
                   aria-pressed={on}
                   aria-label={t("home.ttCell", { property: t(`home.${key}`), time: time(hour) })}
-                  onClick={() => { toggle(`${row}:${i}`); if (!on) sound.current?.pluck(row); }}
+                  onClick={() => toggle(`${row}:${i}`)}
                   className={clsx(
-                    "h-12 rounded-md border transition-[background-color,transform,opacity] duration-200 motion-reduce:transition-none sm:h-20",
-                    on ? clsx("border-transparent", FILL[row]) : clsx("hover:border-blue-200/60 hover:bg-white/10", head === i ? "border-blue-200/50 bg-white/10" : "border-white/15"),
-                    on && playing && head < i && "opacity-45",
-                    now && "scale-[1.06]",
+                    "h-11 rounded-md border transition-[background-color,opacity] duration-300 motion-reduce:transition-none sm:h-14",
+                    on ? clsx("border-transparent", FILL[row]) : clsx("hover:border-slate-400", head === i ? "border-blue-300 bg-blue-50" : "border-line bg-bg"),
+                    on && playing && head < i && "opacity-35",
+                    now && "ring-2 ring-primary ring-offset-2",
                   )}
                 />
               );
@@ -73,11 +68,11 @@ export function Timetable({ sound }: { sound: RefObject<Sound | null> }) {
         ))}
       </div>
       <div className="mt-7 flex flex-wrap items-center gap-3">
-        <button type="button" disabled={!cells.size} onClick={() => setHead(playing ? null : 0)} className="inline-flex h-12 min-w-36 items-center justify-center gap-2 rounded-md bg-white px-5 font-semibold text-sidebar hover:bg-blue-100 disabled:opacity-40">
+        <button type="button" disabled={!cells.size} onClick={() => setHead(playing ? null : 0)} className="inline-flex h-11 min-w-36 items-center justify-center gap-2 rounded-md border border-line bg-surface px-5 font-medium hover:bg-slate-50 disabled:opacity-40">
           {playing ? <Square className="size-4 fill-current" aria-hidden /> : <Play className="size-4 fill-current" aria-hidden />}{t(playing ? "home.ttStop" : "home.ttPlay")}
         </button>
-        <button type="button" disabled={!cells.size} onClick={() => { setCells(new Set()); setHead(null); }} className="h-12 rounded-md px-4 font-medium text-blue-100 hover:bg-white/10 disabled:opacity-40">{t("home.ttClear")}</button>
-        <p className="tabular-nums text-blue-100">{playing ? t("home.ttDone", { done, count: cells.size }) : t("home.ttCount", { count: cells.size })}</p>
+        <button type="button" disabled={!cells.size} onClick={() => { setCells(new Set()); setHead(null); }} className="h-11 rounded-md px-4 font-medium text-muted hover:bg-slate-100 disabled:opacity-40">{t("home.ttClear")}</button>
+        <p className="text-sm tabular-nums text-muted">{playing ? t("home.ttDone", { done, count: cells.size }) : t("home.ttCount", { count: cells.size })}</p>
       </div>
     </div>
   );
