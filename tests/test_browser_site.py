@@ -6,6 +6,7 @@ import io
 import threading
 from dataclasses import replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from types import SimpleNamespace
 from urllib.parse import parse_qs
 
 import pytest
@@ -367,3 +368,78 @@ async def test_whole_numbers_hidden_boxes_and_slow_uploads():
             page, {"usableArea": 308.0, "price": "9000"}, [__file__])
         assert done and await page.input_value("#area") == "308"
         assert await page.input_value("#rent") == ""
+
+
+def bare_recipe(**changes) -> SiteRecipe:
+    return replace(SiteRecipe(
+        key="bare", name="bare", login_url="", username_selector="", password_selector="",
+        login_submit_selector="", logged_in_selector="#in", new_listing_url="http://bare.test/new",
+        fields=(), submit_selector="#save", success_selector="",
+        my_listings_url="http://bare.test/mine", listing_link_selector="a[href*='/view/']",
+        match_title=True, trial=True), **changes)
+
+
+async def test_one_popup_per_photo_with_a_cover_and_html_text(tmp_path):
+    photos = [tmp_path / "a.jpg", tmp_path / "b.jpg"]
+    for photo in photos:
+        photo.write_bytes(b"x")
+    sent = []
+
+    async def site(route):
+        request = route.request
+        if request.method == "POST":
+            sent.append(request.url)
+            number = request.url.rsplit("/", 1)[-1]
+            body = f"""<script>parent.document.querySelector('#h{number}').value = '/files/x.jpg';
+                parent.document.querySelector('iframe').remove()</script>"""
+        elif "/photo/" in request.url:
+            body = """<form method=post enctype=multipart/form-data><input id=file name=f type=file>
+                <button id=up>Upload</button></form>"""
+        else:
+            body = "<textarea id=text></textarea>" + "".join(
+                f"""<input type=hidden id=h{n} value=none><a href="/photo/{n}" onclick="
+                const f = document.createElement('iframe'); f.src = '/photo/{n}';
+                document.body.append(f); return false">photo</a>""" for n in range(3))
+        await route.fulfill(body=body, content_type="text/html")
+
+    recipe = bare_recipe(
+        fields=(FormField("#text", "description", "html"),),
+        image_popup_link="a[href$='/photo/{n}']", image_popup_first=0,
+        image_input_selector="#file", image_popup_submit="#up",
+        image_uploaded_selector="input[value*='/files/']")
+    async with isolated_context(None, 5_000) as context:
+        page = await context.new_page()
+        await page.route("**/*", site)
+        await page.goto("http://bare.test/new")
+        await BrowserSiteAdapter(recipe, 5_000).fill_form(
+            page, {"description": "a < b\nc"}, [str(p) for p in photos])
+        assert [url.rsplit("/", 1)[-1] for url in sent] == ["0", "1", "2"]
+        assert await page.input_value("#text") == "a &lt; b<br>\nc"
+
+
+async def test_photos_that_upload_after_save_are_waited_for():
+    """The form goes out seconds after the click; leaving earlier would lose the listing."""
+    saved = []
+
+    async def site(route):
+        request = route.request
+        if request.url.endswith("/upload"):
+            await asyncio.sleep(4)
+        elif request.method == "POST":
+            saved.append(request.url)
+        body = "<i id=in></i>"
+        if request.url.endswith("/mine") and saved:
+            body += "<p><a href='/view/7'>Nice house</a></p>"
+        if request.url.endswith("/new"):
+            body += """<form method=post action="/save"></form><button id=save onclick="
+                fetch('/upload', {method: 'POST'}).then(() =>
+                    setTimeout(() => document.forms[0].submit(), 600))">Save</button>"""
+        await route.fulfill(body=body, content_type="text/html")
+
+    adapter = BrowserSiteAdapter(bare_recipe(id_pattern=r"/view/(\d+)"), 8_000)
+    async with isolated_context(None, 8_000) as context:
+        page = await context.new_page()
+        await page.route("**/*", site)
+        ctx = SimpleNamespace(scratch={"page": page}, reference="A1", session_state=None)
+        listing = await adapter.create_listing(ctx, {"title": "Nice house"}, [], "key")
+    assert saved and listing.external_id == "7"

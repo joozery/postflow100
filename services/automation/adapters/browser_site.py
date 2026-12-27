@@ -69,7 +69,7 @@ MATCHES = """(selector, wanted) => {
 class FormField:
     selector: str
     source: str  # key of the mapped payload
-    kind: str = "fill"  # fill | select | pick | check | click | ckeditor | tinymce
+    kind: str = "fill"  # fill | select | pick | check | click | ckeditor | tinymce | html
     values: dict[str, str] = field(default_factory=dict)  # our value -> website's value
     fixed: str = ""  # always this value, whatever the property says
     template: str = ""  # builds the value from several keys, e.g. "{province}-{district}"
@@ -106,6 +106,11 @@ class SiteRecipe:
     login_open_selector: str = ""  # opens the sign-in box, when it is a pop-up
     image_input_selector: str = ""  # one box that takes every image
     image_inputs: tuple[str, ...] = ()  # or one box per image
+    # Or a pop-up per image: the link that opens number {n}, and the button inside. The pop-up's
+    # own file box is `image_input_selector`. Photos start at 1; `first` 0 adds a cover.
+    image_popup_link: str = ""
+    image_popup_submit: str = ""
+    image_popup_first: int = 1
     max_image_side: int = 1600
     # For sites that upload each photo as soon as it is chosen: appears once per stored photo.
     image_uploaded_selector: str = ""
@@ -334,10 +339,13 @@ class BrowserSiteAdapter(WebsiteAdapter):
                                await self._pick(page, form.selector, value)))
             elif form.kind == "tinymce":  # `selector` is the textarea id
                 name = form.selector.lstrip("#")
-                await page.wait_for_function("n => window.tinymce?.get(n)?.initialized", arg=name)
+                # Version 3 has `get` only on the older name, which later versions keep too.
+                await page.wait_for_function("n => window.tinyMCE?.get(n)?.initialized", arg=name)
                 await page.evaluate(
-                    "([n, v]) => { const e = tinymce.get(n); e.setContent(v); e.save() }",
+                    "([n, v]) => { const e = tinyMCE.get(n); e.setContent(v); e.save() }",
                     [name, html.escape(value).replace("\n", "<br>")])
+            elif form.kind == "html":  # a plain box whose text the website shows as HTML
+                await page.fill(form.selector, html.escape(value).replace("\n", "<br>\n"))
             elif form.kind == "click":  # e.g. "next page"; give it a `fixed` value so it runs
                 await page.click(form.selector.replace("{value}", value))
             elif form.kind == "check":
@@ -351,7 +359,9 @@ class BrowserSiteAdapter(WebsiteAdapter):
                     [name, html.escape(value).replace("\n", "<br>")])
             else:
                 await page.fill(form.selector, value)
-        if images and (recipe.image_input_selector or recipe.image_inputs):
+        if recipe.image_popup_link:
+            await self._popup_photos(page, images)
+        elif images and (recipe.image_input_selector or recipe.image_inputs):
             async with self._uploads_finished(page):
                 if recipe.image_input_selector:
                     await page.set_input_files(recipe.image_input_selector, images)
@@ -363,6 +373,20 @@ class BrowserSiteAdapter(WebsiteAdapter):
                 "([s, n]) => document.querySelectorAll(s).length >= n",
                 arg=[recipe.image_uploaded_selector, len(images)], timeout=180_000)
         await self._keep_picks(page, picked)
+
+    async def _popup_photos(self, page: Page, images: list[str]) -> None:
+        recipe = self.recipe
+        numbered = list(enumerate(images, 1))
+        if images and recipe.image_popup_first == 0:
+            numbered.insert(0, (0, images[0]))
+        for done, (number, path) in enumerate(numbered, 1):
+            await page.click(recipe.image_popup_link.format(n=number))
+            popup = page.frame_locator(f"iframe[src$='/{number}']")
+            await popup.locator(recipe.image_input_selector).set_input_files(path)
+            await popup.locator(recipe.image_popup_submit).click()
+            await page.wait_for_function(
+                "([s, n]) => document.querySelectorAll(s).length >= n",
+                arg=[recipe.image_uploaded_selector, done], timeout=60_000)
 
     @staticmethod
     @contextlib.asynccontextmanager
@@ -456,10 +480,13 @@ class BrowserSiteAdapter(WebsiteAdapter):
             raise TransientError("The listing form did not look as expected") from exc
         # From the click on, a failure no longer means "not submitted".
         try:
-            await page.click(recipe.submit_selector)
             if recipe.success_selector:
+                await page.click(recipe.submit_selector)
                 await page.locator(recipe.success_selector).wait_for()
             else:  # not known yet: let the request finish, then look in "my listings"
+                # Some websites start uploading the photos only now, and post the form last.
+                async with self._uploads_finished(page):
+                    await page.click(recipe.submit_selector)
                 await page.wait_for_timeout(3000)
                 await page.wait_for_load_state("networkidle")
             found = await self.find_listing(ctx, idempotency_key)
@@ -467,6 +494,8 @@ class BrowserSiteAdapter(WebsiteAdapter):
                 await self._add_photos(page, found, images)
         except PlaywrightError as exc:
             raise UncertainSubmission("No confirmation after submitting") from exc
+        except TransientError as exc:
+            raise UncertainSubmission(str(exc)) from exc
         except VerificationRequired as exc:
             raise UncertainSubmission("Verification appeared after submitting") from exc
         if not found:
