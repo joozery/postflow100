@@ -13,6 +13,7 @@ from automation.sites import (
     est2go,
     ezymar,
     hometophit,
+    hyresidence,
     kaifrees,
     mall2hand,
     malldd,
@@ -44,7 +45,8 @@ ADAPTERS: dict[str, WebsiteAdapter] = {
           for site in (besthomecondo, kaifrees, est2go, teedintong, malldd, onlineoops,
                        ezymar, bkkasset, banteedin108, sawasdmarket, talad, mall2hand,
                        prakardteedin, myhomedd, siamadvisor, thaihomelist, hometophit,
-                       sinkaonline, rakpaktai, tenproperty, market2easy, taladx)),
+                       sinkaonline, rakpaktai, tenproperty, market2easy, taladx,
+                       hyresidence)),
     ]
 }
 

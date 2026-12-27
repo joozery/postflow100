@@ -674,3 +674,61 @@ def test_sites_for_everybody_to_write_never_claim_nothing_was_posted():
         adapter = registry.ADAPTERS[key]
         assert adapter.is_trial and Capability.CREATE in adapter.capabilities
         assert Capability.VERIFY not in adapter.capabilities
+
+
+async def test_the_page_after_submitting_gives_the_number_and_takes_the_photos(tmp_path):
+    photo = tmp_path / "a.jpg"
+    photo.write_bytes(b"x")
+    pages = {
+        "/new": "<form action=/photos/type/3/id/77><button id=save>Next</button></form>",
+        "/photos/type/3/id/77?": """<div id=zone>Photos</div><input type=file multiple class=box
+            onchange="for (const f of this.files) fetch('/store', {method: 'POST', body: f})">
+            <input type=file class=box onchange="document.title = 'title deed'">""",
+    }
+    adapter = BrowserSiteAdapter(bare_recipe(
+        match_title=False, listing_row_selector="", success_selector="#zone",
+        created_pattern=r"/type/(?P<type>\d+)/id/(?P<id>\d+)",
+        public_url="http://bare.test/{type}/{id}", photos_input_selector="input.box >> nth=0",
+        photos_sent_to="/store"), 5_000)
+    async with isolated_context(None, 5_000) as context:
+        page = await context.new_page()
+        await serve(page, pages)
+        ctx = SimpleNamespace(scratch={"page": page}, reference="A1", credentials={})
+        listing = await adapter.create_listing(ctx, {"title": "x"}, [str(photo)] * 2, "key")
+        assert listing.external_id == "77" and listing.url == "http://bare.test/3/77"
+        assert await page.title() == ""
+
+        async def refuse(route):
+            await route.fulfill(status=500)
+
+        await page.route("**/store", refuse)
+        with pytest.raises(UncertainSubmission, match="only 0 of 2 photos"):
+            await adapter.create_listing(ctx, {"title": "x"}, [str(photo)] * 2, "key")
+        # Sent back to the form: nothing proves that a listing exists.
+        pages["/new"] = "<div id=zone>Photos</div><button id=save>Next</button>"
+        with pytest.raises(UncertainSubmission):
+            await adapter.create_listing(ctx, {"title": "x"}, [], "key")
+
+
+async def test_a_description_is_pasted_and_checked():
+    recipe = bare_recipe(fields=(FormField("#text", "description", "ckeditor5"),))
+    async with isolated_context(None, 5_000) as context:
+        page = await context.new_page()
+        await page.set_content("""<div id=text contenteditable></div><script>
+            text.onpaste = e => { e.preventDefault()
+                text.innerText = e.clipboardData.getData('text/plain').slice(0, window.most) }
+            </script>""")
+        adapter = BrowserSiteAdapter(recipe, 5_000)
+        await adapter.fill_form(page, {"description": "**a**\n- b"}, [])
+        assert await page.inner_text("#text") == "**a**\n- b"
+        await page.evaluate("() => { window.most = 3 }")
+        with pytest.raises(PermanentError):
+            await adapter.fill_form(page, {"description": "**a**\n- b"}, [])
+
+
+def test_bangkok_is_sent_by_its_full_name():
+    adapter = registry.ADAPTERS["hyresidence.com"]
+    mapped = adapter.map_property({"province": "กรุงเทพฯ", "district": "คลองเตย"}, {})
+    assert mapped["province"] == "กรุงเทพมหานคร"
+    assert mapped["location"] == "คลองเตย กรุงเทพมหานคร"
+    assert adapter.map_property({"province": "ตราด"}, {})["province"] == "ตราด"

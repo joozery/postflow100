@@ -19,7 +19,7 @@ from urllib.parse import quote, urljoin
 
 from PIL import Image as Picture
 from PIL import ImageOps
-from playwright.async_api import Dialog, Page, Request
+from playwright.async_api import Dialog, Page, Request, Response
 from playwright.async_api import Error as PlaywrightError
 
 from automation.adapters.base import (
@@ -60,6 +60,14 @@ def shrink(data: bytes, max_side: int, max_bytes: int = 0) -> bytes:
         flat.thumbnail((flat.width * 9 // 10, flat.height * 9 // 10))
 
 
+# People write Bangkok in several ways; websites list only the full name.
+BANGKOK = {"กรุงเทพ", "กรุงเทพฯ", "กทม", "กทม.", "Bangkok"}
+
+
+def full_province(name: str | None) -> str | None:
+    return "กรุงเทพมหานคร" if name and name.strip() in BANGKOK else name
+
+
 # The same matching as `_pick`, for waiting until the wanted option has arrived.
 MATCHES = """(selector, wanted) => {
     const bare = t => t.trim().replace(/^(เขต|อำเภอ|แขวง|ตำบล)\\s*/, '')
@@ -72,7 +80,8 @@ MATCHES = """(selector, wanted) => {
 class FormField:
     selector: str
     source: str  # key of the mapped payload
-    # fill | select | pick | menu | check | click | wait | ckeditor | tinymce | nicedit | html
+    # fill | select | pick | menu | check | click | wait | ckeditor | ckeditor5 | tinymce |
+    # nicedit | html
     kind: str = "fill"
     values: dict[str, str] = field(default_factory=dict)  # our value -> website's value
     fixed: str = ""  # always this value, whatever the property says
@@ -169,6 +178,11 @@ class SiteRecipe:
     listing_id_selector: str = ""
     # The website's own "are you sure?" when submitting. Any other question is declined.
     confirm_submit: str = ""
+    # The page after submitting has the new listing's number in its address, and takes the photos
+    # (in `photos_input_selector`). The named groups of this expression fill in `public_url`.
+    # `photos_sent_to` is part of the address that stores them, one accepted request per photo.
+    created_pattern: str = ""
+    photos_sent_to: str = ""
     pause_ms: int = 0  # some forums ignore a post sent within seconds of opening the form
 
 
@@ -213,7 +227,7 @@ class BrowserSiteAdapter(WebsiteAdapter):
               or recipe.listing_id_selector else [Capability.VERIFY]),
             *([Capability.UPLOAD_IMAGES]
               if recipe.image_input_selector or recipe.image_inputs or recipe.image_each_input
-              else []),
+              or recipe.created_pattern else []),
             *([Capability.RENEW] if recipe.listing_url and recipe.renew_selector
               and recipe.renewed_selector else []),
             *([Capability.DELETE] if recipe.listing_url and recipe.delete_selector
@@ -221,6 +235,7 @@ class BrowserSiteAdapter(WebsiteAdapter):
         })
 
     def validate_property(self, data: dict) -> list[str]:
+        data = {**data, "province": full_province(data.get("province"))}
         values = {**data, **self._contact(data)}
         problems = [f"MISSING_FIELD:{name}" for name in self.recipe.required
                     if values.get(name) in (None, "")]
@@ -243,6 +258,7 @@ class BrowserSiteAdapter(WebsiteAdapter):
         return {f"contact{key[0].upper()}{key[1:]}": value for key, value in contact.items()}
 
     def map_property(self, data: dict, custom: dict[str, str]) -> dict:
+        data = {**data, "province": full_province(data.get("province"))}
         price = data.get("rentalPrice" if data.get("listingType") == "rent" else "salePrice")
         # The code is written into the listing so it can be found again later.
         description = f"{data.get('description', '')}\n\nรหัสทรัพย์: {data.get('code', '')}"
@@ -405,6 +421,8 @@ class BrowserSiteAdapter(WebsiteAdapter):
                 await page.evaluate(
                     "([n, v]) => nicEditors.findEditor(n).setContent(v)",
                     [form.selector.lstrip("#"), html.escape(value).replace("\n", "<br>")])
+            elif form.kind == "ckeditor5":  # `selector` is the box people type in
+                await self._paste(page, form.selector, value)
             elif form.kind == "check":
                 await page.check(form.selector.replace("{value}", value))
             elif form.kind == "ckeditor":  # a rich text box; `selector` is the textarea id
@@ -439,6 +457,22 @@ class BrowserSiteAdapter(WebsiteAdapter):
         await self._keep_picks(page, picked)
         # A text box that shrinks when left would move the button away under the mouse.
         await page.evaluate("() => document.activeElement?.blur()")
+
+    @staticmethod
+    async def _paste(page: Page, selector: str, value: str) -> None:
+        """The editor itself is out of reach, and typing would turn "- " or "**" into markup."""
+        box = page.locator(selector).first
+        await box.wait_for()
+        await box.focus()
+        await box.evaluate("""(box, text) => {
+            const data = new DataTransfer()
+            data.setData('text/plain', text)
+            box.dispatchEvent(new ClipboardEvent('paste',
+                {clipboardData: data, bubbles: true, cancelable: true}))
+        }""", value)
+        await page.wait_for_timeout(300)
+        if "".join((await box.inner_text()).split()) != "".join(value.split()):
+            raise PermanentError("The website's text box did not take the description")
 
     @staticmethod
     async def _menu(page: Page, selector: str, value: str) -> None:
@@ -590,7 +624,10 @@ class BrowserSiteAdapter(WebsiteAdapter):
                     await page.click(recipe.submit_selector)
                 await page.wait_for_timeout(3000)
                 await page.wait_for_load_state("networkidle")
-            found = await self.find_listing(ctx, idempotency_key)
+            if recipe.created_pattern:
+                found = await self._created(page, images)
+            else:
+                found = await self.find_listing(ctx, idempotency_key)
             if found and images and recipe.photos_url:
                 await self._add_photos(page, found, images)
         except PlaywrightError as exc:
@@ -602,6 +639,30 @@ class BrowserSiteAdapter(WebsiteAdapter):
         if not found:
             raise UncertainSubmission("Submitted, but not yet visible in my listings")
         return found
+
+    async def _created(self, page: Page, images: list[str]) -> Listing | None:
+        recipe = self.recipe
+        match = re.search(recipe.created_pattern, page.url)
+        if not match:
+            return None
+        if images:
+            stored: list[str] = []
+
+            def answered(response: Response) -> None:
+                if (response.ok and response.request.method == "POST"
+                        and recipe.photos_sent_to in response.url):
+                    stored.append(response.url)
+
+            page.on("response", answered)
+            try:
+                async with self._uploads_finished(page):
+                    await page.set_input_files(recipe.photos_input_selector, images)
+            finally:
+                page.remove_listener("response", answered)
+            if len(stored) < len(images):
+                raise TransientError(f"The listing was created, but the website stored only "
+                                     f"{len(stored)} of {len(images)} photos")
+        return Listing(match["id"], recipe.public_url.format(**match.groupdict()))
 
     async def _answer_dialog(self, dialog: Dialog) -> None:
         if dialog.type == "confirm" and self.recipe.confirm_submit in dialog.message:
@@ -670,7 +731,8 @@ class BrowserSiteAdapter(WebsiteAdapter):
 
     def _listing(self, url: str) -> Listing:
         if self.recipe.id_pattern and (match := re.search(self.recipe.id_pattern, url)):
-            return Listing(match[1], self.recipe.public_url.format(id=match[1])
+            named = {"id": match[1], **match.groupdict()}
+            return Listing(named["id"], self.recipe.public_url.format(**named)
                            if self.recipe.public_url else url)
         parts = url.rstrip("/").split("/")
         return Listing(parts[-2] if parts[-1] == "edit" else parts[-1], url)
