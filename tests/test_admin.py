@@ -76,7 +76,10 @@ async def test_customer_page_never_shows_website_passwords(admin, owner):
 
 async def test_prices_and_coupons(admin, make_owner, db):
     user = await make_owner(paid=False)
-    before = (await admin.call("GET", "/admin/pricing"))["options"]
+    pricing = await admin.call("GET", "/admin/pricing")
+    before = pricing["options"]
+    approved = await db.payments.count_documents({"status": "approved"})
+    assert sum(pricing["sold"].values()) == approved
     try:
         await admin.call("PUT", "/admin/pricing/options", json={"options": [
             {"months": 3, "days": 90, "priceThb": 3000},

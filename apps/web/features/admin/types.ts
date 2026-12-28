@@ -52,4 +52,4 @@ export interface WebsiteStats {
 
 export interface Package { months: number; days: number; priceThb: number }
 export interface Coupon { id: string; code: string; monthlyPriceThb: number; expiresAt: string | null; active: boolean; used: number }
-export interface PricingData { options: Package[]; coupons: Coupon[]; paymentInfo: Partial<PaymentInfo> }
+export interface PricingData { options: Package[]; /** Approved payments by number of months. */ sold: Record<string, number>; coupons: Coupon[]; paymentInfo: Partial<PaymentInfo> }

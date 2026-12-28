@@ -17,7 +17,7 @@ import { api } from "@/lib/api";
 import { BANKS, findBank, formatAccount } from "@/lib/banks";
 import { formatDate, formatPrice } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
-import { Heading, Modal, Panel, Table } from "./parts";
+import { Heading, Modal, Panel, Tabs } from "./parts";
 import type { Coupon, Package, PricingData } from "./types";
 
 const FIELDS = ["months", "days", "priceThb"] as const;
@@ -74,39 +74,52 @@ function PackageForm({ options, index, onClose }: { options: Package[]; index: n
   );
 }
 
-function Packages({ options }: { options: Package[] }) {
+function Packages({ options, sold }: Pick<PricingData, "options" | "sold">) {
   const { t, lang } = useI18n();
   const name = useName();
   const [editing, setEditing] = useState<number | null>(null);
   const monthly = options.find((o) => o.months === 1)?.priceThb;
   return (
-    <section>
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
-        <div><h2 className="text-[15px] font-semibold text-[#14264a]">{t("adm.packages")}</h2><p className="text-xs text-muted">{t("adm.packagesNote")}</p></div>
-        <Button disabled={options.length >= 8} onClick={() => setEditing(options.length)}><Plus className="size-4" aria-hidden />{t("adm.addPackage")}</Button>
-      </div>
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(15rem,1fr))]">
+    <Panel title={t("adm.packages")} hint={t("adm.packagesNote")} actions={<Button disabled={options.length >= 8} onClick={() => setEditing(options.length)}><Plus className="size-4" aria-hidden />{t("adm.addPackage")}</Button>}>
+      {/* The lines hang one pixel over the panel, so any number of packages wraps without a stray edge. */}
+      <ul className="-mr-px -mb-px flex flex-wrap border-t border-line">
         {options.map((o, i) => {
           const off = monthly && o.months > 1 ? Math.round((1 - o.priceThb / o.months / monthly) * 100) : 0;
+          const facts = [
+            [t("adm.average"), o.months > 0 ? formatPrice(o.priceThb / o.months, lang) : "—"],
+            [t("adm.duration"), t("adm.dayCount", { days: o.days })],
+            [t("adm.sold"), t("adm.times", { count: sold[o.months] ?? 0 })],
+          ];
           return (
-            <li key={o.months} className="flex flex-col rounded-xl border border-line bg-surface p-5 shadow-[0_1px_2px_rgb(20_38_74/0.04)]">
-              <div className="flex items-start justify-between gap-2">
-                <h3 className="font-medium">{name(o.months)}</h3>
-                <Button size="sm" className="-mt-0.5 h-8 px-2.5" aria-label={`${t("adm.editPackage")} ${name(o.months)}`} onClick={() => setEditing(i)}><Pencil className="size-3.5 text-muted" aria-hidden />{t("common.edit")}</Button>
+            <li key={o.months} className="flex min-w-0 flex-[1_1_16rem] flex-col border-r border-b border-line p-5">
+              <div className="flex h-8 items-center justify-between gap-2">
+                <h3 className="font-medium text-[#14264a]">{name(o.months)}</h3>
+                <button type="button" aria-label={`${t("adm.editPackage")} ${name(o.months)}`} onClick={() => setEditing(i)} className="-mr-2 flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2 text-muted hover:bg-slate-100 hover:text-text"><Pencil className="size-3.5" aria-hidden />{t("common.edit")}</button>
               </div>
-              <p className="mt-2 text-3xl font-semibold text-[#14264a] tabular-nums">{formatPrice(o.priceThb, lang)}</p>
-              <p className={clsx("mt-1 min-h-5", off < 0 ? "text-amber-700" : "text-green-700")}>{off !== 0 && t(off > 0 ? "adm.saves" : "adm.dearer", { percent: Math.abs(off) })}</p>
-              <p className="mt-3 flex flex-wrap justify-between gap-x-3 border-t border-line pt-3 text-muted">
-                <span>{t("adm.packageLine", { days: o.days })}</span>
-                {o.months > 1 && <span className="tabular-nums">{t("adm.eachMonth", { amount: formatPrice(o.priceThb / o.months, lang) })}</span>}
-              </p>
+              <p className="mt-2 text-[32px] leading-tight font-semibold text-[#14264a] tabular-nums">{formatPrice(o.priceThb, lang)}</p>
+              <p className="mt-1.5 h-6">{off !== 0 && <span className={clsx("rounded-md px-1.5 py-0.5 text-xs font-medium", off > 0 ? "bg-green-50 text-green-800" : "bg-amber-50 text-amber-800")}>{t(off > 0 ? "adm.saves" : "adm.dearer", { percent: Math.abs(off) })}</span>}</p>
+              <dl className="mt-4 space-y-2">
+                {facts.map(([label, value]) => <div key={label} className="flex justify-between gap-3"><dt className="text-muted">{label}</dt><dd className="font-medium tabular-nums">{value}</dd></div>)}
+              </dl>
             </li>
           );
         })}
       </ul>
       {editing !== null && <PackageForm options={options} index={editing} onClose={() => setEditing(null)} />}
-    </section>
+    </Panel>
   );
+}
+
+/** The same rule as the API: a coupon never makes a package dearer. */
+const withCoupon = (o: Package, monthlyPrice: number) => Math.min(o.priceThb, monthlyPrice * o.months);
+
+function CopyButton({ value, label }: { value: string; label: string }) {
+  const { t } = useI18n();
+  const copy = async () => {
+    await navigator.clipboard.writeText(value);
+    toast(t("facebook.copied"));
+  };
+  return <button type="button" onClick={() => void copy()} aria-label={`${t("billing.copy")} ${label}`} className="rounded-md p-1.5 text-muted hover:bg-slate-100 hover:text-text"><Copy className="size-3.5" aria-hidden /></button>;
 }
 
 function CouponForm({ options, onClose }: { options: Package[]; onClose: () => void }) {
@@ -130,9 +143,8 @@ function CouponForm({ options, onClose }: { options: Package[]; onClose: () => v
           <div className="rounded-lg bg-slate-50 px-4 py-3">
             <p className="mb-2 text-xs text-muted">{t("adm.couponPays")}</p>
             <ul className="space-y-1">
-              {options.map((o) => {
-                // The same rule as the API: a coupon never makes a package dearer.
-                const pays = Math.min(o.priceThb, Number(price) * o.months);
+              {options.filter((o) => o.months > 0).map((o) => {
+                const pays = withCoupon(o, Number(price));
                 return <li key={o.months} className="flex justify-between gap-3"><span>{name(o.months)}</span><span className="tabular-nums">{pays < o.priceThb && <s className="mr-2 text-muted">{formatPrice(o.priceThb, lang)}</s>}<span className="font-medium">{formatPrice(pays, lang)}</span></span></li>;
               })}
             </ul>
@@ -148,38 +160,60 @@ function Coupons({ coupons, options }: { coupons: Coupon[]; options: Package[] }
   const { t, lang } = useI18n();
   const [now] = useState(() => Date.now());
   const [adding, setAdding] = useState(false);
+  const name = useName();
+  const [show, setShow] = useState<"usable" | "off">("usable");
   const change = useAction((v: { id: string; active: boolean }) => api(`/admin/pricing/coupons/${v.id}`, { method: "PATCH", body: { active: v.active } }));
-  const copy = async (code: string) => {
-    await navigator.clipboard.writeText(code);
-    toast(t("facebook.copied"));
-  };
+  const over = (c: Coupon) => !!c.expiresAt && Date.parse(c.expiresAt) < now;
+  const usable = coupons.filter((c) => c.active && !over(c));
+  const off = coupons.filter((c) => !usable.includes(c));
+  const shown = show === "usable" ? usable : off;
+  const paid = options.filter((o) => o.months > 0);
   return (
-    <Panel title={t("adm.coupons")} hint={t("adm.couponsHint")} actions={<Button onClick={() => setAdding(true)}><Plus className="size-4" aria-hidden />{t("adm.addCoupon")}</Button>}>
-      {!coupons.length ? <Empty title={t("adm.noCoupons")} /> : (
-        <Table head={[{ key: "billing.coupon" }, { key: "adm.perMonth", right: true }, { key: "adm.couponUsed", right: true }, { key: "adm.couponOn", right: true }]}>
-          {coupons.map((c) => {
-            const over = !!c.expiresAt && Date.parse(c.expiresAt) < now;
-            const off = over || !c.active;
-            return (
-              <tr key={c.id}>
-                <td>
-                  <span className={clsx("flex items-center gap-1 font-semibold [overflow-wrap:anywhere]", off ? "text-muted" : "text-[#14264a]")}>{c.code}
-                    <button type="button" onClick={() => void copy(c.code)} aria-label={`${t("billing.copy")} ${c.code}`} className="rounded-md p-1.5 text-muted hover:bg-slate-100 hover:text-text"><Copy className="size-3.5" aria-hidden /></button>
-                  </span>
-                  <p className="text-xs text-muted">{over ? t("adm.couponOver") : c.expiresAt ? t("adm.untilDate", { date: formatDate(c.expiresAt, lang, false) }) : t("adm.noEnd")}</p>
-                </td>
-                <td className={clsx("text-right tabular-nums", off && "text-muted")}>{formatPrice(c.monthlyPriceThb, lang)}</td>
-                <td className={clsx("text-right tabular-nums", !c.used && "text-slate-400")}>{c.used}</td>
-                <td className="text-right">
-                  <Switch.Root checked={c.active} disabled={change.isPending} onCheckedChange={(active) => change.mutate({ id: c.id, active })} aria-label={t("adm.couponSwitch", { code: c.code })}
-                    className="relative inline-flex h-6 w-11 items-center rounded-full bg-slate-300 align-middle transition-colors disabled:opacity-60 data-[state=checked]:bg-primary">
-                    <Switch.Thumb className="block size-5 translate-x-0.5 rounded-full bg-white shadow-sm transition-transform data-[state=checked]:translate-x-[22px]" />
-                  </Switch.Root>
-                </td>
+    <Panel title={t("adm.coupons")} hint={t("adm.couponsNote")} actions={<Button onClick={() => setAdding(true)}><Plus className="size-4" aria-hidden />{t("adm.addCoupon")}</Button>}>
+      {off.length > 0 && (
+        <div className="flex px-5 pb-3">
+          <Tabs label={t("adm.coupons")} value={show} onChange={setShow} options={[{ value: "usable", label: t("adm.couponsUsable"), count: usable.length }, { value: "off", label: t("adm.couponsOff"), count: off.length }]} />
+        </div>
+      )}
+      {!shown.length ? <div className="border-t border-line"><Empty title={t(coupons.length ? "adm.noneHere" : "adm.noCoupons")} /></div> : (
+        <div className="overflow-x-auto border-t border-line">
+          <table className="w-full text-left [&_td]:border-t [&_td]:border-line [&_td]:px-4 [&_td]:py-3.5 [&_th]:px-4 [&_th]:py-2.5 [&_th]:text-xs [&_th]:font-medium [&_th]:whitespace-nowrap [&_th]:text-muted [&_tr>*:first-child]:pl-5 [&_tr>*:last-child]:pr-5">
+            <thead className="bg-slate-50/70">
+              <tr>
+                <th>{t("billing.coupon")}</th>
+                {/* A phone has room for the first price only; the switch must stay in reach. */}
+                {paid.map((o, i) => <th key={o.months} className={clsx("text-right", i > 0 && "max-sm:hidden")}>{name(o.months)}</th>)}
+                <th className="text-right max-sm:hidden">{t("adm.couponUsed")}</th>
+                <th className="text-right">{t("adm.couponOn")}</th>
               </tr>
-            );
-          })}
-        </Table>
+            </thead>
+            <tbody>
+              {shown.map((c) => (
+                <tr key={c.id}>
+                  <td>
+                    <span className="flex items-center gap-1 font-semibold text-[#14264a]">{c.code}<CopyButton value={c.code} label={c.code} /></span>
+                    <p className={clsx("text-xs whitespace-nowrap", over(c) ? "text-red-700" : "text-muted")}>{over(c) ? t("adm.couponOver") : c.expiresAt ? t("adm.untilDate", { date: formatDate(c.expiresAt, lang, false) }) : t("adm.noEnd")}</p>
+                  </td>
+                  {paid.map((o, i) => {
+                    const pays = withCoupon(o, c.monthlyPriceThb);
+                    return (
+                      <td key={o.months} className={clsx("text-right whitespace-nowrap tabular-nums", i > 0 && "max-sm:hidden")}>
+                        {pays < o.priceThb ? <><span className="font-medium">{formatPrice(pays, lang)}</span><p className="text-xs text-green-800">{t("adm.lessBy", { amount: formatPrice(o.priceThb - pays, lang) })}</p></> : <span className="text-xs text-muted">{t("adm.noDiscount")}</span>}
+                      </td>
+                    );
+                  })}
+                  <td className="text-right whitespace-nowrap text-muted tabular-nums max-sm:hidden">{t("adm.times", { count: c.used })}</td>
+                  <td className="text-right">
+                    <Switch.Root checked={c.active} disabled={change.isPending} onCheckedChange={(active) => change.mutate({ id: c.id, active })} aria-label={t("adm.couponSwitch", { code: c.code })}
+                      className="relative inline-flex h-6 w-11 items-center rounded-full bg-slate-300 align-middle transition-colors disabled:opacity-60 data-[state=checked]:bg-primary">
+                      <Switch.Thumb className="block size-5 translate-x-0.5 rounded-full bg-white shadow-sm transition-transform data-[state=checked]:translate-x-[22px]" />
+                    </Switch.Root>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       {adding && <CouponForm options={options} onClose={() => setAdding(false)} />}
     </Panel>
@@ -209,14 +243,22 @@ function Receiving({ info }: { info: PricingData["paymentInfo"] }) {
   const [editing, setEditing] = useState(false);
   const bank = findBank(info.bankCode);
   const known = !!(info.accountNumber || info.promptpayId);
-  const lines = [[t("billing.accountName"), info.accountName], [t("billing.accountNumber"), info.accountNumber && formatAccount(info.accountNumber)], [t("billing.promptpay"), info.promptpayId]];
+  const numbers = [[t("billing.accountNumber"), info.accountNumber, info.accountNumber && formatAccount(info.accountNumber)], [t("billing.promptpay"), info.promptpayId, info.promptpayId]];
   return (
     <Panel title={t("adm.receiving")} hint={t("adm.receivingHint")} actions={known && <Button onClick={() => setEditing(true)} aria-label={t("adm.setReceiving")}><Pencil className="size-3.5 text-muted" aria-hidden />{t("common.edit")}</Button>}>
       {known ? (
-        <div className="border-t border-line p-5">
-          {bank && <p className="mb-4 flex items-center gap-3 font-medium"><BankLogo code={bank.code} className="size-10" />{bank[lang]}</p>}
-          <dl className="space-y-3">
-            {lines.filter(([, value]) => value).map(([label, value]) => <div key={label}><dt className="text-xs text-muted">{label}</dt><dd className="text-base font-medium text-[#14264a] tabular-nums [overflow-wrap:anywhere]">{value}</dd></div>)}
+        <div className="border-t border-line">
+          <div className="flex items-center gap-3 px-5 py-4">
+            {bank ? <BankLogo code={bank.code} className="size-11" /> : <Landmark className="size-6 shrink-0 text-muted" aria-hidden />}
+            <div className="min-w-0"><p className="font-medium text-[#14264a] [overflow-wrap:anywhere]">{info.accountName}</p>{bank && <p className="text-muted">{bank[lang]}</p>}</div>
+          </div>
+          <dl>
+            {numbers.filter(([, value]) => value).map(([label, value, text]) => (
+              <div key={label} className="flex items-center justify-between gap-3 border-t border-line px-5 py-3">
+                <div className="min-w-0"><dt className="text-xs text-muted">{label}</dt><dd className="text-lg font-semibold text-[#14264a] tabular-nums [overflow-wrap:anywhere]">{text}</dd></div>
+                <CopyButton value={value!} label={label!} />
+              </div>
+            ))}
           </dl>
         </div>
       ) : (
@@ -237,10 +279,10 @@ export function Pricing() {
     <>
       <Heading title={t("adm.nav_pricing")} hint={t("adm.pricingHint")} />
       <Loader<PricingData> path="/admin/pricing">
-        {({ options, coupons, paymentInfo }) => (
-          <div className="space-y-6">
-            <Packages options={options} />
-            <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        {({ options, sold, coupons, paymentInfo }) => (
+          <div className="space-y-5">
+            <Packages options={options} sold={sold} />
+            <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_24rem]">
               <Coupons coupons={coupons} options={options} />
               <Receiving info={paymentInfo} />
             </div>

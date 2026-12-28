@@ -193,7 +193,11 @@ async def pricing(db: DB, principal: SuperAdmin):
     used = {r["_id"]: r["n"] for r in await service.rows(db.payments, [
         {"$match": {"status": "approved", "coupon": {"$ne": None}}},
         {"$group": {"_id": "$coupon", "n": {"$sum": 1}}}])}
+    sold = {r["_id"]: r["n"] for r in await service.rows(db.payments, [
+        {"$match": {"status": "approved"}},
+        {"$group": {"_id": "$months", "n": {"$sum": 1}}}])}
     return {"options": (await billing.plan(db))["options"],
+            "sold": {str(months): n for months, n in sold.items()},
             "coupons": [{**serialize(c), "used": used.get(c["code"], 0)} for c in coupons],
             "paymentInfo": await billing.payment_info(db)}
 
