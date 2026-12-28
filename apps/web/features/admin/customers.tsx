@@ -8,27 +8,28 @@ import { Button } from "@/components/ui/button";
 import { Loader } from "@/components/ui/data";
 import { Field, Input } from "@/components/ui/form";
 import { Empty, Pagination } from "@/components/ui/misc";
+import { Select } from "@/components/ui/select";
 import { query } from "@/lib/api";
 import { formatDate, formatNumber } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import type { Page } from "@/types";
 import { DAY, EXTRA, day, useSave } from "./customer";
-import { Avatar, CustomerCell, Heading, Modal, Panel, SearchBox, STATE, StateDot, Table, TONE } from "./parts";
+import { Avatar, CustomerCell, Heading, Modal, Panel, SearchBox, STATE, Table, TONE } from "./parts";
 import { STATES, type CustomerRow, type State } from "./types";
 
-/** Every state with its number; pressing one filters the list. */
+/** Every state with its number, as the top edge of the list; pressing one filters it. */
 function States({ value, summary, onChange }: { value: State | ""; summary: Partial<Record<State, number>>; onChange: (state: State | "") => void }) {
   const { t, lang } = useI18n();
   const all = Object.values(summary).reduce((a, b) => a + b, 0);
   return (
-    <div role="group" aria-label={t("common.status")} className="mb-5 grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-6">
+    <div role="group" aria-label={t("common.status")} className="grid grid-cols-3 gap-px bg-line lg:grid-cols-6">
       {(["", ...STATES] as const).map((state) => {
         const chosen = value === state;
         const count = state ? summary[state] ?? 0 : all;
         return (
           <button key={state} type="button" aria-pressed={chosen} onClick={() => onChange(state)}
-            className={clsx("rounded-xl border px-3 py-3 text-left sm:px-4", chosen ? "border-[#14264a] bg-surface ring-1 ring-[#14264a]" : "border-line bg-surface hover:border-slate-300")}>
-            <span className="flex items-center gap-2 text-xs text-slate-600 sm:text-sm">
+            className={clsx("relative px-3 py-3.5 text-left -outline-offset-2 sm:px-5 sm:py-4", chosen ? "bg-blue-50/60 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-primary" : "bg-surface hover:bg-slate-50")}>
+            <span className={clsx("flex items-center gap-2 text-xs sm:text-sm", chosen ? "font-medium text-[#14264a]" : "text-slate-600")}>
               {state && <span className={clsx("size-2 shrink-0 rounded-full", TONE[STATE[state]])} aria-hidden />}
               <span className="truncate">{state ? t(`adm.state_${state}`) : t("adm.all")}</span>
             </span>
@@ -38,6 +39,16 @@ function States({ value, summary, onChange }: { value: State | ""; summary: Part
       })}
     </div>
   );
+}
+
+const BADGE: Record<State, string> = {
+  active: "bg-green-50 text-green-800", expiring: "bg-amber-50 text-amber-800", expired: "bg-red-50 text-red-800",
+  unpaid: "bg-slate-100 text-slate-700", suspended: "bg-slate-100 text-slate-700",
+};
+
+function Badge({ state }: { state: State }) {
+  const { t } = useI18n();
+  return <span className={clsx("inline-block rounded-md px-2 py-0.5 text-xs font-medium whitespace-nowrap", BADGE[state])}>{t(`adm.state_${state}`)}</span>;
 }
 
 function Extend({ customer, now, onClose }: { customer: CustomerRow; now: number; onClose: () => void }) {
@@ -69,6 +80,7 @@ export function Customers({ initial, search: first }: { initial: State | ""; sea
   const { t, lang } = useI18n();
   const [state, setState] = useState<State | "">(initial);
   const [q, setQ] = useState(first);
+  const [sort, setSort] = useState("newest");
   const [page, setPage] = useState(1);
   const [now] = useState(() => Date.now());
   const [extending, setExtending] = useState<CustomerRow | null>(null);
@@ -83,29 +95,37 @@ export function Customers({ initial, search: first }: { initial: State | ""; sea
       </span>
     );
   };
-  const extend = (c: CustomerRow) => <Button className="relative z-10" aria-label={`${t("adm.renew")} ${c.name}`} onClick={() => setExtending(c)}><CalendarPlus className="size-4 text-muted" aria-hidden />{t("adm.renew")}</Button>;
+  // Only a membership that needs renewing gets a framed button; the rest stay quiet.
+  const extend = (c: CustomerRow) => (
+    <Button variant={c.state === "active" || c.state === "suspended" ? "ghost" : "secondary"} className="relative z-10" aria-label={`${t("adm.renew")} ${c.name}`} onClick={() => setExtending(c)}>
+      <CalendarPlus className="size-4 text-muted" aria-hidden />{t("adm.renew")}
+    </Button>
+  );
 
   return (
     <>
       <Heading title={t("adm.nav_customers")} hint={t("adm.customersHint")} />
-      <Loader<Page<CustomerRow> & { summary: Partial<Record<State, number>> }> path={`/admin/customers${query({ q: search, state, page })}`}>
+      <Loader<Page<CustomerRow> & { summary: Partial<Record<State, number>> }> path={`/admin/customers${query({ q: search, state, sort, page })}`}>
         {({ items, total, pageSize, summary }) => (
           <>
-            <States value={state} summary={summary} onChange={(next) => { setState(next); setPage(1); }} />
             <Panel>
-              <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-                <h2 className="text-[15px] font-semibold text-[#14264a]">{state ? t(`adm.state_${state}`) : t("adm.all")} <span className="ml-1 font-normal text-muted">{t("adm.foundCustomers", { count: formatNumber(total, lang) })}</span></h2>
-                <SearchBox value={q} onChange={(next) => { setQ(next); setPage(1); }} label={t("adm.searchCustomer")} />
+              <States value={state} summary={summary} onChange={(next) => { setState(next); setPage(1); }} />
+              <div className="flex flex-wrap items-center gap-3 border-t border-line px-4 py-3.5 sm:px-5">
+                <SearchBox value={q} onChange={(next) => { setQ(next); setPage(1); }} label={t("adm.searchCustomer")} className="sm:w-80" />
+                <p className="text-muted tabular-nums" aria-live="polite">{t("adm.foundCustomers", { count: formatNumber(total, lang) })}</p>
+                <Select aria-label={t("adm.sortBy")} value={sort} onChange={(next) => { setSort(next); setPage(1); }} className="ml-auto h-10 w-auto rounded-lg"
+                  options={[{ value: "newest", label: t("adm.sort_newest") }, { value: "urgent", label: t("adm.sort_urgent") }]} />
               </div>
               {!items.length ? <div className="border-t border-line"><Empty title={t("adm.noMatch")} /></div> : (
                 <>
                   <div className="max-xl:hidden">
-                    <Table head={[{ key: "adm.customer" }, { key: "common.status" }, { key: "adm.left" }, { key: "adm.properties", right: true }, { key: "adm.listings", right: true }, { key: "adm.jobsMonth", right: true }, { key: "adm.manage", right: true }]}>
+                    <Table head={[{ key: "adm.customer" }, { key: "common.status" }, { key: "adm.left" }, { key: "adm.joined" }, { key: "adm.properties", right: true }, { key: "adm.listings", right: true }, { key: "adm.jobsMonth", right: true }, { key: "adm.manage", right: true }]}>
                       {items.map((c) => (
                         <tr key={c.id} className="relative">
                           <td><CustomerCell customer={c} wholeRow /></td>
-                          <td><StateDot customer={c} /></td>
+                          <td><Badge state={c.state} /></td>
                           <td className="whitespace-nowrap">{left(c)}{c.endsAt && <p className="text-xs text-muted">{t("adm.untilDate", { date: formatDate(c.endsAt, lang, false) })}</p>}</td>
+                          <td className="whitespace-nowrap text-muted">{formatDate(c.createdAt, lang, false)}</td>
                           {[c.properties, c.listings, c.jobsThisMonth].map((n, i) => <td key={i} className={clsx("text-right tabular-nums", !n && "text-slate-400")}>{formatNumber(n, lang)}</td>)}
                           <td className="text-right">{extend(c)}</td>
                         </tr>
@@ -118,7 +138,7 @@ export function Customers({ initial, search: first }: { initial: State | ""; sea
                         <Avatar name={c.name} />
                         <div className="min-w-0 flex-1">
                           <Link href={`/admin/customers/${c.id}`} className="block truncate font-medium text-[#14264a] after:absolute after:inset-0">{c.name || "—"}</Link>
-                          <p className="mt-0.5 flex flex-wrap gap-x-3 text-xs"><StateDot customer={c} />{left(c)}</p>
+                          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs"><Badge state={c.state} />{left(c)}</p>
                         </div>
                         {extend(c)}
                       </li>

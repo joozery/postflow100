@@ -33,6 +33,15 @@ async def test_only_the_platform_admin_gets_in(owner, http):
         assert (await http.request(method, f"/api/v1{path}")).status_code == 401
 
 
+async def test_customers_by_urgency(admin, make_owner):
+    await make_owner(paid=False)
+    rank = ["expiring", "expired", "unpaid", "active", "suspended"]
+    items = (await admin.call("GET", "/admin/customers?sort=urgent&pageSize=100"))["items"]
+    order = [rank.index(c["state"]) for c in items]
+    assert len(items) >= 2 and order == sorted(order)
+    assert "rank" not in items[0] and "gap" not in items[0]
+
+
 async def test_customers_membership_and_suspension(admin, make_owner, db):
     user = await make_owner(paid=False)
     row = await customer_of(admin, user)

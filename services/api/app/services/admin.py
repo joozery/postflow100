@@ -83,7 +83,13 @@ async def _with_details(db: Database, orgs: list[Doc]) -> list[dict]:
     } for o in orgs]
 
 
-async def customers(db: Database, q: str, state: str, number: int, size: int) -> dict:
+# Who needs a call first: a membership about to end, then one that just ended.
+URGENCY = ["expiring", "expired", "unpaid", "active", "suspended"]
+
+
+async def customers(
+    db: Database, q: str, state: str, number: int, size: int, sort: str = "newest"
+) -> dict:
     match: Doc = {}
     if q:
         text = {"$regex": re.escape(q), "$options": "i"}
@@ -93,8 +99,15 @@ async def customers(db: Database, q: str, state: str, number: int, size: int) ->
         match = {"$or": [{"name": text}, {"_id": {"$in": orgs}}]}
     base = [{"$match": match}, *_customers()]
     chosen = {"$match": {"state": state} if state else {}}
+    order: list[Doc] = [{"$sort": {"createdAt": -1, "_id": -1}}]
+    if sort == "urgent":
+        # Days from today either way, so the most recently expired come before the old ones.
+        order = [{"$set": {"rank": {"$indexOfArray": [URGENCY, "$state"]},
+                           "gap": {"$abs": {"$subtract": ["$endsAt", now()]}}}},
+                 {"$sort": {"rank": 1, "gap": 1, "createdAt": -1, "_id": -1}},
+                 {"$unset": ["rank", "gap"]}]
     found, totals = await asyncio.gather(
-        rows(db.organizations, [*base, chosen, {"$sort": {"createdAt": -1, "_id": -1}},
+        rows(db.organizations, [*base, chosen, *order,
                                 {"$skip": (number - 1) * size}, {"$limit": size}]),
         rows(db.organizations, [*base, {"$group": {"_id": "$state", "n": {"$sum": 1}}}]),
     )

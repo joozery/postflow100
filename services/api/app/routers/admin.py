@@ -95,9 +95,10 @@ async def health(db: DB, principal: SuperAdmin, request: Request):
 async def customers(
     db: DB, principal: SuperAdmin, q: str = Query("", max_length=100),
     state: Literal["", "active", "expiring", "expired", "unpaid", "suspended"] = "",
+    sort: Literal["newest", "urgent"] = "newest",
     number: int = Number, pageSize: int = Query(20, ge=1, le=100),
 ):
-    return await service.customers(db, q.strip(), state, number, pageSize)
+    return await service.customers(db, q.strip(), state, number, pageSize, sort)
 
 
 @router.get("/customers/{customer_id}")
