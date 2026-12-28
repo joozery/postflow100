@@ -370,8 +370,8 @@
    "special": false,
    "stage": "unavailable",
    "reason": {
-    "th": "กติกาหรือระบบของเว็บไม่ให้ใช้โปรแกรมลงประกาศ",
-    "en": "The website’s rules or protection do not allow posting by software"
+    "th": "กติกาของเว็บห้ามใช้บอตหรือระบบอัตโนมัติ ใช้ปุ่ม “เตรียมโพสต์ลงเอง” ในหน้าทรัพย์แทน",
+    "en": "Its rules forbid bots and automation. Use “Prepare a post” on the property page instead"
    }
   },
   {
@@ -399,10 +399,10 @@
    "status": "online",
    "note": "",
    "special": false,
-   "stage": "unavailable",
+   "stage": "waiting",
    "reason": {
-    "th": "กติกาหรือระบบของเว็บไม่ให้ใช้โปรแกรมลงประกาศ",
-    "en": "The website’s rules or protection do not allow posting by software"
+    "th": "เว็บแจ้งว่ารหัสผ่านไม่ถูกต้อง ต้องใช้รหัสใหม่",
+    "en": "The website says the password is wrong; we need the right one"
    }
   },
   {
@@ -762,8 +762,8 @@
    "special": false,
    "stage": "unavailable",
    "reason": {
-    "th": "กติกาหรือระบบของเว็บไม่ให้ใช้โปรแกรมลงประกาศ",
-    "en": "The website’s rules or protection do not allow posting by software"
+    "th": "กติกาของเว็บห้ามใช้บอตหรือระบบอัตโนมัติ ใช้ปุ่ม “เตรียมโพสต์ลงเอง” ในหน้าทรัพย์แทน",
+    "en": "Its rules forbid bots and automation. Use “Prepare a post” on the property page instead"
    }
   },
   {
@@ -815,10 +815,10 @@
    "status": "online",
    "note": "",
    "special": false,
-   "stage": "unavailable",
+   "stage": "testing",
    "reason": {
-    "th": "กติกาหรือระบบของเว็บไม่ให้ใช้โปรแกรมลงประกาศ",
-    "en": "The website’s rules or protection do not allow posting by software"
+    "th": "ต้องมีคนตอบเลขบวกทุกประกาศ กด “ลองลงประกาศ” แล้วพิมพ์คำตอบ",
+    "en": "A person answers a small sum for every listing. Press “Try publishing” and type it"
    }
   },
   {
@@ -872,10 +872,10 @@
    "status": "online",
    "note": "",
    "special": false,
-   "stage": "unavailable",
+   "stage": "testing",
    "reason": {
-    "th": "กติกาหรือระบบของเว็บไม่ให้ใช้โปรแกรมลงประกาศ",
-    "en": "The website’s rules or protection do not allow posting by software"
+    "th": "ต้องมีคนตอบเลขบวกทุกประกาศ กด “ลองลงประกาศ” แล้วพิมพ์คำตอบ (ให้เช่าเท่านั้น)",
+    "en": "A person answers a small sum for every listing. Press “Try publishing” and type it (rentals only)"
    }
   },
   {
@@ -920,10 +920,10 @@
    "status": "online",
    "note": "",
    "special": false,
-   "stage": "unavailable",
+   "stage": "testing",
    "reason": {
-    "th": "กติกาหรือระบบของเว็บไม่ให้ใช้โปรแกรมลงประกาศ",
-    "en": "The website’s rules or protection do not allow posting by software"
+    "th": "ต้องมีคนตอบเลขบวกทุกประกาศ กด “ลองลงประกาศ” แล้วพิมพ์คำตอบ",
+    "en": "A person answers a small sum for every listing. Press “Try publishing” and type it"
    }
   },
   {
@@ -1080,8 +1080,8 @@
    "special": false,
    "stage": "unavailable",
    "reason": {
-    "th": "กติกาหรือระบบของเว็บไม่ให้ใช้โปรแกรมลงประกาศ",
-    "en": "The website’s rules or protection do not allow posting by software"
+    "th": "กติกาของเว็บห้ามใช้บอตหรือระบบอัตโนมัติ ใช้ปุ่ม “เตรียมโพสต์ลงเอง” ในหน้าทรัพย์แทน",
+    "en": "Its rules forbid bots and automation. Use “Prepare a post” on the property page instead"
    }
   },
   {
@@ -1116,7 +1116,7 @@
    "note": "",
    "stage": "unavailable",
    "reason": {
-    "th": "ใช้ปุ่ม “เตรียมโพสต์ Facebook” ในหน้าทรัพย์ แล้วโพสต์เองแทน",
+    "th": "ใช้ปุ่ม “เตรียมโพสต์ลงเอง” ในหน้าทรัพย์ แล้วโพสต์เองแทน",
     "en": "Use “Prepare Facebook post” on the property page and post it yourself"
    }
   },

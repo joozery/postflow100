@@ -8,10 +8,25 @@ import { formatNumber } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import type { Property } from "@/types";
 
-/**
- * Prepares a Facebook Marketplace post. The person posts it themselves:
- * Facebook does not permit unapproved automation.
- */
+/** Websites whose rules, or a CAPTCHA on every listing, leave the posting to a person. */
+const BY_HAND = [
+  ["Facebook Marketplace", "https://www.facebook.com/marketplace/create"],
+  ["livinginsider.com", "https://www.livinginsider.com"],
+  ["propertyhub.in.th", "https://propertyhub.in.th"],
+  ["renthub.in.th", "https://www.renthub.in.th"],
+  ["ddproperty.com", "https://www.ddproperty.com"],
+  ["hipflat.co.th", "https://www.hipflat.co.th"],
+  ["thaihometown.com", "https://www.thaihometown.com"],
+  ["meezub.com", "https://www.meezub.com"],
+  ["tperty.com", "https://www.tperty.com"],
+  ["9teedin.com", "https://www.9teedin.com/post_create.php"],
+  ["prakardproperty.com", "https://prakardproperty.com/th/properties/create"],
+  ["dealbaan.com", "https://www.dealbaan.com"],
+  ["acnaraproperty.com", "https://www.acnaraproperty.com"],
+  ["toptenestate.com", "https://www.toptenestate.com"],
+] as const;
+
+/** Prepares a post for websites that do not permit automation. The person posts it themselves. */
 export function FacebookPost({ property: p }: { property: Property }) {
   const { t, lang } = useI18n();
   const rent = p.listingType === "rent";
@@ -64,10 +79,19 @@ export function FacebookPost({ property: p }: { property: Property }) {
           )}
           <div className="flex flex-wrap justify-end gap-2">
             <Dialog.Close asChild><Button variant="ghost">{t("common.cancel")}</Button></Dialog.Close>
-            <Button onClick={() => void copy()}><Copy className="size-4" />{t("facebook.copy")}</Button>
-            <a className={buttonClass({ variant: "primary" })} href="https://www.facebook.com/marketplace/create" target="_blank" rel="noreferrer">
-              <ExternalLink className="size-4" />{t("facebook.open")}
-            </a>
+            <Button variant="primary" onClick={() => void copy()}><Copy className="size-4" />{t("facebook.copy")}</Button>
+          </div>
+          <div className="space-y-2 border-t border-line pt-3">
+            <p className="text-sm font-medium">{t("facebook.open")}</p>
+            <ul className="flex flex-wrap gap-2">
+              {BY_HAND.map(([name, url]) => (
+                <li key={name}>
+                  <a className={buttonClass({ size: "sm" })} href={url} target="_blank" rel="noreferrer">
+                    <ExternalLink className="size-3.5" />{name}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
         </Dialog.Content>
       </Dialog.Portal>

@@ -20,7 +20,8 @@ CATALOG = Path(__file__).resolve().parents[3] / "automation" / "sites" / "catalo
 
 # Trials a person can finish from the websites page: only their own answer is missing.
 # Exclude blocked and broken sites, and those with an unconfirmed listing.
-TRIAL_SITES = {"10property.com", "market2easy.com", "teedin2.com"}
+TRIAL_SITES = {"10property.com", "market2easy.com", "teedin2.com", "homeland4sale.com",
+               "homeland4rent.com", "oho4sale.com"}
 
 
 def needs_answer(adapter) -> bool:

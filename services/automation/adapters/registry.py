@@ -12,6 +12,7 @@ from automation.sites import (
     bkkasset,
     est2go,
     ezymar,
+    homeland,
     hometophit,
     hyresidence,
     kaifrees,
@@ -43,7 +44,8 @@ ADAPTERS: dict[str, WebsiteAdapter] = {
     a.key: a for a in [
         DemoWebsiteAdapter(),
         *(BrowserSiteAdapter(recipe)
-          for recipe in (*regional_property.RECIPES, *realestate_post.RECIPES)),
+          for recipe in (*regional_property.RECIPES, *realestate_post.RECIPES,
+                         *homeland.RECIPES)),
         *(BrowserSiteAdapter(site.RECIPE)
           for site in (besthomecondo, kaifrees, est2go, teedintong, malldd, onlineoops,
                        ezymar, bkkasset, banteedin108, sawasdmarket, talad, mall2hand,

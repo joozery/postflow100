@@ -31,7 +31,8 @@ async def test_only_trials_a_person_can_finish_are_offered():
 
     items = (await catalog(None))["items"]
     trials = {s["key"] for s in items if s["canTrial"]}
-    assert trials == {"10property.com", "market2easy.com", "teedin2.com"}
+    assert trials == {"10property.com", "market2easy.com", "teedin2.com", "homeland4sale.com",
+                      "homeland4rent.com", "oho4sale.com"}
     assert all(s["stage"] == "testing" for s in items if s["canTrial"])
     listed = (await websites(None))["items"]
     assert {s["key"] for s in listed if s["usesCredits"]} == {"teedintong.com"}
@@ -39,6 +40,21 @@ async def test_only_trials_a_person_can_finish_are_offered():
     assert {"thaihomelist.com", "myhomedd.com", "10property.com",
             "market2easy.com", "taladx.com"} <= challenged
     assert trials - challenged == {"teedin2.com"}
+
+
+def test_the_homeland_sites_know_what_they_take():
+    sale, rent, goods = (ADAPTERS[k] for k in (
+        "homeland4sale.com", "homeland4rent.com", "oho4sale.com"))
+    data = {"title": "Example", "code": "A7", "description": "text", "listingType": "sale",
+            "salePrice": 2000000, "propertyType": "land", "province": "กรุงเทพมหานคร",
+            "contact": {"name": "A", "phone": "0800000000"}}
+    assert not sale.validate_property(data) and not goods.validate_property(data)
+    assert rent.validate_property(data)
+    assert not rent.validate_property({**data, "listingType": "rent", "rentalPrice": 9000})
+    # Whether the seller owns the property is shown to buyers: asked, never assumed.
+    seller = sale.custom_fields[0]
+    assert seller.required and len(seller.options) == 2
+    assert goods.recipe.min_images == 1
 
 
 def test_teedin2_asks_for_the_deed_and_knows_every_province():
