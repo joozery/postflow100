@@ -176,6 +176,7 @@ class SiteRecipe:
     # Not yet proven by a real submission: offered as a trial, and never sent a second time.
     trial: bool = False
     allow_site_description: bool = False
+    custom_fields: tuple[FieldSpec, ...] = ()  # asked for each listing, for this site only
     uses_credits: bool = False  # every listing costs the account something: never pre-selected
     required: tuple[str, ...] = ()  # property fields this website insists on
     # "My listings" shows our title, not the code: find the card that carries it.
@@ -242,8 +243,9 @@ class BrowserSiteAdapter(WebsiteAdapter):
         self.key, self.name = recipe.key, recipe.name
         self.rate_limit_per_minute = recipe.rate_limit_per_minute
         self.is_trial = recipe.trial
+        self.custom_fields = list(recipe.custom_fields)
         if recipe.allow_site_description:
-            self.custom_fields = [
+            self.custom_fields += [
                 FieldSpec("siteDescription", "ข้อความเฉพาะเว็บนี้ (เว้นว่างเพื่อใช้ข้อความเดิม)",
                           required=False)
             ]
@@ -455,6 +457,8 @@ class BrowserSiteAdapter(WebsiteAdapter):
         recipe = self.recipe
         for selector in recipe.before_form:
             await page.click(selector)
+        # A new page resets, or ignores, what is chosen before its own scripts have started.
+        await page.wait_for_load_state("domcontentloaded")
         picked: list[tuple[str, str, str]] = []
         for form in recipe.fields:
             raw = payload.get(form.source) or ""

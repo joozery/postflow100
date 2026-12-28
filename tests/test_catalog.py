@@ -31,14 +31,31 @@ async def test_only_trials_a_person_can_finish_are_offered():
 
     items = (await catalog(None))["items"]
     trials = {s["key"] for s in items if s["canTrial"]}
-    assert trials == {"10property.com", "market2easy.com"}
+    assert trials == {"10property.com", "market2easy.com", "teedin2.com"}
     assert all(s["stage"] == "testing" for s in items if s["canTrial"])
     listed = (await websites(None))["items"]
     assert {s["key"] for s in listed if s["usesCredits"]} == {"teedintong.com"}
     challenged = {s["key"] for s in listed if s["requiresAnswer"]}
     assert {"thaihomelist.com", "myhomedd.com", "10property.com",
             "market2easy.com", "taladx.com"} <= challenged
-    assert trials <= challenged
+    assert trials - challenged == {"teedin2.com"}
+
+
+def test_teedin2_asks_for_the_deed_and_knows_every_province():
+    adapter = ADAPTERS["teedin2.com"]
+    data = {"title": "Example", "code": "A7", "description": "text", "listingType": "sale",
+            "salePrice": 2000000, "propertyType": "land", "province": "กรุงเทพ",
+            "district": "บางแค", "subdistrict": "หลักสอง", "landArea": 799.2,
+            "contact": {"name": "A", "phone": "0800000000", "email": "a@example.com"}}
+    assert not adapter.validate_property(data)
+    assert "UNSUPPORTED_PROPERTY_TYPE" in adapter.validate_property(
+        {**data, "propertyType": "condominium"})
+    fields = {f.selector: f for f in adapter.recipe.fields}
+    assert len(fields["#region"].values) == 77
+    assert fields["#size3"].text("799.2") == "799"  # the box would turn it into 7992
+    deed = adapter.custom_fields[0]
+    assert (deed.name, deed.required) == ("deedType", True)
+    assert adapter.map_property(data, {"deedType": deed.options[0]})["deedType"] == deed.options[0]
 
 
 def test_trial_listing_fields():
@@ -90,3 +107,10 @@ async def test_rental_preview_checks_only_photos_sent_to_this_site(monkeypatch):
     photos.aggregate.return_value = [{"_id": "p", "count": 2}]
     allowed, = await publishing.preview(None, None, body)
     assert allowed["problems"] == [] and allowed["payload"]["price"] == 10000
+    # A choice only a person can make is asked for, never guessed.
+    accounts.get.return_value["websiteKey"] = "teedin2.com"
+    asked, = await publishing.preview(None, None, body)
+    assert "MISSING_FIELD:deedType" in asked["problems"]
+    body.custom = {"teedin2.com": {"deedType": "เอกสารสิทธิ์อื่นๆ"}}
+    chosen, = await publishing.preview(None, None, body)
+    assert "MISSING_FIELD:deedType" not in chosen["problems"]

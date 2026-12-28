@@ -121,8 +121,8 @@
    "special": false,
    "stage": "waiting",
    "reason": {
-    "th": "ยังไม่มีบัญชีที่ล็อกอินผ่าน จึงทดสอบไม่ได้",
-    "en": "No working account yet, so it cannot be tested"
+    "th": "ลงได้โดยไม่ต้องเป็นสมาชิก แต่เว็บปฏิเสธการเข้าจากเซิร์ฟเวอร์ของเรา ต้องขออนุญาตก่อน",
+    "en": "No membership needed, but the website refuses our server. We need its permission first"
    }
   },
   {
@@ -681,10 +681,10 @@
    "status": "online",
    "note": "",
    "special": false,
-   "stage": "waiting",
+   "stage": "testing",
    "reason": {
-    "th": "ยังไม่มีบัญชีที่ล็อกอินผ่าน จึงทดสอบไม่ได้",
-    "en": "No working account yet, so it cannot be tested"
+    "th": "ลงได้โดยไม่ต้องเป็นสมาชิก ต้องเลือกประเภทเอกสารสิทธิ์ของทรัพย์ก่อนลงทดสอบ",
+    "en": "No membership needed. Choose the property’s title deed type to try it"
    }
   },
   {
@@ -1097,8 +1097,8 @@
    "note": "",
    "stage": "waiting",
    "reason": {
-    "th": "ยังไม่ได้เริ่มทำ",
-    "en": "Not started yet"
+    "th": "เว็บกันโปรแกรมอัตโนมัติ ต้องขออนุญาตก่อน",
+    "en": "The website blocks automated access. We need its permission first"
    }
   },
   {

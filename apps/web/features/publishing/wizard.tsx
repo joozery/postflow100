@@ -32,6 +32,9 @@ const STEPS = ["properties", "websites", "accounts", "fields", "schedule", "prev
 
 const toggle = (list: string[], id: string, on: boolean) => (on ? [...list, id] : list.filter((i) => i !== id));
 
+// These describe one property, so one answer must never be sent for several.
+const PER_PROPERTY = ["siteDescription", "deedType"];
+
 export function Wizard({ initialProperties, initialSite = "" }: { initialProperties: string[]; initialSite?: string }) {
   const { t, lang } = useI18n();
   const [step, setStep] = useState(initialProperties.length ? 1 : 0);
@@ -67,7 +70,7 @@ export function Wizard({ initialProperties, initialSite = "" }: { initialPropert
     custom: Object.fromEntries(
       Object.entries(custom)
         .filter(([key]) => websiteKeys.includes(key))
-        .map(([key, values]) => [key, Object.fromEntries(Object.entries(values).filter(([field, v]) => v && (field !== "siteDescription" || propertyIds.length === 1)))]),
+        .map(([key, values]) => [key, Object.fromEntries(Object.entries(values).filter(([field, v]) => v && (!PER_PROPERTY.includes(field) || propertyIds.length === 1)))]),
     ),
     // The picker's value has no zone; Date reads it in the browser's local time.
     scheduledAt: later && when ? new Date(when).toISOString() : null,
@@ -186,7 +189,7 @@ export function Wizard({ initialProperties, initialSite = "" }: { initialPropert
             <legend className="float-left w-full font-medium">{w.name}</legend>
             {!w.customFields.length && <p className="text-muted">{t("wizard.noFields")}</p>}
             {w.customFields.map((f) => {
-              if (f.name === "siteDescription" && propertyIds.length !== 1) return <p key={f.name}>{t("wizard.singleDescription")}</p>;
+              if (PER_PROPERTY.includes(f.name) && propertyIds.length !== 1) return <p key={f.name}>{t(f.name === "siteDescription" ? "wizard.singleDescription" : "wizard.singleField", { field: f.label })}</p>;
               const value = custom[w.key]?.[f.name] ?? "";
               const set = (v: string) => setCustom((c) => ({ ...c, [w.key]: { ...c[w.key], [f.name]: v } }));
               return (

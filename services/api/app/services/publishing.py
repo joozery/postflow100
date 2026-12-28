@@ -72,6 +72,9 @@ async def _targets(db: Database, principal: Principal, body: CampaignTargets) ->
                 problems.append("CANNOT_PUBLISH")
             else:
                 problems += adapter.validate_property(prop)
+                filled = body.custom.get(adapter.key, {})
+                problems += [f"MISSING_FIELD:{f.name}" for f in adapter.custom_fields
+                             if f.required and not filled.get(f.name)]
                 minimum = getattr(getattr(adapter, "recipe", None), "min_images", 0)
                 if photo_counts.get(adapter.key, {}).get(prop["_id"], 0) < minimum:
                     problems.append(f"MIN_IMAGES:{minimum}")

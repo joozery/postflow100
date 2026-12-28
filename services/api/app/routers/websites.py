@@ -18,9 +18,9 @@ router = APIRouter(tags=["integrations"])
 CATALOG = Path(__file__).resolve().parents[3] / "automation" / "sites" / "catalog.json"
 
 
-# Trials a person can finish from the websites page: only the typed answer is missing.
+# Trials a person can finish from the websites page: only their own answer is missing.
 # Exclude blocked and broken sites, and those with an unconfirmed listing.
-TRIAL_SITES = {"10property.com", "market2easy.com"}
+TRIAL_SITES = {"10property.com", "market2easy.com", "teedin2.com"}
 
 
 def needs_answer(adapter) -> bool:
