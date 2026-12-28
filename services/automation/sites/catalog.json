@@ -109,8 +109,8 @@
    "special": false,
    "stage": "testing",
    "reason": {
-    "th": "ต้องมีคนพิมพ์รหัสยืนยัน (CAPTCHA) ทุกประกาศ",
-    "en": "A person must type a CAPTCHA for every listing"
+    "th": "เว็บไม่ให้เซิร์ฟเวอร์ของเราล็อกอิน (403) ต้องขออนุญาตเว็บก่อน",
+    "en": "The website refuses sign-in from our server (403); it has to allow us first"
    }
   },
   {
