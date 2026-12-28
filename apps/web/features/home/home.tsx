@@ -5,6 +5,7 @@ import { ArrowRight, Check, MessageCircle, Plus } from "lucide-react";
 import Image, { type StaticImageData } from "next/image";
 import { Brand } from "@/components/brand";
 import { LinkButton } from "@/components/ui/button";
+import { LINE_ID, LINE_URL } from "@/lib/line";
 import { useI18n } from "@/lib/i18n";
 import { HeroModel } from "./hero-model";
 import propertyEn from "./shots/property-en.webp";
@@ -22,7 +23,6 @@ const SHOTS = {
   th: { steps: [propertyTh, sitesTh, queueTh], report: reportTh },
   en: { steps: [propertyEn, sitesEn, queueEn], report: reportEn },
 };
-const LINE = `https://line.me/R/ti/p/${encodeURIComponent("@890asoie")}`;
 const NAV = [["#how", "navHow"], ["#try", "navTry"], ["#report", "navReport"], ["#features", "navFeatures"], ["#faq", "navFaq"]] as const;
 
 const wrap = "mx-auto w-full max-w-[1180px] px-5 sm:px-8";
@@ -165,8 +165,8 @@ export function Home() {
             </div>
             <div className="flex flex-wrap gap-3">
               <LinkButton href="/register" variant="primary" className="h-12 px-6 text-base">{t("home.start")}<ArrowRight className="size-4" aria-hidden /></LinkButton>
-              <a href={LINE} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center gap-2 rounded-md border border-slate-300 px-6 font-medium hover:bg-slate-50">
-                <MessageCircle className="size-5" aria-hidden />LINE @890asoie
+              <a href={LINE_URL} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center gap-2 rounded-md border border-slate-300 px-6 font-medium hover:bg-slate-50">
+                <MessageCircle className="size-5" aria-hidden />LINE {LINE_ID}
               </a>
             </div>
           </div>
@@ -189,7 +189,7 @@ export function Home() {
           </div>
           <div>
             <h2 className="font-semibold text-[#14264a]">{t("home.contact")}</h2>
-            <a href={LINE} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block hover:text-primary">LINE @890asoie</a>
+            <a href={LINE_URL} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block hover:text-primary">LINE {LINE_ID}</a>
           </div>
         </div>
       </footer>

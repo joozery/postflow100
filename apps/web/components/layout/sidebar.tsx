@@ -9,26 +9,24 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { useMe } from "@/hooks/use-api";
 import { useI18n } from "@/lib/i18n";
+import { LINE_ID, LINE_URL } from "@/lib/line";
 import { NAV, type NavItem } from "./nav";
-
-const supportId = "@890asoie";
 
 function Support({ collapsed }: { collapsed: boolean }) {
   const { t, lang } = useI18n();
   const [copied, setCopied] = useState(false);
   const label = lang === "th" ? "ติดต่อ / ขอความช่วยเหลือ" : "Contact support";
-  const href = `https://line.me/R/ti/p/${encodeURIComponent(supportId)}`;
   async function copyId() {
     try {
-      await navigator.clipboard.writeText(supportId);
+      await navigator.clipboard.writeText(LINE_ID);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      window.prompt("LINE ID", supportId);
+      window.prompt("LINE ID", LINE_ID);
     }
   }
   if (collapsed) return (
-    <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}
+    <a href={LINE_URL} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}
       className="mx-auto my-2 rounded-full bg-green-700 p-2 text-white hover:bg-green-600">
       <MessageCircle className="size-5" />
     </a>
@@ -40,8 +38,8 @@ function Support({ collapsed }: { collapsed: boolean }) {
       <div className="flex-1 border-l border-sky-300/20 pl-2">
         <p className="mb-1 text-center text-[11px] font-semibold text-white">{label}</p>
         <div className="flex items-center rounded-full border border-green-400 bg-green-800 text-white">
-          <a href={href} target="_blank" rel="noopener noreferrer" className="flex flex-1 items-center justify-center gap-1 py-1 text-sm font-bold hover:underline">
-            <span className="rounded-full bg-white px-1 py-1 text-[9px] text-green-800">LINE</span>{supportId}
+          <a href={LINE_URL} target="_blank" rel="noopener noreferrer" className="flex flex-1 items-center justify-center gap-1 py-1 text-sm font-bold hover:underline">
+            <span className="rounded-full bg-white px-1 py-1 text-[9px] text-green-800">LINE</span>{LINE_ID}
           </a>
           <button type="button" aria-label={copied ? t("facebook.copied") : t("billing.copy") + " LINE ID"} onClick={copyId} className="rounded-full p-2 hover:bg-white/15">
             {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
