@@ -109,8 +109,8 @@
    "special": false,
    "stage": "waiting",
    "reason": {
-    "th": "ยังไม่มีบัญชีที่ล็อกอินผ่าน จึงทดสอบไม่ได้",
-    "en": "No working account yet, so it cannot be tested"
+    "th": "ต้องมีคนพิมพ์รหัสยืนยัน (CAPTCHA) ทุกประกาศ",
+    "en": "A person must type a CAPTCHA for every listing"
    }
   },
   {
@@ -181,8 +181,8 @@
    "special": false,
    "stage": "waiting",
    "reason": {
-    "th": "ยังไม่มีบัญชีที่ล็อกอินผ่าน จึงทดสอบไม่ได้",
-    "en": "No working account yet, so it cannot be tested"
+    "th": "ล็อกอินได้ แต่หน้าลงประกาศปฏิเสธเซิร์ฟเวอร์ของเรา ต้องขออนุญาตก่อน",
+    "en": "Sign-in works, but its listing page refuses our server. We need its permission first"
    }
   },
   {
@@ -248,8 +248,8 @@
    "special": false,
    "stage": "waiting",
    "reason": {
-    "th": "ยังไม่มีบัญชีที่ล็อกอินผ่าน จึงทดสอบไม่ได้",
-    "en": "No working account yet, so it cannot be tested"
+    "th": "ไม่มีชื่อผู้ใช้และรหัสผ่านในไฟล์",
+    "en": "No username or password was provided"
    }
   },
   {
@@ -260,8 +260,8 @@
    "special": false,
    "stage": "waiting",
    "reason": {
-    "th": "ยังไม่มีบัญชีที่ล็อกอินผ่าน จึงทดสอบไม่ได้",
-    "en": "No working account yet, so it cannot be tested"
+    "th": "เว็บปฏิเสธคำขอล็อกอินจากระบบ ต้องลองล็อกอินเองเพื่อยืนยันรหัส",
+    "en": "The website refuses our sign-in request. Sign in by hand to confirm the password"
    }
   },
   {
@@ -284,8 +284,8 @@
    "special": false,
    "stage": "waiting",
    "reason": {
-    "th": "ยังไม่มีบัญชีที่ล็อกอินผ่าน จึงทดสอบไม่ได้",
-    "en": "No working account yet, so it cannot be tested"
+    "th": "เว็บแจ้งว่าชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง",
+    "en": "The website says the username or password is wrong"
    }
   },
   {
@@ -530,8 +530,8 @@
    "special": false,
    "stage": "waiting",
    "reason": {
-    "th": "ยังไม่มีบัญชีที่ล็อกอินผ่าน จึงทดสอบไม่ได้",
-    "en": "No working account yet, so it cannot be tested"
+    "th": "เว็บแจ้งว่าอีเมลหรือรหัสผ่านไม่ถูกต้อง",
+    "en": "The website says the e-mail or password is wrong"
    }
   },
   {
@@ -583,10 +583,10 @@
    "status": "online",
    "note": "",
    "special": false,
-   "stage": "waiting",
+   "stage": "unavailable",
    "reason": {
-    "th": "ยังไม่มีบัญชีที่ล็อกอินผ่าน จึงทดสอบไม่ได้",
-    "en": "No working account yet, so it cannot be tested"
+    "th": "เปลี่ยนเป็นเว็บรีวิวของใช้ในบ้านแล้ว ไม่มีระบบลงประกาศ",
+    "en": "Now a household product review site, with no way to post listings"
    }
   },
   {
@@ -659,8 +659,8 @@
    "special": false,
    "stage": "waiting",
    "reason": {
-    "th": "ยังไม่มีบัญชีที่ล็อกอินผ่าน จึงทดสอบไม่ได้",
-    "en": "No working account yet, so it cannot be tested"
+    "th": "เว็บแจ้งว่าอีเมลหรือรหัสผ่านไม่ถูกต้อง หรือบัญชีถูกระงับ",
+    "en": "The website says the e-mail or password is wrong, or the account is suspended"
    }
   },
   {
@@ -695,8 +695,8 @@
    "special": false,
    "stage": "waiting",
    "reason": {
-    "th": "ยังไม่มีบัญชีที่ล็อกอินผ่าน จึงทดสอบไม่ได้",
-    "en": "No working account yet, so it cannot be tested"
+    "th": "เว็บแจ้งว่าไม่มีชื่อผู้ใช้นี้",
+    "en": "The website says this username does not exist"
    }
   },
   {
@@ -731,8 +731,8 @@
    "special": false,
    "stage": "waiting",
    "reason": {
-    "th": "ยังไม่มีบัญชีที่ล็อกอินผ่าน จึงทดสอบไม่ได้",
-    "en": "No working account yet, so it cannot be tested"
+    "th": "ต้องใช้ชื่อผู้ใช้ 3-20 ตัว แต่รหัสที่มีเป็นอีเมล",
+    "en": "Its usernames have 3 to 20 characters, but the one we have is an e-mail address"
    }
   },
   {
@@ -951,8 +951,8 @@
    "special": false,
    "stage": "waiting",
    "reason": {
-    "th": "ยังไม่มีบัญชีที่ล็อกอินผ่าน จึงทดสอบไม่ได้",
-    "en": "No working account yet, so it cannot be tested"
+    "th": "ล็อกอินแล้วเว็บไม่ให้เข้าและไม่แจ้งเหตุผล ต้องลองล็อกอินเอง",
+    "en": "The website does not sign us in and gives no reason. Try signing in by hand"
    }
   },
   {
