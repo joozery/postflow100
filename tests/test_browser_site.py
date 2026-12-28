@@ -593,6 +593,14 @@ async def test_a_form_the_browser_holds_back_was_certainly_not_sent():
     assert sent == ["area=66.43", "area=66"]
 
 
+async def test_a_button_the_website_switched_off_says_why():
+    form = "<p class=why>Controlled goods</p><form><button id=save disabled>Save</button></form>"
+    with pytest.raises(PermanentError, match="nothing was sent: Controlled goods$"):
+        await submit_form(form, [], blocked_selector=".why")
+    with pytest.raises(PermanentError, match="nothing was sent$"):
+        await submit_form(form, [])
+
+
 async def test_a_form_sent_back_with_a_complaint_was_refused():
     form = "<form action=/save method=post><button id=save>Save</button></form>"
     complaint = "<p class=wrong>Choose the floors</p><p class=wrong hidden>Old</p>"

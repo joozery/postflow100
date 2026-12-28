@@ -25,6 +25,8 @@ RECIPE = SiteRecipe(
     ),
     image_inputs=tuple(f"#file_{n}" for n in range(1, 10)), max_images=9,
     submit_selector="#btn-save-market",
+    # It reads "water heater" in a description as selling one, which needs a safety licence.
+    blocked_selector="span.text-muted:has-text('พบ:')",
     success_selector="",  # found in "my listings" instead
     my_listings_url="https://rakpramool.com/index.php?page=my_market_products",
     listing_link_selector="a[href*='view_market_product']",

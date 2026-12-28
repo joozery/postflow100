@@ -216,6 +216,8 @@ class SiteRecipe:
     photos_sent_to: str = ""
     # Shown when the website sends the form back because something in it is missing or wrong.
     refused_selector: str = ""
+    # Its warning while it keeps the submit button switched off.
+    blocked_selector: str = ""
     # Listings appear only after the website's own staff approved them, sometimes hours later.
     moderated: bool = False
     pause_ms: int = 0  # some forums ignore a post sent within seconds of opening the form
@@ -718,6 +720,8 @@ class BrowserSiteAdapter(WebsiteAdapter):
             # The same checks as a real click: a warning on top of the button stops here.
             await page.click(recipe.submit_selector, trial=True)
         except PlaywrightError as exc:
+            if off := await self._button_off(ctx):
+                raise PermanentError(off) from exc
             raise TransientError("The listing form did not look as expected") from exc
         alerts: list[str] = []
         if recipe.confirm_submit:
@@ -776,6 +780,20 @@ class BrowserSiteAdapter(WebsiteAdapter):
         if not found:
             raise UncertainSubmission(f"Submitted, but not yet visible in my listings{said}")
         return found
+
+    async def _button_off(self, ctx: Context) -> str:
+        """Some websites check the text while it is typed and switch their button off."""
+        with contextlib.suppress(PlaywrightError):
+            page = await self._page(ctx)
+            button = page.locator(self.recipe.submit_selector)
+            if await button.count() == 1 and await button.is_disabled():
+                said = ""
+                if self.recipe.blocked_selector:
+                    said = " / ".join(await page.locator(self.recipe.blocked_selector).locator(
+                        "visible=true").all_inner_texts())
+                return ("The website switched its submit button off, nothing was sent"
+                        + (f": {' '.join(said.split())[:250]}" if said else ""))
+        return ""
 
     async def _refusal(self, page: Page, sent: bool) -> str:
         """Why the form was certainly not accepted, or nothing when that is not certain."""
