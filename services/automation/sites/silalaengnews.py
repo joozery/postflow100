@@ -15,9 +15,8 @@ RECIPE = SiteRecipe(
     key="silalaengnews.com", name="ศิลาแลงนิวส์ (ทดลอง)", trial=True, match_title=True,
     required=("title", "description", "province", "contactName", "contactPhone", "contactEmail"),
     login_url="http://silalaengnews.com/signup.php",
-    username_selector="#loginForm [name=email]",
-    password_selector="#loginForm [name=pass]",  # noqa: S106
-    login_submit_selector="#loginForm [type=submit]",
+    # The website shows a page in between, which the generic sign-in waits for.
+    username_selector="", password_selector="", login_submit_selector="",
     logged_in_selector="a[href*='logout.php']",
     new_listing_url="http://silalaengnews.com/member/classifieds-post.php",
     fields=(
