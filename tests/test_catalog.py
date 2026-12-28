@@ -31,7 +31,7 @@ async def test_only_trials_a_person_can_finish_are_offered():
 
     items = (await catalog(None))["items"]
     trials = {s["key"] for s in items if s["canTrial"]}
-    assert trials == {"10property.com", "market2easy.com", "teedin2.com"}
+    assert trials == {"10property.com", "market2easy.com", "silalaengnews.com", "teedin2.com"}
     assert all(s["stage"] == "testing" for s in items if s["canTrial"])
     listed = (await websites(None))["items"]
     assert {s["key"] for s in listed if s["usesCredits"]} == {"teedintong.com"}

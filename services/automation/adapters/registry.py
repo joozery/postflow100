@@ -27,6 +27,7 @@ from automation.sites import (
     regional_property,
     sawasdmarket,
     siamadvisor,
+    silalaengnews,
     sinkaonline,
     talad,
     taladx,
@@ -48,7 +49,7 @@ ADAPTERS: dict[str, WebsiteAdapter] = {
                        ezymar, bkkasset, banteedin108, sawasdmarket, talad, mall2hand,
                        prakardteedin, myhomedd, siamadvisor, thaihomelist, hometophit,
                        sinkaonline, rakpaktai, tenproperty, market2easy, taladx,
-                       hyresidence, teedin2, rakpramool)),
+                       hyresidence, teedin2, rakpramool, silalaengnews)),
     ]
 }
 

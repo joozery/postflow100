@@ -107,7 +107,7 @@
    "status": "online",
    "note": "",
    "special": false,
-   "stage": "waiting",
+   "stage": "testing",
    "reason": {
     "th": "ต้องมีคนพิมพ์รหัสยืนยัน (CAPTCHA) ทุกประกาศ",
     "en": "A person must type a CAPTCHA for every listing"

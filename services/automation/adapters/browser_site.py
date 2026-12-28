@@ -106,7 +106,7 @@ class FormField:
     selector: str
     source: str  # key of the mapped payload
     # fill | select | pick | menu | check | click | wait | ckeditor | ckeditor5 | tinymce |
-    # nicedit | html
+    # nicedit | summernote | html
     kind: str = "fill"
     values: dict[str, str] = field(default_factory=dict)  # our value -> website's value
     fixed: str = ""  # always this value, whatever the property says
@@ -501,6 +501,13 @@ class BrowserSiteAdapter(WebsiteAdapter):
                 await page.evaluate(
                     "([n, v]) => nicEditors.findEditor(n).setContent(v)",
                     [form.selector.lstrip("#"), html.escape(value).replace("\n", "<br>")])
+            elif form.kind == "summernote":  # `selector` is the textarea it replaces
+                # Older versions have `code` as a function of its own.
+                await page.evaluate("""([s, v]) => {
+                    const box = jQuery(s)
+                    if (box.code) box.code(v); else box.summernote('code', v)
+                    box.val(v)
+                }""", [form.selector, html.escape(value).replace("\n", "<br>")])
             elif form.kind == "ckeditor5":  # `selector` is the box people type in
                 await self._paste(page, form.selector, value)
             elif form.kind == "check":

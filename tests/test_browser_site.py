@@ -783,6 +783,23 @@ async def test_the_page_after_submitting_gives_the_number_and_takes_the_photos(t
             await adapter.create_listing(ctx, {"title": "x"}, [], "key")
 
 
+@pytest.mark.parametrize("script", [
+    "$.fn.code = function (v) { shown.innerHTML = v }",
+    "$.fn.summernote = function (_, v) { shown.innerHTML = v }",
+])
+async def test_summernote_takes_the_description(script):
+    recipe = bare_recipe(fields=(FormField("#text", "description", "summernote"),))
+    async with isolated_context(None, 5_000) as context:
+        page = await context.new_page()
+        await page.set_content(f"""<textarea id=text hidden></textarea><div id=shown></div><script>
+            var $ = jQuery = function (s) {{ return Object.assign(Object.create($.fn),
+                {{ val: v => {{ document.querySelector(s).value = v }} }}) }}
+            $.fn = {{}}; {script}</script>""")
+        await BrowserSiteAdapter(recipe, 5_000).fill_form(page, {"description": "<b>\n2"}, [])
+        assert await page.inner_text("#shown") == "<b>\n2"
+        assert await page.input_value("#text") == "&lt;b&gt;<br>2"
+
+
 async def test_a_description_is_pasted_and_checked():
     recipe = bare_recipe(fields=(FormField("#text", "description", "ckeditor5"),))
     async with isolated_context(None, 5_000) as context:
