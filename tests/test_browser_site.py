@@ -562,6 +562,46 @@ async def test_a_refusal_keeps_what_the_website_said():
     assert "HTTP 200, /save, Check the title, This text has a forbidden word" in str(refused.value)
 
 
+async def submit_form(form: str, sent: list[str], after: str = "", **changes):
+    async def site(route):
+        if route.request.method == "POST":
+            sent.append(route.request.post_data or "")
+        path = route.request.url.removeprefix("http://bare.test")
+        pages = {"/mine": "<i id=in></i>", "/new": form, "/save": after}
+        await route.fulfill(body=pages[path], content_type="text/html")
+
+    adapter = BrowserSiteAdapter(bare_recipe(**changes), 5_000)
+    async with isolated_context(None, 5_000) as context:
+        page = await context.new_page()
+        await page.route("**/*", site)
+        ctx = SimpleNamespace(scratch={"page": page}, reference="A1", credentials={})
+        await adapter.create_listing(ctx, {"title": "x", "usableArea": 66.43}, [], "key")
+
+
+async def test_a_form_the_browser_holds_back_was_certainly_not_sent():
+    form = ("<form action=/save method=post{}><input name=area type=number>"
+            "<button id=save>Save</button></form>")
+    area = FormField("[name=area]", "usableArea")
+    sent: list[str] = []
+    with pytest.raises(PermanentError, match="not sent.*area: "):
+        await submit_form(form.format(""), sent, fields=(area,))
+    assert not sent
+    with pytest.raises(UncertainSubmission):  # it did go out, so nothing is certain
+        await submit_form(form.format(" novalidate"), sent, fields=(area,))
+    with pytest.raises(UncertainSubmission):
+        await submit_form(form.format(""), sent, fields=(replace(area, decimals=0),))
+    assert sent == ["area=66.43", "area=66"]
+
+
+async def test_a_form_sent_back_with_a_complaint_was_refused():
+    form = "<form action=/save method=post><button id=save>Save</button></form>"
+    complaint = "<p class=wrong>Choose the floors</p><p class=wrong hidden>Old</p>"
+    with pytest.raises(PermanentError, match="did not accept the form: Choose the floors$"):
+        await submit_form(form, [], complaint, refused_selector=".wrong")
+    with pytest.raises(UncertainSubmission):
+        await submit_form(form, [], "Thank you", refused_selector=".wrong")
+
+
 def test_a_board_without_a_price_box_gets_the_price_in_its_text():
     data = {"code": "A1", "listingType": "sale", "salePrice": 8_000_000.0, "description": "Nice"}
     board = BrowserSiteAdapter(bare_recipe(fields=(FormField("#t", "description"),)))
@@ -801,6 +841,14 @@ def test_onlineoops_takes_every_kind_of_property():
                  "office", "warehouse"):
         assert adapter.validate_property({
             "propertyType": kind, "description": "x", "contact": {"phone": "1"}}) == []
+
+
+def test_sinkaonline_chooses_the_last_level_for_every_kind_of_property():
+    adapter = registry.ADAPTERS["sinkaonline.com"]
+    group, kind = adapter.recipe.fields[1:3]
+    assert set(group.values) == set(kind.values) and len(kind.values) == 8
+    assert (group.values["house"], kind.values["house"]) == ("61", "348")
+    assert (group.values["land"], kind.values["land"]) == ("62", "358")
 
 
 async def test_a_slow_submission_is_not_cut_off():

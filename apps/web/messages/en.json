@@ -224,6 +224,7 @@
   "job.cancel": "Cancel job",
   "job.cancelTitle": "Cancel this job?",
   "job.verified": "Verified, resume",
+  "job.awaitsApproval": "Sent, waiting for the website to approve it. Check again later; do not post it twice yet",
   "job.checkAgain": "Check again",
   "job.notPublished": "Not there, publish again",
   "job.notPublishedTitle": "Did you check that the listing is not on the website?",

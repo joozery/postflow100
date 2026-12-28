@@ -20,7 +20,8 @@ RECIPE = SiteRecipe(
         F("select[name=sub_category_id]", "propertyType", "select", TYPES),
         F("[data-a=deal]", "listingType", "select", {"sale": "ขาย", "rent": "ให้เช่า"}),
         F("[data-a=bed]", "bedrooms"), F("[data-a=bath]", "bathrooms"),
-        F("[data-a=wa]", "landArea"), F("[data-a=sqm]", "usableArea"),
+        F("[data-a=wa]", "landArea", decimals=1),
+        F("[data-a=sqm]", "usableArea", decimals=0),  # the exact size stays in the text
         F("[data-a=floors]", "floorNumber"),
         F("input[name=title]", "title"), F("input[name=price]", "price"),
         F("textarea[name=description]", "description"),

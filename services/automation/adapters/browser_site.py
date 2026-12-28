@@ -114,6 +114,7 @@ class FormField:
     optional: bool = False  # left out when the form does not show it for this kind of property
     max_length: int = 0
     remove: str = ""  # characters the website refuses, as a regular expression
+    decimals: int | None = None  # number boxes that refuse finer values, e.g. 0: whole numbers
 
     def text(self, value: str) -> str:
         if self.remove:
@@ -213,6 +214,10 @@ class SiteRecipe:
     # `photos_sent_to` is part of the address that stores them, one accepted request per photo.
     created_pattern: str = ""
     photos_sent_to: str = ""
+    # Shown when the website sends the form back because something in it is missing or wrong.
+    refused_selector: str = ""
+    # Listings appear only after the website's own staff approved them, sometimes hours later.
+    moderated: bool = False
     pause_ms: int = 0  # some forums ignore a post sent within seconds of opening the form
 
 
@@ -465,6 +470,8 @@ class BrowserSiteAdapter(WebsiteAdapter):
         picked: list[tuple[str, str, str]] = []
         for form in recipe.fields:
             raw = payload.get(form.source) or ""
+            if form.decimals is not None and isinstance(raw, float):
+                raw = round(raw, form.decimals)
             if isinstance(raw, float) and raw.is_integer():
                 raw = int(raw)  # "308.0" becomes 3080 in boxes that drop the point
             value = form.fixed or str(raw)
@@ -724,8 +731,17 @@ class BrowserSiteAdapter(WebsiteAdapter):
                     and response.frame == page.main_frame:
                 answers.append(response.status)
 
+        sent: list[str] = []
+
+        def sending(request: Request) -> None:
+            if request.resource_type in ("xhr", "fetch", "document") and (
+                    request.method != "GET" or request.is_navigation_request()) \
+                    and "/cdn-cgi/" not in request.url:  # Cloudflare's own page statistics
+                sent.append(request.url)
+
         page.on("response", answered)
-        said = ""
+        page.on("request", sending)
+        said = refusal = ""
         # From the click on, a failure no longer means "not submitted".
         try:
             if recipe.success_selector:
@@ -742,6 +758,7 @@ class BrowserSiteAdapter(WebsiteAdapter):
                 with contextlib.suppress(PlaywrightError):
                     await page.wait_for_load_state("networkidle")
             said = await self._website_said(page, answers, alerts)
+            refusal = await self._refusal(page, bool(sent))
             if recipe.created_pattern:
                 found = await self._created(page, images)
             else:
@@ -754,9 +771,33 @@ class BrowserSiteAdapter(WebsiteAdapter):
             raise UncertainSubmission(str(exc)) from exc
         except VerificationRequired as exc:
             raise UncertainSubmission("Verification appeared after submitting") from exc
+        if not found and refusal:
+            raise PermanentError(refusal)
         if not found:
             raise UncertainSubmission(f"Submitted, but not yet visible in my listings{said}")
         return found
+
+    async def _refusal(self, page: Page, sent: bool) -> str:
+        """Why the form was certainly not accepted, or nothing when that is not certain."""
+        if self.recipe.refused_selector:
+            said = await page.eval_on_selector_all(self.recipe.refused_selector, """all => [
+                ...new Set(all.filter(e => e.offsetParent).map(e => e.innerText.trim())
+                .filter(Boolean))].join(' / ').slice(0, 200)""")
+            if said:
+                return f"The website did not accept the form: {said}"
+        if sent:
+            return ""
+        # The browser itself holds a form back while one of its boxes has a value it refuses.
+        said = await page.evaluate("""selector => {
+            let button = null
+            try { button = document.querySelector(selector) } catch { }  // not plain CSS
+            const forms = button ? [button.form] : [...document.forms]
+            return forms.filter(f => f && !f.noValidate).flatMap(f => [...f.elements])
+                .filter(e => e.offsetParent && e.willValidate && !e.validity.valid)
+                .map(e => `${e.name || e.id || e.placeholder}: ${e.validationMessage}`)
+                .slice(0, 3).join(' / ')
+        }""", self.recipe.submit_selector)
+        return f"The form was not sent, a box has a value it refuses: {said}" if said else ""
 
     @staticmethod
     async def _website_said(page: Page, answers: list[int], alerts: list[str]) -> str:

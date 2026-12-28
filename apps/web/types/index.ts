@@ -112,6 +112,7 @@ export interface Job {
   message: string;
   errorCode: string | null;
   mustCheckByHand?: boolean;
+  awaitsApproval?: boolean;
   publishedUrl?: string;
   scheduledAt: string | null;
   startedAt: string | null;

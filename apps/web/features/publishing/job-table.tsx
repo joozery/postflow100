@@ -47,7 +47,7 @@ export function JobActions({ job, showLog = true }: { job: Job; showLog?: boolea
       )}
       {can.edit && job.status === "failed" && job.errorCode === "SUBMISSION_UNCERTAIN" && (
         <Confirm title={t("job.notPublishedTitle")} description={t("job.notPublishedHint")} onConfirm={() => action.mutate("not-published")}>
-          <Button size="sm" variant="primary">{t("job.notPublished")}</Button>
+          <Button size="sm" variant={job.awaitsApproval ? "ghost" : "primary"}>{t("job.notPublished")}</Button>
         </Confirm>
       )}
       {can.edit && !DONE.includes(job.status) && !job.cancelRequested && (
@@ -101,7 +101,7 @@ export function JobTable({ jobs }: { jobs: Job[] }) {
                 {job.status === "scheduled" ? formatDate(job.scheduledAt, lang) : formatDuration(job.startedAt, job.finishedAt, now)}
               </td>
               <td className={table.td}>
-                <p className={`max-w-64 text-xs ${job.status === "failed" ? "text-error" : "text-muted"}`}>{job.message}</p>
+                <p className={`max-w-64 text-xs ${job.status === "failed" && !job.awaitsApproval ? "text-error" : "text-muted"}`}>{job.awaitsApproval ? t("job.awaitsApproval") : job.message}</p>
                 {job.challenge && <div className="mt-1"><CaptchaAnswer job={job} /></div>}
               </td>
               <td className={table.td}><JobActions job={job} /></td>

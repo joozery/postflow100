@@ -11,9 +11,10 @@ from automation.adapters.browser_site import FormField as F
 from automation.adapters.browser_site import SiteRecipe
 
 UPLOAD = "form[action='uploadnew.php?count={n}']"
-# House or commercial building, land, other.
-TYPES = {"house": "61", "townhouse": "61", "commercial": "61", "office": "61", "land": "62",
-         "condominium": "63", "apartment": "63", "warehouse": "63"}
+# Buildings or land, and then the kind: the form is refused until the last level is chosen.
+KINDS = {"house": "348", "townhouse": "349", "condominium": "350", "apartment": "353",
+         "office": "347", "commercial": "357", "warehouse": "357", "land": "358"}
+GROUPS = {kind: "62" if kind == "land" else "61" for kind in KINDS}
 
 RECIPE = SiteRecipe(
     key="sinkaonline.com", name="Sinka Online",
@@ -24,7 +25,8 @@ RECIPE = SiteRecipe(
     new_listing_url="https://sinkaonline.com/items_postadd1.php?Parentid=1&lang=th",
     fields=(
         F("#poll a[onclick='getVote(12)']", "", "click", fixed="property"),
-        F("#poll a[onclick='getVote({value})']", "propertyType", "click", TYPES),
+        F("#poll a[onclick='getVote({value})']", "propertyType", "click", GROUPS),
+        F("#poll a[onclick='getVote({value})']", "propertyType", "click", KINDS),
         F("#poll img[src*='10.png']", "", "wait", fixed="chosen"),
         F("#x_Post_Topic", "title"),
         F("#x_Post_Topic_Eng", "title"),  # refused when empty; the site's translation is broken

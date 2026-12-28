@@ -24,10 +24,20 @@ def must_check_by_hand(job: Doc) -> bool:
                 and Capability.VERIFY not in adapter.capabilities)
 
 
+def awaits_approval(job: Doc) -> bool:
+    """Sent to a website that shows listings only after its own staff approved them."""
+    from automation.adapters.registry import get_adapter
+
+    recipe = getattr(get_adapter(job.get("websiteKey") or ""), "recipe", None)
+    return bool(job.get("errorCode") == "SUBMISSION_UNCERTAIN"
+                and getattr(recipe, "moderated", False))
+
+
 def job_view(job: Doc) -> dict:
     hidden = {"activeKey", "idempotencyKey", "workerToken", "custom", "challengeAnswer"}
     view = serialize({k: v for k, v in job.items() if k not in hidden})
-    return {**view, "mustCheckByHand": must_check_by_hand(job)}
+    return {**view, "mustCheckByHand": must_check_by_hand(job),
+            "awaitsApproval": awaits_approval(job)}
 
 
 async def publish_job(redis: Redis, job: Doc) -> None:

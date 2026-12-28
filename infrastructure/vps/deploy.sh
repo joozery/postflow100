@@ -33,7 +33,7 @@ run() { runuser -u post100 -- env HOME=/var/lib/post100 PATH=/opt/post100/node/b
 run bash -c "cd $APP/services && uv sync --no-dev -q"
 run bash -c "cd $APP/apps/web && pnpm install --frozen-lockfile && pnpm build"
 
-unit() { # name, directory, command
+unit() { # name, directory, command, extra lines
   cat >"/etc/systemd/system/post100-$1.service" <<UNIT
 [Unit]
 Description=POST100 $1
@@ -52,6 +52,7 @@ RestartSec=5
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=full
+${4:-}
 
 [Install]
 WantedBy=multi-user.target
@@ -59,7 +60,8 @@ UNIT
 }
 PY=$APP/services/.venv/bin
 unit api "$APP/services" "$PY/uvicorn app.main:app --host 127.0.0.1 --port 8100 --no-access-log --proxy-headers"
-unit worker "$APP/services" "$PY/celery -A automation.workers.celery_app worker --loglevel=info --concurrency=2"
+unit worker "$APP/services" "$PY/celery -A automation.workers.celery_app worker --loglevel=info --concurrency=2" \
+  $'KillMode=mixed\nTimeoutStopSec=360'  # a listing being sent is finished first (jobs take 300 s at most)
 unit beat "$APP/services" "$PY/celery -A automation.workers.celery_app beat --loglevel=warning --schedule /var/lib/post100/celerybeat-schedule"
 unit web "$APP/apps/web" "$APP/apps/web/node_modules/.bin/next start -H 127.0.0.1 -p 3100"
 systemctl daemon-reload
