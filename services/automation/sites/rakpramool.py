@@ -1,7 +1,7 @@
-"""rakpramool.com -- DRAFT, not registered.
+"""rakpramool.com -- TRIAL: filled, but no real submission is confirmed.
 
-Every listing must tick "legal_consent_clause11_12", which the website calls a legally binding
-digital signature. The account owner has to agree to that before this recipe is offered.
+Every listing ticks "legal_consent_clause11_12" (the goods are legal and the seller answers for
+their licences), which the website keeps as a digital signature. The owner agreed on 2026-12-28.
 """
 
 from automation.adapters.browser_site import FormField as F

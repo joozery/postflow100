@@ -564,10 +564,10 @@
    "status": "online",
    "note": "",
    "special": false,
-   "stage": "waiting",
+   "stage": "testing",
    "reason": {
-    "th": "ต้องยอมรับข้อตกลงที่ผูกพันตามกฎหมายทุกประกาศ รอตัดสินใจ",
-    "en": "Every listing needs a legally binding agreement. Waiting for a decision"
+    "th": "กรอกฟอร์มผ่านแล้ว รอลงประกาศจริงเพื่อยืนยัน",
+    "en": "The form is filled correctly. Waiting for a real listing to confirm it"
    }
   },
   {
