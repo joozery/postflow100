@@ -783,6 +783,28 @@ async def test_the_page_after_submitting_gives_the_number_and_takes_the_photos(t
             await adapter.create_listing(ctx, {"title": "x"}, [], "key")
 
 
+async def test_a_slow_submission_is_not_cut_off():
+    async with isolated_context(None, 1_000) as context:
+        page = await context.new_page()
+        listed = False
+
+        async def serve(route):
+            nonlocal listed
+            if route.request.method == "POST":  # longer than the time limit of a click
+                await asyncio.sleep(2)
+                listed = True
+            body = "<a id=in>me</a><form method=post action=/save><button id=save>Save</button>"
+            if route.request.url.endswith("/mine") and listed:
+                body += "<p><a href=/view/7>Nice house</a></p>"
+            await route.fulfill(body=body, content_type="text/html")
+
+        await page.route("**/*", serve)
+        ctx = SimpleNamespace(scratch={"page": page}, reference="A1", credentials={})
+        listing = await BrowserSiteAdapter(bare_recipe(), 1_000).create_listing(
+            ctx, {"title": "Nice house"}, [], "key")
+        assert listing.external_id == "7"
+
+
 @pytest.mark.parametrize("script", [
     "$.fn.code = function (v) { shown.innerHTML = v }",
     "$.fn.summernote = function (_, v) { shown.innerHTML = v }",

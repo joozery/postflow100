@@ -14,7 +14,7 @@ RECIPE = SiteRecipe(
     logged_in_selector="a[href*='logout']",
     new_listing_url="https://www.malldd.com/posting",
     fields=(
-        F("#name", "title"),
+        F("#name", "title", max_length=75),  # it cuts off the rest without a word
         F("#section", "listingType", "select", {"sale": "1", "rent": "3"}),
         F("#group", "", "select", fixed="6"),  # อสังหาริมทรัพย์
         F("#cate", "propertyType", "pick", TYPES),

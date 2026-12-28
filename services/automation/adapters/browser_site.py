@@ -730,8 +730,10 @@ class BrowserSiteAdapter(WebsiteAdapter):
                 await page.locator(recipe.success_selector).wait_for()
             else:  # not known yet: let the request finish, then look in "my listings"
                 # Some websites start uploading the photos only now, and post the form last.
+                # Many photos in one form take longer than a click may, so only they are waited for:
+                # giving up in the middle would cut the submission off.
                 async with self._uploads_finished(page):
-                    await page.click(recipe.submit_selector)
+                    await page.click(recipe.submit_selector, no_wait_after=True)
                 await page.wait_for_timeout(3000)
                 # Maps and advertisements can keep a page busy for ever.
                 with contextlib.suppress(PlaywrightError):

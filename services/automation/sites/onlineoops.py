@@ -7,6 +7,10 @@ TYPES = {"house": "home", "condominium": "condominium", "townhouse": "townhouse"
          "land": "land", "commercial": "commercial-building", "apartment": "apartment",
          "office": "office-space", "warehouse": "others"}
 
+# Which boxes there are depends on the kind of property; a condominium must have its bedrooms.
+ROOMS = "#post-form select[name^=Attr]:has(option:text('{}'))"
+MOST = {"5": ">5", **{str(n): ">5" for n in range(6, 201)}}
+
 RECIPE = SiteRecipe(
     key="market.onlineoops.com", name="OnlineOops", match_title=True,
     required=("description", "contactPhone"),
@@ -24,6 +28,10 @@ RECIPE = SiteRecipe(
         F("#postmarketthth-detail", "description"),
         F("#province", "province", "pick"), F("#district_id", "district", "pick"),
         F("#postcontact-mobile", "contactPhone"),
+        F("#post-form [name^=Attr]", "propertyType", "wait", {"apartment": "", "warehouse": ""}),
+        F(ROOMS.format("ห้องนอน"), "bedrooms", "select", MOST, optional=True),
+        F(ROOMS.format("ห้องน้ำ"), "bathrooms", "select", MOST, optional=True),
+        F(ROOMS.format("ที่จอดรถ"), "parkingSpaces", "select", MOST, optional=True),
     ),
     image_input_selector="#postmarketthth-images", max_images=6,
     submit_selector="#post-form button:has-text('ยืนยันลงประกาศ')",
