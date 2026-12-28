@@ -28,7 +28,8 @@ RECIPE = SiteRecipe(
         F("#postmarketthth-detail", "description"),
         F("#province", "province", "pick"), F("#district_id", "district", "pick"),
         F("#postcontact-mobile", "contactPhone"),
-        F("#post-form [name^=Attr]", "propertyType", "wait", {"apartment": "", "warehouse": ""}),
+        F("#post-form [name^=Attr]", "propertyType", "wait",
+          {**TYPES, "apartment": "", "warehouse": ""}),  # these two have no such boxes
         F(ROOMS.format("ห้องนอน"), "bedrooms", "select", MOST, optional=True),
         F(ROOMS.format("ห้องน้ำ"), "bathrooms", "select", MOST, optional=True),
         F(ROOMS.format("ที่จอดรถ"), "parkingSpaces", "select", MOST, optional=True),

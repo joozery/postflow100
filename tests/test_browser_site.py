@@ -783,6 +783,14 @@ async def test_the_page_after_submitting_gives_the_number_and_takes_the_photos(t
             await adapter.create_listing(ctx, {"title": "x"}, [], "key")
 
 
+def test_onlineoops_takes_every_kind_of_property():
+    adapter = registry.ADAPTERS["market.onlineoops.com"]
+    for kind in ("house", "condominium", "townhouse", "land", "commercial", "apartment",
+                 "office", "warehouse"):
+        assert adapter.validate_property({
+            "propertyType": kind, "description": "x", "contact": {"phone": "1"}}) == []
+
+
 async def test_a_slow_submission_is_not_cut_off():
     async with isolated_context(None, 1_000) as context:
         page = await context.new_page()
