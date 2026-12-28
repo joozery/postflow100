@@ -1,14 +1,14 @@
-"""teedintong.com -- TRIAL: filled, but no real submission is confirmed.
+"""teedintong.com -- proven by a real listing (3422, 2026-12-28), public at once.
 
 One photo only. A new listing goes into a queue that the website's admin works through,
-so it may not be public, or visible in "my listings" under our title, straight away.
+who may rewrite its text later. Each listing costs 20 of the account's credits.
 """
 
 from automation.adapters.browser_site import FormField as F
 from automation.adapters.browser_site import SiteRecipe
 
 RECIPE = SiteRecipe(
-    key="teedintong.com", name="ที่ดินทอง (ทดลอง หัก 20 เครดิต)", trial=True, match_title=True,
+    key="teedintong.com", name="ที่ดินทอง (หัก 20 เครดิต)", match_title=True, uses_credits=True,
     required=("description", "address"),
     login_url="https://www.teedintong.com/login.php",
     username_selector="", password_selector="", login_submit_selector="",
@@ -20,7 +20,7 @@ RECIPE = SiteRecipe(
     ),
     image_inputs=("#photo",),
     submit_selector="form button[type=submit]",
-    success_selector="",  # unknown until a real submission
+    success_selector="",  # found in "my listings" instead
     my_listings_url="https://www.teedintong.com/my_listings.php",
     listing_link_selector="a[href^='/listing/']",
 )

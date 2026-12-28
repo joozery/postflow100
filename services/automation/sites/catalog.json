@@ -512,13 +512,8 @@
    "order": 48,
    "domain": "teedintong.com",
    "status": "online",
-   "note": "",
-   "special": false,
-   "stage": "testing",
-   "reason": {
-    "th": "หัก 20 เครดิตต่อประกาศ รออนุมัติให้ลงทดสอบ",
-    "en": "Costs 20 credits per listing. Waiting for approval to test"
-   }
+   "note": "หัก 20 เครดิตต่อประกาศ",
+   "special": false
   },
   {
    "order": 49,
@@ -748,8 +743,8 @@
    "special": false,
    "stage": "testing",
    "reason": {
-    "th": "ต้องมีคนตอบ CAPTCHA ทุกประกาศ รอทดสอบพร้อมกัน",
-    "en": "A person must answer a CAPTCHA for each listing. Waiting to test together"
+    "th": "ต้องมีคนพิมพ์ CAPTCHA ทุกประกาศ กด “ลองลงประกาศ” แล้วพิมพ์ตามภาพ",
+    "en": "A person types the CAPTCHA for every listing. Press “Try publishing” and type it"
    }
   },
   {
@@ -980,8 +975,8 @@
    "special": false,
    "stage": "testing",
    "reason": {
-    "th": "ต้องมีคนตอบ CAPTCHA ทุกประกาศ รอทดสอบพร้อมกัน",
-    "en": "A person must answer a CAPTCHA for each listing. Waiting to test together"
+    "th": "ต้องมีคนพิมพ์ CAPTCHA ทุกประกาศ กด “ลองลงประกาศ” แล้วพิมพ์ตามภาพ",
+    "en": "A person types the CAPTCHA for every listing. Press “Try publishing” and type it"
    }
   },
   {
@@ -1016,8 +1011,8 @@
    "special": false,
    "stage": "testing",
    "reason": {
-    "th": "ลงจริงแล้ว 1 ครั้ง แต่ประกาศหายไปจากเว็บก่อนได้รับอนุมัติ ต้องหาสาเหตุก่อนลงใหม่",
-    "en": "One listing was sent but it is gone from the website before approval. The reason must be found first"
+    "th": "ลงจริงแล้ว รอแอดมินของเว็บอนุมัติ",
+    "en": "A real listing is waiting for the website’s admin to approve it"
    }
   },
   {

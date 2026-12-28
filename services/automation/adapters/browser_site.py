@@ -176,6 +176,7 @@ class SiteRecipe:
     # Not yet proven by a real submission: offered as a trial, and never sent a second time.
     trial: bool = False
     allow_site_description: bool = False
+    uses_credits: bool = False  # every listing costs the account something: never pre-selected
     required: tuple[str, ...] = ()  # property fields this website insists on
     # "My listings" shows our title, not the code: find the card that carries it.
     match_title: bool = False

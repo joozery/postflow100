@@ -50,11 +50,11 @@ export function Wizard({ initialProperties, initialSite = "" }: { initialPropert
   // Websites that can only be signed in to are connected elsewhere, never published to.
   const sources = useWebsites();
   const websites = (sources.data?.items ?? []).filter((w) =>
-    w.capabilities.includes("create_listing") && !w.requiresAnswer && (!initialSite || w.key === initialSite)
+    w.capabilities.includes("create_listing") && (initialSite ? w.key === initialSite : !w.requiresAnswer)
   );
   const accounts = useAccounts().data?.items ?? [];
   const websiteKeys = pickedKeys ?? websites
-    .filter((w) => (initialSite || (!w.isDemo && !w.isTrial)) && accounts.some((a) => a.websiteKey === w.key && a.status === "connected"))
+    .filter((w) => (initialSite || (!w.isDemo && !w.isTrial && !w.usesCredits)) && accounts.some((a) => a.websiteKey === w.key && a.status === "connected"))
     .map((w) => w.key);
   const usable = accounts.filter((a) => websiteKeys.includes(a.websiteKey) && a.status === "connected");
   // Selections of accounts whose website was unticked afterwards do not count.
@@ -119,6 +119,7 @@ export function Wizard({ initialProperties, initialSite = "" }: { initialPropert
         <p className="mb-4 rounded-lg bg-blue-50 p-3 text-sm text-blue-900">
           {sources.data && !websites.length ? t("wizard.noAccounts") : t("wizard.singleSite", { site: initialSite })}
           {websites[0]?.isTrial && <strong className="block">{t("wizard.realTrial")}</strong>}
+          {websites[0]?.requiresAnswer && <span className="block">{t("wizard.answerNeeded")}</span>}
         </p>
       )}
       <ol className="mb-4 flex flex-wrap gap-2">

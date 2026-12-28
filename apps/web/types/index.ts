@@ -189,6 +189,8 @@ export interface Website {
   isDemo: boolean;
   isTrial: boolean;
   requiresAnswer: boolean;
+  /** Each listing costs the connected account credits. */
+  usesCredits: boolean;
   capabilities: string[];
   rateLimitPerMinute: number;
   credentialFields: FieldSpec[];

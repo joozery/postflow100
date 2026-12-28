@@ -26,17 +26,19 @@ def test_the_catalog_agrees_with_the_registry():
             assert stages[key] == "testing", key
 
 
-async def test_trial_paths_skip_challenges_and_keep_unproven_sites_in_testing():
+async def test_only_trials_a_person_can_finish_are_offered():
     from app.routers.websites import catalog, websites
 
     items = (await catalog(None))["items"]
     trials = {s["key"] for s in items if s["canTrial"]}
-    assert trials == set()  # the five that were offered are proven, or refuse our server
+    assert trials == {"10property.com", "market2easy.com"}
     assert all(s["stage"] == "testing" for s in items if s["canTrial"])
-    challenged = {s["key"] for s in (await websites(None))["items"] if s["requiresAnswer"]}
+    listed = (await websites(None))["items"]
+    assert {s["key"] for s in listed if s["usesCredits"]} == {"teedintong.com"}
+    challenged = {s["key"] for s in listed if s["requiresAnswer"]}
     assert {"thaihomelist.com", "myhomedd.com", "10property.com",
             "market2easy.com", "taladx.com"} <= challenged
-    assert trials.isdisjoint(challenged)
+    assert trials <= challenged
 
 
 def test_trial_listing_fields():

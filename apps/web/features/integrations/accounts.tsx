@@ -158,7 +158,7 @@ export function Accounts({ statusOnly, site = "" }: { statusOnly?: boolean; site
                         </p>
                         {!mine.length && <p className="text-xs text-muted">{t("accounts.notSet")}</p>}
                       </div>
-                      {site === website.key && can.edit && state === "connected" && publish && !website.requiresAnswer && (
+                      {site === website.key && can.edit && state === "connected" && publish && (
                         <LinkButton size="sm" href={`/publishing/new?site=${encodeURIComponent(website.key)}`}>
                           {t(website.isTrial ? "websites.try" : "nav.newCampaign")}
                         </LinkButton>

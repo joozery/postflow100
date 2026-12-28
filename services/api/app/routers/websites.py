@@ -18,9 +18,9 @@ router = APIRouter(tags=["integrations"])
 CATALOG = Path(__file__).resolve().parents[3] / "automation" / "sites" / "catalog.json"
 
 
-# Trials with working forms awaiting suitable property data.
-# Exclude paid, blocked, broken and unconfirmed prior submissions.
-TRIAL_SITES: set[str] = set()
+# Trials a person can finish from the websites page: only the typed answer is missing.
+# Exclude blocked and broken sites, and those with an unconfirmed listing.
+TRIAL_SITES = {"10property.com", "market2easy.com"}
 
 
 def needs_answer(adapter) -> bool:
@@ -34,6 +34,7 @@ async def websites(principal: Auth):
             "key": a.key, "name": a.name, "method": a.method.value, "isDemo": a.is_demo,
             "isTrial": getattr(a, "is_trial", False),
             "requiresAnswer": needs_answer(a),
+            "usesCredits": getattr(getattr(a, "recipe", None), "uses_credits", False),
             "capabilities": sorted(c.value for c in a.capabilities),
             "rateLimitPerMinute": a.rate_limit_per_minute,
             "credentialFields": [asdict(f) for f in a.credential_fields],
@@ -59,8 +60,7 @@ async def catalog(principal: Auth):
             "key": adapter.key if adapter else None,
             "canTrial": bool(adapter and adapter.key in TRIAL_SITES
                              and getattr(adapter, "is_trial", False)
-                             and Capability.CREATE in adapter.capabilities
-                             and not needs_answer(adapter)),
+                             and Capability.CREATE in adapter.capabilities),
             "stage": "ready" if ready else site.get("stage", "waiting"),
             "reason": None if ready else site.get("reason"),
             "maxImages": getattr(getattr(adapter, "recipe", None), "max_images", 0),

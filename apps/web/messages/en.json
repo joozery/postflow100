@@ -525,6 +525,7 @@
   "problem.MIN_IMAGES": "Upload at least {count} photos",
   "wizard.singleSite": "Publish only to {site}",
   "wizard.singleDescription": "Select one property to customize the description for this website.",
+  "wizard.answerNeeded": "This site asks for a CAPTCHA on every listing. After confirming, keep the page open and type what the picture shows within two and a half minutes.",
   "wizard.realTrial": "This site is in testing. Confirming sends a real listing.",
   "websites.connected": "Connected",
   "websites.connect": "Connect",
