@@ -243,7 +243,8 @@ async def test_site_catalog_claims_no_untested_support(owner):
     assert [s["domain"] for s in data["items"] if s["stage"] == "ready"] == [
         "ezymar.com", "besthomecondo.com", "malldd.com", "est2go.com", "sinkaonline.com",
         "sbaset.com", "siamadvisor.com", "hometophit.com", "sawasdmarket.com",
-        "teedintong.com", "bkkasset.com", "พร้อมเช่า.com", "mall2hand.com", "meekhong.com",
+        "teedintong.com", "bkkasset.com", "rakpramool.com", "พร้อมเช่า.com", "mall2hand.com",
+        "meekhong.com",
         "ทรัพย์ดีอสังหาระยอง.com", "kaifrees.com", "athomegroup.net", "talad.me",
         "market.onlineoops.com", "board.rakpaktai.com"]
 

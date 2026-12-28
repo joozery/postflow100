@@ -563,12 +563,7 @@
    "domain": "rakpramool.com",
    "status": "online",
    "note": "",
-   "special": false,
-   "stage": "testing",
-   "reason": {
-    "th": "กรอกฟอร์มผ่านแล้ว รอลงประกาศจริงเพื่อยืนยัน",
-    "en": "The form is filled correctly. Waiting for a real listing to confirm it"
-   }
+   "special": false
   },
   {
    "order": 54,

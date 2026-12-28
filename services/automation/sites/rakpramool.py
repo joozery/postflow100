@@ -1,4 +1,4 @@
-"""rakpramool.com -- TRIAL: filled, but no real submission is confirmed.
+"""rakpramool.com -- proven by a real listing (24336, 2026-12-28), public at once.
 
 Every listing ticks "legal_consent_clause11_12" (the goods are legal and the seller answers for
 their licences), which the website keeps as a digital signature. The owner agreed on 2026-12-28.
@@ -8,7 +8,7 @@ from automation.adapters.browser_site import FormField as F
 from automation.adapters.browser_site import SiteRecipe
 
 RECIPE = SiteRecipe(
-    key="rakpramool.com", name="รักประมูล (ทดลอง)", trial=True, match_title=True,
+    key="rakpramool.com", name="รักประมูล", match_title=True,
     required=("description",),
     login_url="https://rakpramool.com/index.php?page=login",
     username_selector="", password_selector="", login_submit_selector="",
@@ -25,7 +25,7 @@ RECIPE = SiteRecipe(
     ),
     image_inputs=tuple(f"#file_{n}" for n in range(1, 10)), max_images=9,
     submit_selector="#btn-save-market",
-    success_selector="",
+    success_selector="",  # found in "my listings" instead
     my_listings_url="https://rakpramool.com/index.php?page=my_market_products",
     listing_link_selector="a[href*='view_market_product']",
     id_pattern=r"[?&]id=(\d+)",
