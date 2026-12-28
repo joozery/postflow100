@@ -53,11 +53,15 @@ export function SharedLogin({ websites }: { websites: Website[] }) {
               <Field label={t("accounts.sharedUsername")} required><Input name="username" required maxLength={200} autoComplete="off" /></Field>
               <Field label={t("accounts.sharedPassword")} required><Input name="password" type="password" required maxLength={200} autoComplete="new-password" /></Field>
             </div>
-            <ul className="flex flex-wrap gap-4">
+            <div className="flex items-center justify-between gap-2 border-t border-line pt-3">
+              <p className="text-sm font-medium">{t("accounts.sharedPick", { count: chosen.length, total: websites.length })}</p>
+              <Button size="sm" onClick={() => setSkipped(chosen.length === websites.length ? websites.map((w) => w.key) : [])}>{t(chosen.length === websites.length ? "wizard.noneAll" : "wizard.allAll")}</Button>
+            </div>
+            <ul className="grid gap-x-4 gap-y-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {websites.map((w) => (
                 <li key={w.key} className="flex items-center gap-2 text-sm">
                   <Checkbox label={w.name} checked={!skipped.includes(w.key)} onChange={(on) => setSkipped((l) => (on ? l.filter((k) => k !== w.key) : [...l, w.key]))} />
-                  <span>{w.name}</span>
+                  <span className="min-w-0 [overflow-wrap:anywhere]">{w.name.replace(" (ทดลอง)", "")}</span>
                 </li>
               ))}
             </ul>
