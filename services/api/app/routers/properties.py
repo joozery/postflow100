@@ -75,11 +75,13 @@ async def import_properties(file: UploadFile, db: DB, principal: Editor):
     if len(data) > excel.MAX_BYTES:
         raise ApiError(422, "FILE_TOO_LARGE", "The file is larger than 5 MB")
     valid, errors = await asyncio.to_thread(excel.parse_workbook, data)
-    created = 0
+    created, renamed = 0, []
     for row, body in valid:
         try:
-            await service.create(db, principal, body)
+            doc = await service.create(db, principal, body)
             created += 1
+            if body.code and doc["code"] != body.code:
+                renamed.append({"row": row, "from": body.code, "to": doc["code"]})
         except ApiError as exc:
             errors.append({"row": row, "message": exc.message})
         except Exception as exc:
@@ -87,7 +89,8 @@ async def import_properties(file: UploadFile, db: DB, principal: Editor):
                 raise
             errors.append({"row": row, "message": "Property code already exists"})
     await audit(db, principal, "property.import", f"{created} rows")
-    return {"created": created, "errors": sorted(errors, key=lambda e: e["row"])}
+    return {"created": created, "renamed": renamed,
+            "errors": sorted(errors, key=lambda e: e["row"])}
 
 
 @router.post("/bulk")

@@ -604,6 +604,18 @@ async def test_listings_behind_an_account_link_with_a_public_address():
     assert listing and listing.url == "http://bare.test/items/7.html"
 
 
+@pytest.mark.parametrize(("code", "found"), [("A1", None), ("A1-2", "7"), ("A1-22", None)])
+async def test_a_copy_is_not_taken_for_the_first_property(code, found):
+    async with isolated_context(None, 5_000) as context:
+        page = await context.new_page()
+        await page.route("**/*", lambda route: route.fulfill(
+            body="<a id=in>me</a><p><a href=/view/7>H</a> code A1-2</p><p><a href=/view/8>B</a>",
+            content_type="text/html"))
+        ctx = SimpleNamespace(scratch={"page": page, "title": "Other"}, reference=code)
+        listing = await BrowserSiteAdapter(bare_recipe(), 5_000).find_listing(ctx, "key")
+    assert (listing and listing.external_id) == found
+
+
 def test_photos_are_made_small_enough_for_the_website():
     source = io.BytesIO()
     Picture.effect_noise((1200, 900), 90).save(source, "JPEG", quality=95)

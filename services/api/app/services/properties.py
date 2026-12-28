@@ -72,11 +72,29 @@ def new_code() -> str:
     return f"P-{now():%y%m}-{secrets.token_hex(3).upper()}"
 
 
+async def free_code(repository: TenantRepository, code: str, own_id: ObjectId | None = None) -> str:
+    """The code itself, or with the next free number when a property has it: A1, A1-2, A1-3."""
+    async def taken(value: str) -> bool:
+        return bool(await repository.find_one({"code": value, "_id": {"$ne": own_id}}))
+
+    if not await taken(code):
+        return code
+    base, number = code, 2
+    # A copy of a copy counts on from the first one, instead of becoming A1-2-2.
+    if (match := re.fullmatch(r"(.+)-\d{1,4}", code)) and await repository.find_one(
+            {"code": match[1]}):
+        base = match[1]
+    while await taken(result := f"{base[:35]}-{number}"):
+        number += 1
+    return result
+
+
 async def create(db: Database, principal: Principal, body: PropertyFields) -> Doc:
     await ensure_capacity(db, principal.organization_id, "properties")
     data = body.model_dump(exclude_unset=True)
     await _references(db, principal, data)
-    data["code"] = data.get("code") or new_code()
+    repository = properties_repo(db, principal)
+    data["code"] = await free_code(repository, data.get("code") or new_code())
     data["status"] = data.get("status") or PropertyStatus.DRAFT
     if principal.role == Role.AGENT:
         data["assignedAgentId"] = principal.user_id
@@ -84,7 +102,7 @@ async def create(db: Database, principal: Principal, body: PropertyFields) -> Do
         data.setdefault("assignedAgentId", None)
     data["createdBy"] = principal.user_id
     _require_complete(data)
-    return await properties_repo(db, principal).insert(data)
+    return await repository.insert(data)
 
 
 async def update(db: Database, principal: Principal, property_id: str, body: PropertyFields) -> Doc:
@@ -95,7 +113,10 @@ async def update(db: Database, principal: Principal, property_id: str, body: Pro
             data.pop(key, None)
     await _references(db, principal, data)
     _require_complete({**current, **data})
-    updated = await properties_repo(db, principal).update({"_id": current["_id"]}, data)
+    repository = properties_repo(db, principal)
+    if "code" in data:
+        data["code"] = await free_code(repository, data["code"], current["_id"])
+    updated = await repository.update({"_id": current["_id"]}, data)
     assert updated
     return updated
 
@@ -105,8 +126,10 @@ async def duplicate(db: Database, principal: Principal, property_id: str) -> Doc
     await ensure_capacity(db, principal.organization_id, "properties")
     skip = {"_id", "createdAt", "updatedAt", "organizationId", "deletedAt"}
     data = {k: v for k, v in source.items() if k not in skip}
-    data.update(code=new_code(), status=PropertyStatus.DRAFT, createdBy=principal.user_id)
-    copy = await properties_repo(db, principal).insert(data)
+    repository = properties_repo(db, principal)
+    data.update(code=await free_code(repository, source["code"]), status=PropertyStatus.DRAFT,
+                createdBy=principal.user_id)
+    copy = await repository.insert(data)
     images = image_service.images_repo(db, principal)
     storage = get_storage()
     for image in await image_service.list_ready(images, source["_id"]):

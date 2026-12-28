@@ -217,7 +217,10 @@ class SiteRecipe:
 
 
 # The smallest block around each listing link that holds no other listing.
-CARD = """([selector, needles]) => {
+CARD = """([selector, title, code]) => {
+    // The whole code only: A1 is not A1-2.
+    const whole = code && new RegExp(
+        '(?<![\\\\w-])' + code.replace(/[^\\w-]/g, '\\\\$&') + '(?![\\\\w-])')
     const links = [...document.querySelectorAll(selector)]
     const count = el => new Set([...el.querySelectorAll(selector)].map(a => a.href)).size
     for (const link of links) {
@@ -225,7 +228,7 @@ CARD = """([selector, needles]) => {
         while (card.parentElement && card.parentElement !== document.body
                && count(card.parentElement) === 1) card = card.parentElement
         const text = card.textContent.replace(/\\s+/g, ' ')
-        if (needles.some(n => text.includes(n))) return link.href
+        if ((title && text.includes(title)) || (whole && whole.test(text))) return link.href
     }
     return null
 }"""
@@ -847,8 +850,9 @@ class BrowserSiteAdapter(WebsiteAdapter):
                 continue
             if recipe.match_title:
                 await page.wait_for_load_state("networkidle")
-                needles = [n for n in (ctx.scratch.get("title"), ctx.reference) if n]
-                if href := await page.evaluate(CARD, [recipe.listing_link_selector, needles]):
+                if href := await page.evaluate(
+                        CARD, [recipe.listing_link_selector, ctx.scratch.get("title"),
+                               ctx.reference]):
                     return self._listing(href)
                 continue
             if recipe.listing_row_selector:

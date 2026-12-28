@@ -73,9 +73,14 @@ export function PropertyEditor({ property }: { property?: Property }) {
         ? await api<Property>(`/properties/${property.id}`, { method: "PATCH", body })
         : await api<Property>("/properties", { method: "POST", body });
       await client.invalidateQueries({ predicate: (q) => /^\/(properties|dashboard)/.test(String(q.queryKey[0])) });
+      // A code that is already in use comes back with a number behind it.
+      if (values.code.trim() && saved.code !== values.code.trim()) {
+        if (form.getValues("code") === values.code) form.setValue("code", saved.code);
+        toast(t("property.codeChanged", { from: values.code.trim(), to: saved.code }));
+      }
       return saved;
     },
-    [client, property],
+    [client, property, form, t],
   );
 
   // Draft autosave: debounce typing and never run two saves at once.

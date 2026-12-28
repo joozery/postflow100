@@ -138,6 +138,7 @@
   "property.contactName": "ชื่อผู้ติดต่อ",
   "property.contactPhone": "โทรศัพท์",
   "property.contactEmail": "อีเมลผู้ติดต่อ",
+  "property.codeChanged": "รหัส {from} มีอยู่แล้ว จึงบันทึกเป็น {to}",
   "property.lineId": "LINE ID",
   "property.contactRemember": "บันทึกเป็นค่าเริ่มต้น",
   "property.contactRemembered": "บันทึกแล้ว ทรัพย์ใหม่จะเติมข้อมูลนี้ให้เอง",

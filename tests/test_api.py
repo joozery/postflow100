@@ -83,8 +83,7 @@ async def test_search_duplicate_archive_delete(owner):
     prop = await make_property(owner, code="FIND-ME", title="Riverside (condo)")
     assert (await owner.call("GET", "/properties?q=(condo"))["total"] == 1
     copy = await owner.call("POST", f"/properties/{prop['id']}/duplicate")
-    assert copy["status"] == "draft" and copy["code"] != "FIND-ME"
-    await owner.call("POST", "/properties", json={"code": "FIND-ME"}, expect=409)
+    assert copy["status"] == "draft" and copy["code"] == "FIND-ME-2"
     result = await owner.call("POST", "/properties/bulk",
                               json={"ids": [copy["id"]], "action": "delete"})
     assert result["done"] == 1
@@ -136,10 +135,30 @@ async def test_excel_round_trip(owner):
     book.save(out)
     result = await owner.call("POST", "/properties/import",
                               files={"file": ("p.xlsx", out.getvalue())})
-    assert result == {"created": 1, "errors": []}
+    assert result == {"created": 1, "renamed": [], "errors": []}
     again = await owner.call("POST", "/properties/import",
                              files={"file": ("p.xlsx", out.getvalue())})
-    assert again["created"] == 0 and again["errors"][0]["row"] == 2
+    assert again == {"created": 1, "errors": [],
+                     "renamed": [{"row": 2, "from": other_code, "to": f"{other_code}-2"}]}
+
+
+async def test_a_code_in_use_gets_the_next_number(make_owner):
+    owner, other = await make_owner(), await make_owner()
+    codes = [(await owner.call("POST", "/properties", json={"code": "A1"}))["code"]
+             for _ in range(3)]
+    assert codes == ["A1", "A1-2", "A1-3"]
+    assert (await other.call("POST", "/properties", json={"code": "A1"}))["code"] == "A1"
+    items = {p["code"]: p["id"] for p in (await owner.call("GET", "/properties"))["items"]}
+    copy = await owner.call("POST", f"/properties/{items['A1-2']}/duplicate")
+    assert copy["code"] == "A1-4"  # not A1-2-2
+    # Saving under its own code changes nothing; under a used one it is numbered, only once.
+    path = f"/properties/{items['A1-3']}"
+    assert (await owner.call("PATCH", path, json={"code": "A1-3"}))["code"] == "A1-3"
+    for _ in range(2):
+        assert (await owner.call("PATCH", path, json={"code": "A1"}))["code"] == "A1-3"
+    long = "L" * 40
+    await owner.call("POST", "/properties", json={"code": long})
+    assert (await owner.call("POST", "/properties", json={"code": long}))["code"] == "L" * 35 + "-2"
 
 
 async def test_credentials_are_encrypted_and_never_returned(owner, db):

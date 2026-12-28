@@ -138,6 +138,7 @@
   "property.contactName": "Contact name",
   "property.contactPhone": "Phone",
   "property.contactEmail": "Contact email",
+  "property.codeChanged": "Code {from} is already in use, so this was saved as {to}",
   "property.lineId": "LINE ID",
   "property.contactRemember": "Save as default",
   "property.contactRemembered": "Saved. New properties will be filled in with these details",

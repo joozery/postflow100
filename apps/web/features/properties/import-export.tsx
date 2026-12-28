@@ -17,7 +17,7 @@ export function ImportExport() {
     mutationFn: (file: File) => {
       const body = new FormData();
       body.append("file", file);
-      return api<{ created: number; errors: { row: number; message: string }[] }>("/properties/import", { method: "POST", body });
+      return api<{ created: number; renamed: { row: number; from: string; to: string }[]; errors: { row: number; message: string }[] }>("/properties/import", { method: "POST", body });
     },
     onSettled: () => client.invalidateQueries(),
   });
@@ -37,6 +37,9 @@ export function ImportExport() {
         {upload.data && (
           <div role="status" className="border-t border-line p-4">
             <p className="font-medium">{t("import.result", { created: upload.data.created, errors: upload.data.errors.length })}</p>
+            {upload.data.renamed.length > 0 && (
+              <ul className="mt-2 text-xs text-muted">{upload.data.renamed.map((r) => <li key={r.row}>{t("import.row", { row: r.row })}: {t("property.codeChanged", { from: r.from, to: r.to })}</li>)}</ul>
+            )}
             <ul className="mt-2 text-xs text-error">{upload.data.errors.map((e) => <li key={`${e.row}-${e.message}`}>{t("import.row", { row: e.row })}: {e.message}</li>)}</ul>
           </div>
         )}
