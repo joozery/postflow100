@@ -215,3 +215,22 @@ async def test_dashboard_shows_only_what_the_user_may_see(http, make_owner, db, 
     assert await seen(b) == (0, 0, 0, 0, False)
     # Nothing is assigned to the agent; connected accounts are shared by the organization.
     assert await seen(agent) == (0, 0, 0, 1, False)
+
+
+async def test_saved_contact_belongs_to_one_person(make_owner, db):
+    a, b = await make_owner(), await make_owner()
+    assert await a.call("GET", "/contact") == {"contact": None, "nationalIdEnding": ""}
+    contact = {"name": "Somchai", "phone": "0800000000", "email": "a@b.co", "lineId": "som"}
+    saved = await a.call("PATCH", "/contact", json={
+        "contact": contact, "nationalId": "1-2345-67890-12-1"})
+    assert saved == {"contact": contact, "nationalIdEnding": "0121"}
+    member = await db.memberships.find_one({"contact.name": "Somchai"})
+    assert b"1234567890121" not in bytes(member["nationalId"]["data"])
+    # Saving one part keeps the other.
+    await a.call("PATCH", "/contact", json={"contact": {**contact, "phone": "0811111111"}})
+    saved = await a.call("GET", "/contact")
+    assert (saved["contact"]["phone"], saved["nationalIdEnding"]) == ("0811111111", "0121")
+    for wrong in ("1234567890122", "123", "abcdefghijklm"):
+        await a.call("PATCH", "/contact", json={"nationalId": wrong}, expect=422)
+    assert (await a.call("PATCH", "/contact", json={"nationalId": ""}))["nationalIdEnding"] == ""
+    assert (await b.call("GET", "/contact"))["contact"] is None

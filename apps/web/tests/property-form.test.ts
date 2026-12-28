@@ -1,3 +1,4 @@
+import { validNationalId } from "../features/properties/national-id.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -28,4 +29,9 @@ test("hand-typed places match the lists", () => {
   assert.equal(fullProvince("จังหวัดตราด"), "ตราด");
   assert.equal(bareName("เขตบางแค"), "บางแค");
   assert.equal(bareName("เมืองตราด"), "เมืองตราด");
+});
+
+test("a national ID is checked by its last digit", () => {
+  assert.equal(validNationalId("1-2345-67890-12-1"), true);
+  for (const wrong of ["1234567890122", "123456789012", "", "123456789012a"]) assert.equal(validNationalId(wrong), false);
 });

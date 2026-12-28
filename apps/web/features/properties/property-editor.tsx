@@ -24,6 +24,7 @@ import { uploadAll } from "./image-upload";
 import { MapLink } from "./map-link";
 import { NewImages } from "./new-images";
 import { LISTING_TYPES, PROPERTY_TYPES } from "./constants";
+import { SavedContact, useSavedContact } from "./saved-contact";
 import { propertySchema, toPayload, toValues, type PropertyValues } from "./form-values";
 
 /** Connects the dropdown to react-hook-form; other props come from `Field`. */
@@ -63,6 +64,8 @@ export function PropertyEditor({ property }: { property?: Property }) {
   const form = useForm<PropertyValues>({ resolver: zodResolver(propertySchema), defaultValues: toValues(property), mode: "onBlur" });
   const { register, handleSubmit, formState, watch, setError, setValue } = form;
 
+  const contact = useSavedContact(form, !property);
+
   const persist = useCallback(
     async (values: PropertyValues, status?: string) => {
       const body = { ...toPayload(values), ...(status ? { status } : {}) };
@@ -99,8 +102,10 @@ export function PropertyEditor({ property }: { property?: Property }) {
 
   const save = (status?: string) =>
     handleSubmit(async (values) => {
+      if (!contact.check()) return;
       setBusy(true);
       try {
+        await contact.saveTypedId();
         await queue.current;
         const saved = await persist(values, status);
         if (!property && photos.length) await uploadAll(saved.id, photos, setUploaded);
@@ -227,12 +232,13 @@ export function PropertyEditor({ property }: { property?: Property }) {
               <div className="sm:col-span-2 lg:col-span-3"><FacilityPicker value={facilities} onChange={(v) => change("facilities", v)} /></div>
             </div>
           </Card>
-          <Card title={t("property.contact")}>
+          <Card title={t("property.contact")} actions={can.edit && <SavedContact.Button contact={contact} />}>
             <div className={grid}>
               {input("contactName", "property.contactName")}
               {input("contactPhone", "property.contactPhone")}
               {input("contactEmail", "property.contactEmail")}
               {input("contactLine", "property.lineId")}
+              {can.edit && <SavedContact.NationalId contact={contact} />}
             </div>
           </Card>
         </fieldset>

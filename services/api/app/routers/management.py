@@ -5,8 +5,9 @@ from app.errors import ApiError
 from app.models.enums import Role
 from app.repositories.tenant import oid
 from app.schemas.common import page
-from app.schemas.inputs import MemberIn, MemberPatch, OrganizationIn, ReadIn
-from app.security.auth import DB, Auth, Owner, repo
+from app.schemas.inputs import MemberIn, MemberPatch, OrganizationIn, ReadIn, SavedContactIn
+from app.security.auth import DB, Auth, Editor, Owner, repo
+from app.security.crypto import decrypt_json, encrypt_json
 from app.services import auth as auth_service
 from app.services.activity import audit
 from app.services.plans import ensure_capacity, plan_for, usage
@@ -57,7 +58,9 @@ async def change_role(member_id: str, body: MemberPatch, db: DB, principal: Owne
 @router.delete("/team/{member_id}", status_code=204)
 async def remove_member(member_id: str, db: DB, principal: Owner):
     member = await _other_member(db, principal, member_id)
-    await repo(db, principal, "memberships").soft_delete({"_id": member["_id"]})
+    memberships = repo(db, principal, "memberships")
+    await memberships.update({"_id": member["_id"]}, {}, ["contact", "nationalId"])
+    await memberships.soft_delete({"_id": member["_id"]})
     await repo(db, principal, "properties").update_many(
         {"assignedAgentId": member["userId"]}, {"assignedAgentId": None}
     )
@@ -69,6 +72,40 @@ async def remove_member(member_id: str, db: DB, principal: Owner):
     )
     await db.auth_accounts.delete_many({"userId": member["userId"]})
     await audit(db, principal, "team.remove", member_id, member["_id"])
+
+
+def _contact_context(member: dict) -> str:
+    return f"{member['organizationId']}:contact:{member['_id']}"
+
+
+def _saved_contact(member: dict) -> dict:
+    """The national ID itself never leaves the server, only its last digits."""
+    sealed = member.get("nationalId")
+    digits = decrypt_json(sealed, _contact_context(member))["nationalId"] if sealed else ""
+    return {"contact": member.get("contact"), "nationalIdEnding": digits[-4:]}
+
+
+@router.get("/contact")
+async def saved_contact(db: DB, principal: Editor):
+    """This person's own contact details, filled in on every new property."""
+    return _saved_contact(await repo(db, principal, "memberships").find_one(
+        {"userId": principal.user_id}))
+
+
+@router.patch("/contact")
+async def save_contact(body: SavedContactIn, db: DB, principal: Editor):
+    memberships = repo(db, principal, "memberships")
+    member = await memberships.find_one({"userId": principal.user_id})
+    change: dict = {}
+    if body.contact is not None:
+        change["contact"] = body.contact.model_dump()
+    if body.nationalId:
+        change["nationalId"] = encrypt_json(
+            {"nationalId": body.nationalId}, _contact_context(member))
+    member = await memberships.update(
+        {"_id": member["_id"]}, change, ["nationalId"] if body.nationalId == "" else None)
+    await audit(db, principal, "contact.save")
+    return _saved_contact(member)
 
 
 @router.get("/organization")

@@ -1,7 +1,7 @@
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import AwareDatetime, EmailStr, Field
+from pydantic import AfterValidator, AwareDatetime, EmailStr, Field
 
 from app.models.enums import JobAction, ListingType, PropertyStatus, PropertyType, Role
 from app.schemas.common import Schema
@@ -36,6 +36,26 @@ class Contact(Schema):
     phone: str = Field("", max_length=40)
     email: str = Field("", max_length=120)
     lineId: str = Field("", max_length=60)
+
+
+def _national_id(value: str) -> str:
+    """Empty, or 13 digits of which the last one checks the others."""
+    digits = value.replace("-", "").replace(" ", "")
+    if not digits:
+        return ""
+    if len(digits) != 13 or not (digits.isascii() and digits.isdigit()):
+        raise ValueError("A national ID has 13 digits")
+    total = sum(int(d) * (13 - i) for i, d in enumerate(digits[:12]))
+    if (11 - total % 11) % 10 != int(digits[12]):
+        raise ValueError("The national ID is not correct")
+    return digits
+
+
+class SavedContactIn(Schema):
+    """What is left out stays as it was; an empty national ID removes it."""
+
+    contact: Contact | None = None
+    nationalId: Annotated[str, Field(max_length=20), AfterValidator(_national_id)] | None = None
 
 
 class PropertyFields(Schema):
