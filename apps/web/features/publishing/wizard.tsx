@@ -14,8 +14,9 @@ import { useAccounts, useGet, useWebsites } from "@/hooks/use-api";
 import { api, query } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
-import type { Job, Page, Property } from "@/types";
+import type { CatalogSite, Job, Page, Property } from "@/types";
 import { JobTable } from "./job-table";
+import { ByHand, WebsitePicker } from "./website-picker";
 
 interface Target {
   propertyId: string;
@@ -33,7 +34,7 @@ const STEPS = ["properties", "websites", "accounts", "fields", "schedule", "prev
 const toggle = (list: string[], id: string, on: boolean) => (on ? [...list, id] : list.filter((i) => i !== id));
 
 // These describe one property, so one answer must never be sent for several.
-const PER_PROPERTY = ["siteDescription", "deedType"];
+const PER_PROPERTY = ["siteDescription", "deedType", "sellerType"];
 
 export function Wizard({ initialProperties, initialSite = "" }: { initialProperties: string[]; initialSite?: string }) {
   const { t, lang } = useI18n();
@@ -42,6 +43,8 @@ export function Wizard({ initialProperties, initialSite = "" }: { initialPropert
   const [propertyIds, setPropertyIds] = useState<string[]>(initialProperties);
   // null until touched: then every real website with a connected account is ticked.
   const [pickedKeys, setWebsiteKeys] = useState<string[] | null>(null);
+  // Websites the person posts to themselves, by domain.
+  const [hand, setHand] = useState<string[]>([]);
   const [accountIds, setAccountIds] = useState<string[]>([]);
   const [custom, setCustom] = useState<Record<string, Record<string, string>>>({});
   const [later, setLater] = useState(false);
@@ -53,8 +56,9 @@ export function Wizard({ initialProperties, initialSite = "" }: { initialPropert
   // Websites that can only be signed in to are connected elsewhere, never published to.
   const sources = useWebsites();
   const websites = (sources.data?.items ?? []).filter((w) =>
-    w.capabilities.includes("create_listing") && (initialSite ? w.key === initialSite : !w.requiresAnswer)
+    w.capabilities.includes("create_listing") && (!initialSite || w.key === initialSite)
   );
+  const catalog = useGet<{ items: CatalogSite[] }>("/websites/catalog", { enabled: !initialSite });
   const accounts = useAccounts().data?.items ?? [];
   const websiteKeys = pickedKeys ?? websites
     .filter((w) => (initialSite || (!w.isDemo && !w.isTrial && !w.usesCredits)) && accounts.some((a) => a.websiteKey === w.key && a.status === "connected"))
@@ -90,7 +94,8 @@ export function Wizard({ initialProperties, initialSite = "" }: { initialPropert
   // With exactly one account per chosen website there is nothing to ask.
   const obvious = websiteKeys.every((key) => usable.filter((a) => a.websiteKey === key).length === 1);
   const next = () => {
-    if (step === 1 && obvious) {
+    if (step === 1 && !websiteKeys.length) setStep(6); // only websites to post to by hand
+    else if (step === 1 && obvious) {
       setAccountIds(usable.map((a) => a.id));
       setStep(3);
     } else setStep(step + 1);
@@ -106,7 +111,7 @@ export function Wizard({ initialProperties, initialSite = "" }: { initialPropert
 
   const ready = [
     propertyIds.length > 0,
-    websiteKeys.length > 0,
+    websiteKeys.length + hand.length > 0,
     chosen.length > 0,
     true,
     !later || !!when,
@@ -158,7 +163,11 @@ export function Wizard({ initialProperties, initialSite = "" }: { initialPropert
           </>
         )}
 
-        {step === 1 && (
+        {step === 1 && !initialSite && (!sources.data || !catalog.data ? <Skeleton /> : (
+          <WebsitePicker websites={websites} catalog={catalog.data.items} accounts={accounts} keys={websiteKeys} onKeys={setWebsiteKeys} hand={hand} onHand={setHand} />
+        ))}
+
+        {step === 1 && initialSite && (
           <ul>
             {websites.map((w) => (
               <li key={w.key} className={row}>
@@ -253,12 +262,13 @@ export function Wizard({ initialProperties, initialSite = "" }: { initialPropert
           </div>
         )}
 
-        {step === 6 && (campaign.data ? <JobTable jobs={campaign.data.jobs} /> : <Skeleton />)}
+        {step === 6 && (!campaignId ? <Empty title={t("wizard.onlyHand")} /> : campaign.data ? <JobTable jobs={campaign.data.jobs} /> : <Skeleton />)}
 
         <div className="flex justify-between gap-2 border-t border-line p-3">
-          {step === 6 ? (
+          {step === 6 ? (<>
+            {!campaignId && <Button onClick={() => setStep(1)}>{t("common.back")}</Button>}
             <LinkButton className="ml-auto" href="/publishing/queue">{t("nav.queue")}</LinkButton>
-          ) : (
+          </>) : (
             <>
               <Button disabled={step === 0} onClick={() => setStep(step - 1)}>{t("common.back")}</Button>
               {step < 4 && <Button variant="primary" disabled={!ready} onClick={next}>{t("common.next")}</Button>}
@@ -268,6 +278,7 @@ export function Wizard({ initialProperties, initialSite = "" }: { initialPropert
           )}
         </div>
       </Card>
+      {step >= 5 && hand.length > 0 && <ByHand propertyIds={propertyIds} domains={hand} />}
     </>
   );
 }

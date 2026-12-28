@@ -5,29 +5,12 @@ import { Dialog } from "radix-ui";
 import { Button, buttonClass } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { formatNumber } from "@/lib/format";
+import { BY_HAND } from "@/features/publishing/sites";
 import { useI18n } from "@/lib/i18n";
 import type { Property } from "@/types";
 
-/** Websites whose rules, or a CAPTCHA on every listing, leave the posting to a person. */
-const BY_HAND = [
-  ["Facebook Marketplace", "https://www.facebook.com/marketplace/create"],
-  ["livinginsider.com", "https://www.livinginsider.com"],
-  ["propertyhub.in.th", "https://propertyhub.in.th"],
-  ["renthub.in.th", "https://www.renthub.in.th"],
-  ["ddproperty.com", "https://www.ddproperty.com"],
-  ["hipflat.co.th", "https://www.hipflat.co.th"],
-  ["thaihometown.com", "https://www.thaihometown.com"],
-  ["meezub.com", "https://www.meezub.com"],
-  ["tperty.com", "https://www.tperty.com"],
-  ["9teedin.com", "https://www.9teedin.com/post_create.php"],
-  ["prakardproperty.com", "https://prakardproperty.com/th/properties/create"],
-  ["dealbaan.com", "https://www.dealbaan.com"],
-  ["acnaraproperty.com", "https://www.acnaraproperty.com"],
-  ["toptenestate.com", "https://www.toptenestate.com"],
-] as const;
-
 /** Prepares a post for websites that do not permit automation. The person posts it themselves. */
-export function FacebookPost({ property: p }: { property: Property }) {
+export function FacebookPost({ property: p, sites = Object.entries(BY_HAND) }: { property: Property; sites?: (readonly [string, string])[] }) {
   const { t, lang } = useI18n();
   const rent = p.listingType === "rent";
   const both = p.listingType === "sale_rent";
@@ -84,7 +67,7 @@ export function FacebookPost({ property: p }: { property: Property }) {
           <div className="space-y-2 border-t border-line pt-3">
             <p className="text-sm font-medium">{t("facebook.open")}</p>
             <ul className="flex flex-wrap gap-2">
-              {BY_HAND.map(([name, url]) => (
+              {sites.map(([name, url]) => (
                 <li key={name}>
                   <a className={buttonClass({ size: "sm" })} href={url} target="_blank" rel="noreferrer">
                     <ExternalLink className="size-3.5" />{name}

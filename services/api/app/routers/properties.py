@@ -13,11 +13,10 @@ from app.services import properties as service
 from app.services.activity import audit
 
 router = APIRouter(prefix="/properties", tags=["properties"])
-XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
 def _xlsx(data: bytes, name: str) -> Response:
-    return Response(data, media_type=XLSX,
+    return Response(data, media_type=excel.XLSX,
                     headers={"Content-Disposition": f'attachment; filename="{name}"'})
 
 

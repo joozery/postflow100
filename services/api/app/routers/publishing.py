@@ -1,3 +1,4 @@
+import asyncio
 from typing import Literal
 
 from fastapi import APIRouter, Query, Request, Response
@@ -15,9 +16,9 @@ from app.schemas.inputs import (
     ListingActionIn,
 )
 from app.security.auth import DB, Auth, Editor, repo
+from app.services import excel, report
 from app.services import listings as listing_service
 from app.services import publishing as service
-from app.services import report
 from app.services.activity import audit
 from app.services.events import job_view
 from app.services.storage import get_storage
@@ -192,6 +193,24 @@ async def listings_report(
     html = await report.build_html(groups, total, (organization or {}).get("name", ""), lang)
     return Response(await report.pdf(html), media_type="application/pdf",
                     headers={"Content-Disposition": 'attachment; filename="listings.pdf"'})
+
+
+@router.get("/listings/export")
+async def listings_export(
+    db: DB, principal: Auth, q: str = Query("", max_length=100),
+    website: str = Query("", max_length=100), propertyId: str = Query("", max_length=24),
+    lang: Literal["th", "en"] = "th",
+):
+    """The same listings as on the page, as a spreadsheet."""
+    visible = await listing_service.visible_listings(db, principal)
+    groups, _ = await listing_service.grouped(
+        db, principal, listing_service.narrow(visible, q, website, propertyId), 0, 5000,
+    )
+    if not groups:
+        raise ApiError(404, "NOTHING_TO_REPORT", "There are no published listings to report")
+    return Response(await asyncio.to_thread(excel.build_listings, groups, lang),
+                    media_type=excel.XLSX,
+                    headers={"Content-Disposition": 'attachment; filename="listings.xlsx"'})
 
 
 @router.post("/listings/{listing_id}/actions", status_code=201)

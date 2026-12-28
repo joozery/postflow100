@@ -1,5 +1,8 @@
+import io
+
 from bson import ObjectId
 from conftest import jpeg, make_property
+from openpyxl import load_workbook
 
 from app.database.mongo import now
 from app.services import listings, report
@@ -61,6 +64,27 @@ async def test_agents_only_see_and_report_their_own_properties(owner, http, db, 
     data = await agent.call("GET", "/listings/by-property")
     assert (data["total"], data["summary"]["listings"]) == (0, 0)
     await agent.call("GET", "/listings/report", expect=404)
+
+
+async def test_the_spreadsheet_has_one_row_per_listing(owner, make_owner, db):
+    first = await make_property(owner, title="=1+1", listingType="rent", rentalPrice=9000)
+    second = await make_property(owner)
+    await publish(db, first)
+    await publish(db, second, "kaifrees.com")
+    await publish(db, second)
+
+    async def rows(**params):
+        data = await owner.call("GET", "/listings/export", params=params)
+        return load_workbook(io.BytesIO(data)).worksheets[0]
+
+    sheet = await rows()
+    assert sheet.max_row == 4 and sheet["A1"].value == "รหัสทรัพย์"
+    last = [c.value for c in sheet[4]]
+    assert last[:4] == [first["code"], "'=1+1", "ให้เช่า", 9000]  # never run as a formula
+    assert sheet["I4"].hyperlink.target == last[8] == "https://demo/1"
+    assert (await rows(website="kaifrees.com")).max_row == 2
+    assert (await rows(propertyId=first["id"], lang="en"))["A1"].value == "Code"
+    await (await make_owner()).call("GET", "/listings/export", expect=404)
 
 
 async def test_the_report_is_a_pdf_with_links_that_open(owner, db):

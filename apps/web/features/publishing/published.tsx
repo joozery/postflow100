@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpToLine, ChevronDown, ExternalLink, FileDown, RefreshCw, Search, Trash2 } from "lucide-react";
+import { ArrowUpToLine, ChevronDown, ExternalLink, FileDown, FileSpreadsheet, RefreshCw, Search, Trash2 } from "lucide-react";
 import clsx from "clsx";
 import Link from "next/link";
 import { useDeferredValue, useState } from "react";
@@ -20,12 +20,12 @@ import type { Listing, Page, PublishedProperty, PublishedSummary } from "@/types
 
 const SHOWN = 5;
 
-function useReport() {
+function useReport(kind: "pdf" | "xlsx") {
   const { lang } = useI18n();
   return useAction((filters: { q?: string; website?: string; propertyId?: string; name?: string }) => {
     const { name, ...rest } = filters;
     const day = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Bangkok" });
-    return download(`/listings/report${query({ ...rest, lang })}`, `100web-${name ?? "listings"}-${day}.pdf`);
+    return download(`/listings/${kind === "pdf" ? "report" : "export"}${query({ ...rest, lang })}`, `100web-${name ?? "listings"}-${day}.${kind}`);
   });
 }
 
@@ -87,7 +87,8 @@ function Row({ listing, wide }: { listing: Listing; wide: boolean }) {
 
 function PropertyCard({ property, website, alone }: { property: PublishedProperty; website: string; alone: boolean }) {
   const { t, lang } = useI18n();
-  const report = useReport();
+  const report = useReport("pdf");
+  const sheet = useReport("xlsx");
   const [open, setOpen] = useState(alone);
   const { listings } = property;
   const shown = open ? listings : listings.slice(0, SHOWN);
@@ -110,6 +111,9 @@ function PropertyCard({ property, website, alone }: { property: PublishedPropert
         <Button size="sm" loading={report.isPending} aria-label={t("published.reportFor", { code: property.code })} onClick={() => report.mutate({ propertyId: property.propertyId, website, name: property.code })}>
           {!report.isPending && <FileDown className="size-4" aria-hidden />}PDF
         </Button>
+        <Button size="sm" loading={sheet.isPending} aria-label={t("published.excelFor", { code: property.code })} onClick={() => sheet.mutate({ propertyId: property.propertyId, website, name: property.code })}>
+          {!sheet.isPending && <FileSpreadsheet className="size-4" aria-hidden />}Excel
+        </Button>
       </div>
       <ul>{shown.map((l) => <Row key={l.id} listing={l} wide={listings.some((x) => x.actions.length > 0)} />)}</ul>
       {listings.length > SHOWN && (
@@ -129,18 +133,22 @@ export function Published() {
   const [q, setQ] = useState("");
   const [website, setWebsite] = useState("");
   const search = useDeferredValue(q.trim());
-  const report = useReport();
+  const report = useReport("pdf");
+  const sheet = useReport("xlsx");
   const auto = useAction((enabled: boolean) => api("/listings/auto-renew", { method: "PUT", body: { enabled } }));
   return (
     <>
       <PageHeader
         title={t("nav.published")}
         description={t("published.description")}
-        actions={
+        actions={<>
+          <Button loading={sheet.isPending} onClick={() => sheet.mutate({ q: q.trim(), website })}>
+            {!sheet.isPending && <FileSpreadsheet className="size-4" aria-hidden />}{t("published.excel")}
+          </Button>
           <Button variant="primary" loading={report.isPending} onClick={() => report.mutate({ q: q.trim(), website })}>
             {!report.isPending && <FileDown className="size-4" aria-hidden />}{t("published.report")}
           </Button>
-        }
+        </>}
       />
       <Loader<Page<PublishedProperty> & { summary: PublishedSummary }> path={`/listings/by-property${query({ page, q: search, website })}`}>
         {({ items, total, pageSize, summary }) => (
