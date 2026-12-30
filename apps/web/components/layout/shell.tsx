@@ -76,7 +76,7 @@ function Breadcrumbs() {
   const { t } = useI18n();
   const path = usePathname();
   const found = findNavItem(path);
-  const parent = path.startsWith("/properties/") ? "nav.allProperties" : path.startsWith("/jobs/") ? "nav.queue" : null;
+  const parent = path.startsWith("/properties/") ? "nav.allProperties" : path.startsWith("/shortlists/") ? "nav.shortlists" : path.startsWith("/jobs/") ? "nav.queue" : null;
   const crumbs = found ? [t(found.group), t(found.item.key)] : parent ? [t(parent), t("common.details")] : [];
   return (
     <nav aria-label="breadcrumb" className="mb-2 flex items-center gap-1 text-xs text-muted">

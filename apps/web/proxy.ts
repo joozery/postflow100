@@ -7,6 +7,8 @@ import { NextResponse, type NextRequest } from "next/server";
  */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  // Customers open the links they were sent without an account.
+  if (pathname.startsWith("/s/")) return;
   if (pathname === "/login" || pathname === "/register") return;
   const signedIn = request.cookies.getAll().some((c) => /^(__Secure-)?authjs\.session-token(\.\d+)?$/.test(c.name));
   // The home page is for visitors; people who are signed in go straight to work.

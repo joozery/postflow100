@@ -23,6 +23,7 @@ from app.routers import (
     properties,
     publishing,
     realtime,
+    shortlists,
     websites,
 )
 from app.services.plans import seed_plans
@@ -81,7 +82,7 @@ def create_app() -> FastAPI:
 
     api = APIRouter(prefix="/api/v1")
     for module in (auth, properties, publishing, websites, dashboard, management, billing,
-                   admin, files):
+                   admin, files, shortlists):
         api.include_router(module.router)
     app.include_router(api)
     app.include_router(realtime.router)

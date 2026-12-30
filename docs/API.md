@@ -14,6 +14,8 @@ Lists: `{"items": [], "total": 0, "page": 1, "pageSize": 20}`
 | POST `/properties/{id}/duplicate`, `/properties/bulk` | owner, agent |
 | GET `/properties/export`, `/properties/import-template`, POST `/properties/import` | owner, agent |
 | POST `/properties/{id}/images/presign`, `/complete`; PUT `/images/order`; DELETE `/images/{imageId}` | owner, agent |
+| GET/POST `/shortlists`, GET/PUT/DELETE `/shortlists/{id}` (properties picked for a customer) | read any / write owner, agent |
+| GET `/public/shortlists/{token}`, `/public/shortlists/{token}/properties/{id}`; POST `/public/shortlists/{token}/views` | public, by link |
 | GET/POST/DELETE `/categories` | read any / write owner |
 | GET `/websites` | any |
 | GET/POST `/accounts`, POST `/accounts/{id}/check`, DELETE `/accounts/{id}` | read any / write owner |

@@ -54,6 +54,7 @@ function Support({ collapsed }: { collapsed: boolean }) {
 function activeHref(path: string): string {
   if (NAV.some((g) => g.items.some((i) => i.href === path))) return path;
   if (path.startsWith("/properties/")) return "/properties";
+  if (path.startsWith("/shortlists/")) return "/shortlists";
   if (path.startsWith("/jobs/")) return "/publishing/queue";
   return path;
 }

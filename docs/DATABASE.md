@@ -14,6 +14,8 @@ Source of truth: `services/api/app/database/indexes.py` (applied by
 | properties | listings | organizationId+code (u, not deleted), org+status, org+createdAt |
 | property_categories | custom categories | organizationId+name (u) |
 | property_images | uploads, order, cover | organizationId+propertyId+order |
+| shortlists | properties picked for a customer, public by `token` | token (u), org+createdAt |
+| shortlist_views | one row per visitor of a link: opens and properties seen | shortlistId+visitorId (u), org+shortlistId |
 | websites | adapter catalogue (global) | key (u) |
 | website_capabilities | per-adapter capability rows | websiteKey+capability (u) |
 | website_accounts | encrypted credentials | org+websiteKey+label (u, not deleted) |

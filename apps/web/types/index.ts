@@ -257,3 +257,59 @@ export interface Dashboard {
   activity: Activity[];
   upcoming: Job[];
 }
+
+export interface ShortlistContact {
+  name: string;
+  phone: string;
+  lineId: string;
+}
+
+/** Properties picked for one customer, behind a public link. */
+export interface Shortlist {
+  id: string;
+  token: string;
+  title: string;
+  message: string;
+  propertyIds: string[];
+  contact: ShortlistContact;
+  showLocation: boolean;
+  active: boolean;
+  createdAt: string;
+  count: number;
+  covers: string[];
+  opens: number;
+  people: number;
+  lastOpenedAt: string | null;
+}
+
+export interface ShortlistDetail extends Shortlist {
+  properties: Property[];
+  propertyPeople: Record<string, number>;
+}
+
+type Nullable<T> = { [K in keyof T]?: T[K] | null };
+
+/** A property as customers see it: no owner, no status, and no exact place unless it is shared. */
+export type SharedProperty = { id: string } & Nullable<Pick<Property,
+  | "code" | "title" | "description" | "propertyType" | "listingType" | "salePrice" | "rentalPrice" | "province"
+  | "district" | "subdistrict" | "projectName" | "building" | "bedrooms" | "bathrooms" | "parkingSpaces" | "landArea"
+  | "usableArea" | "floorNumber" | "facilities" | "nearbyLocations" | "address" | "latitude" | "longitude">>;
+
+export interface SharedHeader {
+  title: string;
+  message: string;
+  contact: ShortlistContact;
+  organization: { name: string; logoUrl: string | null };
+}
+
+export interface SharedList extends SharedHeader {
+  properties: (SharedProperty & { coverUrl: string | null })[];
+}
+
+export interface SharedDetail extends SharedHeader {
+  property: SharedProperty & { images: string[] };
+  position: number;
+  total: number;
+  previousId: string | null;
+  nextId: string | null;
+}

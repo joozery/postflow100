@@ -21,7 +21,7 @@ test("Thai and English have the same keys and placeholders", () => {
 });
 
 test("every literal translation key used in the UI exists", () => {
-  const keys = /["'](?:nav|shell|auth|validation|common|dashboard|kpi|chart|property|autosave|status|action|job|monitor|wizard|problem|accounts|published|websites|method|categories|import|analytics|team|role|subscription|limit|notifications|activity|settings|admin|error)\.[A-Za-z_]+["']/g;
+  const keys = /["'](?:nav|shell|auth|validation|common|dashboard|kpi|chart|property|autosave|status|action|job|monitor|wizard|problem|accounts|published|websites|method|categories|import|analytics|team|role|subscription|limit|notifications|activity|settings|admin|error|shortlist)\.[A-Za-z_]+["']/g;
   const missing = ["app", "components", "features"]
     .flatMap(sources)
     .flatMap((file) => readFileSync(file, "utf8").match(keys) ?? [])

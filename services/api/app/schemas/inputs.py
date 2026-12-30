@@ -115,6 +115,27 @@ class SkipIn(Schema):
     websiteKeys: list[str] = Field(max_length=200)
 
 
+class ShortlistContact(Schema):
+    name: str = Field("", max_length=100)
+    phone: str = Field("", max_length=40)
+    lineId: str = Field("", max_length=60)
+
+
+class ShortlistIn(Schema):
+    title: str = Field(min_length=1, max_length=120)
+    message: str = Field("", max_length=1000)
+    propertyIds: list[str] = Field(min_length=1, max_length=50)
+    contact: ShortlistContact
+    showLocation: bool = False
+    active: bool = True
+
+
+class ShortlistViewIn(Schema):
+    visitorId: str = Field(pattern=r"^[A-Za-z0-9-]{16,64}$")
+    propertyId: str | None = Field(None, max_length=24)
+    opened: bool = False
+
+
 class CategoryIn(Schema):
     name: str = Field(min_length=1, max_length=80)
 

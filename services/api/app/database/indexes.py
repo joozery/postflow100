@@ -34,6 +34,8 @@ INDEXES: dict[str, list[IndexModel]] = {
     ],
     "property_categories": [ix(ORG, "name", unique=True)],
     "property_images": [ix(ORG, "propertyId", "order")],
+    "shortlists": [ix("token", unique=True), ix(*ORG_CREATED)],
+    "shortlist_views": [ix("shortlistId", "visitorId", unique=True), ix(ORG, "shortlistId")],
     "websites": [ix("key", unique=True)],
     "website_capabilities": [ix("websiteKey", "capability", unique=True)],
     "website_accounts": [

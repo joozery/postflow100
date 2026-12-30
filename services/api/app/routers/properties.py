@@ -1,10 +1,12 @@
 import asyncio
+from typing import Annotated
 
 from fastapi import APIRouter, Query, Response, UploadFile
 
 from app.database.mongo import serialize
 from app.errors import ApiError
 from app.models.enums import ListingType, PropertyStatus, PropertyType
+from app.repositories.tenant import oid
 from app.schemas.common import page
 from app.schemas.inputs import BulkIn, MapLinkIn, OrderIn, PresignIn, PropertyFields, SkipIn
 from app.security.auth import DB, Auth, Editor
@@ -25,11 +27,14 @@ async def list_properties(
     db: DB, principal: Auth, q: str = Query("", max_length=100),
     propertyType: PropertyType | None = None, listingType: ListingType | None = None,
     status: PropertyStatus | None = None, sort: str = "updatedAt", order: str = "desc",
+    ids: Annotated[list[str], Query(max_length=50)] = [],  # noqa: B006 - never changed
     number: int = Query(1, alias="page", ge=1), pageSize: int = Query(20, ge=1, le=100),
 ):
     query = await service.search_query(
         principal, q=q, propertyType=propertyType, listingType=listingType, status=status
     )
+    if ids:
+        query["_id"] = {"$in": [oid(i, "Property") for i in ids]}
     repository = service.properties_repo(db, principal)
     field = sort if sort in service.SORTABLE else "updatedAt"
     direction = 1 if order == "asc" else -1

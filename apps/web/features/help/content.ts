@@ -48,6 +48,7 @@ export const GUIDE: Record<"th" | "en", Guide> = {
     ],
     faqTitle: "คำถามที่พบบ่อย",
     faq: [
+      ["ส่งทรัพย์หลายรายการให้ลูกค้าดูยังไง", "ไปที่ทรัพย์ทั้งหมด ติ๊กทรัพย์ที่ต้องการ แล้วกดส่งให้ลูกค้า จะได้ลิงก์เดียวไว้ส่งทาง LINE หรือ Facebook ลูกค้ากดดูรายละเอียดได้ทุกทรัพย์โดยไม่ต้องสมัครสมาชิก และคุณดูได้ว่ามีคนเปิดกี่ครั้งที่หน้าลิงก์ส่งลูกค้า"],
       ["ต้องเปิดคอมทิ้งไว้ไหม", "ไม่ต้อง ระบบทำงานบนเซิร์ฟเวอร์ แต่ถ้าเว็บถาม captcha ต้องมีคนมาพิมพ์คำตอบ"],
       ["ลงประกาศซ้ำได้ไหม", "หลายเว็บห้ามลงประกาศซ้ำและอาจระงับบัญชี อย่าใช้ระบบนี้กับโปรแกรมอื่นลงทรัพย์ชุดเดียวกันบนเว็บเดียวกัน"],
       ["ขึ้นว่าส่งแล้วแต่ไม่แน่ใจ ระบบจะส่งซ้ำไหม", "ระบบตรวจบนเว็บก่อนว่ามีประกาศแล้วหรือยัง จะไม่ส่งซ้ำแบบสุ่ม"],
@@ -83,6 +84,7 @@ export const GUIDE: Record<"th" | "en", Guide> = {
     ],
     faqTitle: "Questions",
     faq: [
+      ["How do I send several properties to a customer?", "Open all properties, tick the ones that fit and choose Send to a customer. You get one link for LINE or Facebook. The customer sees every property in detail without signing up, and the links page shows how often it was opened."],
       ["Do I have to keep my computer on?", "No, it runs on the server. A CAPTCHA still needs a person to answer."],
       ["Can I post the same listing again?", "Many websites forbid duplicates and may suspend the account. Do not post the same property on the same website with another program too."],
       ["If a submission is uncertain, is it sent twice?", "The website is checked for the listing first. It is never blindly resent."],

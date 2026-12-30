@@ -151,7 +151,6 @@ export function Home({ packages }: { packages: Packages }) {
         <section id="shortlist" className={clsx("bg-[linear-gradient(#ffffff,#d3e4f4)]", space, "lg:pt-8")}>
           <div className={wrap}>
             {/* Not built yet: take the label off only when the system can really do this. */}
-            <p className="mb-4 w-fit rounded-md bg-[#0f1f3d] px-3 py-1 text-sm font-semibold text-white">{t("home.slSoon")}</p>
             <Heading>{t("home.slHead")}</Heading>
             <p className="mt-4 mb-10 max-w-3xl text-lg leading-[1.75] text-slate-600">{t("home.slText")}</p>
             <Reveal><Shortlist /></Reveal>

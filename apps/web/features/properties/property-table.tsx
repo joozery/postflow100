@@ -6,7 +6,7 @@ import {
   flexRender, getCoreRowModel, useReactTable,
   type ColumnDef, type RowSelectionState, type SortingState,
 } from "@tanstack/react-table";
-import { Archive, ArrowDown, ArrowUp, Copy, Pencil, Plus, Send, Trash2 } from "lucide-react";
+import { Archive, ArrowDown, ArrowUp, Copy, Pencil, Plus, Send, Share2, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useDeferredValue, useState } from "react";
@@ -126,6 +126,7 @@ export function PropertyTable({ fixedStatus, initialQuery = "", compact }: { fix
           {can.edit && (
             <>
               <LinkButton size="sm" variant="ghost" href={`/publishing/new?property=${row.original.id}`} aria-label={t("property.publish")}><Send className="size-4" /></LinkButton>
+              <LinkButton size="sm" variant="ghost" href={`/shortlists/new?property=${row.original.id}`} aria-label={t("shortlist.share")} title={t("shortlist.share")}><Share2 className="size-4" /></LinkButton>
               <Button size="sm" variant="ghost" onClick={() => duplicate.mutate(row.original.id)} aria-label={t("common.duplicate")}><Copy className="size-4" /></Button>
               <Confirm title={t("property.deleteConfirm", { code: row.original.code })} onConfirm={() => bulk.mutate({ ids: [row.original.id], action: "delete" })}>
                 <Button size="sm" variant="ghost" aria-label={t("common.delete")}><Trash2 className="size-4 text-error" /></Button>
@@ -189,6 +190,7 @@ export function PropertyTable({ fixedStatus, initialQuery = "", compact }: { fix
           <div className="ml-auto flex items-center gap-2">
             <span className="text-xs text-muted">{t("common.selected", { count: selected.length })}</span>
             <LinkButton size="sm" href={`/publishing/new${query({ property: selected.join(",") })}`}><Send className="size-3.5" />{t("property.publish")}</LinkButton>
+            <LinkButton size="sm" variant="primary" href={`/shortlists/new${query({ property: selected.join(",") })}`}><Share2 className="size-3.5" />{t("shortlist.share")}</LinkButton>
             <Button size="sm" onClick={() => bulk.mutate({ ids: selected, action: "archive" })}><Archive className="size-3.5" />{t("common.archive")}</Button>
             <Confirm title={t("property.bulkDeleteConfirm", { count: selected.length })} onConfirm={() => bulk.mutate({ ids: selected, action: "delete" })}>
               <Button size="sm" variant="danger"><Trash2 className="size-3.5" />{t("common.delete")}</Button>
