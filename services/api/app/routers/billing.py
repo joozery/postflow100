@@ -8,6 +8,13 @@ from app.services.activity import audit
 router = APIRouter(tags=["billing"])
 
 
+@router.get("/billing/packages")
+async def packages(db: DB):
+    """What the home page shows to visitors: packages and limits, nothing about any customer."""
+    plan = await service.plan(db)
+    return {"options": plan["options"], "limits": plan["limits"]}
+
+
 @router.get("/billing")
 async def overview(db: DB, principal: Auth, coupon: str = Query("", max_length=40)):
     found = await service.coupon(db, coupon)

@@ -15,6 +15,7 @@ import { useCan, useGet, useMe } from "@/hooks/use-api";
 import { api, query } from "@/lib/api";
 import { findBank, formatAccount } from "@/lib/banks";
 import { formatDate, formatNumber } from "@/lib/format";
+import lineQr from "@/lib/line-qr.svg";
 import { useI18n } from "@/lib/i18n";
 import { LINE_ID, LINE_URL, lineMessage } from "@/lib/line";
 import type { Billing } from "@/types";
@@ -39,7 +40,7 @@ function AskAdmin({ message, email }: { message: string; email: string }) {
         <a href={lineMessage(message)} target="_blank" rel="noopener noreferrer" className={clsx(button, "mt-5 hidden pointer-coarse:flex")}><MessageCircle className="size-5" aria-hidden />{t("join.askButton")}</a>
         <div className="mt-5 flex items-center gap-5 pointer-coarse:hidden">
           {/* eslint-disable-next-line @next/next/no-img-element -- a small static SVG */}
-          <img src="/line-qr.svg" alt={t("join.qr", { id: LINE_ID })} className="size-32 shrink-0 rounded-lg border border-line" />
+          <img src={lineQr.src} alt={t("join.qr", { id: LINE_ID })} className="size-32 shrink-0 rounded-lg border border-line" />
           <div className="min-w-0">
             <p className="text-muted">{t("join.scan")}</p>
             <p className="mt-1 text-xl font-semibold text-[#14264a]">{LINE_ID}</p>

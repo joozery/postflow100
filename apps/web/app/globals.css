@@ -18,6 +18,10 @@
   --font-sans: var(--font-inter), var(--font-thai), ui-sans-serif, system-ui, sans-serif;
 }
 
+@utility font-display {
+  font-family: var(--font-display, var(--font-inter)), var(--font-thai), sans-serif;
+}
+
 body {
   background: var(--color-bg);
   color: var(--color-text);
@@ -47,4 +51,10 @@ textarea:focus {
 
 *::-webkit-scrollbar {
   display: none;
+}
+
+/* The top of the home page: words first, then the demo. Plain CSS, so it never waits for scripts. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-rise { animation: hero-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  @keyframes hero-rise { from { opacity: 0; translate: 0 24px; } }
 }
