@@ -6,17 +6,19 @@ Chromium breaks Thai lines correctly, and the font comes with us: the server has
 import asyncio
 import base64
 import io
+import logging
 from datetime import UTC, datetime, timedelta, timezone
 from functools import lru_cache
 from html import escape
 from pathlib import Path
 from typing import Any
 
-from PIL import Image
+from PIL import Image, ImageStat
 
 from app.services.storage import get_storage
 from automation.browser.manager import isolated_context
 
+logger = logging.getLogger(__name__)
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 BANGKOK = timezone(timedelta(hours=7))
 MAX_PROPERTIES = 200
@@ -55,6 +57,12 @@ header { display: flex; justify-content: space-between; align-items: center; gap
   background: linear-gradient(100deg, #091426, #143764) }
 header img { width: 34mm }
 header div { text-align: right }
+.customer-logo { display: flex; align-items: center; justify-content: center; width: 46mm;
+  height: 24mm; flex: none; padding: 2mm; border-radius: 2mm; background: white }
+.customer-logo.dark { background: #143764 }
+header .customer-logo img { width: auto; height: auto; max-width: 42mm; max-height: 20mm;
+  object-fit: contain }
+header .powered img { width: 18mm; height: auto }
 h1 { font-size: 15pt; line-height: 1.35 }
 header p { color: #bfdbfe }
 dl { display: flex; margin: 5mm 0 7mm; border: 1px solid #e2e8f0; border-radius: 2mm }
@@ -102,6 +110,23 @@ def _thumbnail(data: bytes) -> str:
     return "data:image/jpeg;base64," + base64.b64encode(out.getvalue()).decode()
 
 
+def _brand_logo(data: bytes) -> tuple[str, bool]:
+    """Re-encode the uploaded image so PDFs never embed active or malformed content.
+
+    Also says whether the logo is so light that it would vanish on a white box.
+    """
+    with Image.open(io.BytesIO(data)) as source:
+        image = source.convert("RGBA")
+        image.thumbnail((900, 360))
+        alpha = image.getchannel("A")
+        see_through = any(alpha.histogram()[:128])
+        solid = alpha.point(lambda a: 255 if a >= 128 else 0)
+        light = see_through and ImageStat.Stat(image.convert("L"), solid).mean[0] > 200
+        out = io.BytesIO()
+        image.save(out, "PNG", optimize=True)
+    return "data:image/png;base64," + base64.b64encode(out.getvalue()).decode(), light
+
+
 async def _photo(key: str | None) -> str:
     if not key:
         return ""
@@ -139,7 +164,10 @@ def _section(group: dict, photo: str, text: dict) -> str:
       <tbody>{"".join(_row(r, text) for r in group["listings"])}</tbody></table></section>"""
 
 
-async def build_html(groups: list[dict], total: int, organization: str, lang: str) -> str:
+async def build_html(
+    groups: list[dict], total: int, organization: str, lang: str,
+    organization_logo_key: str | None = None,
+) -> str:
     text = TEXT[lang]
     photos = []
     for start in range(0, len(groups), 8):
@@ -148,11 +176,21 @@ async def build_html(groups: list[dict], total: int, organization: str, lang: st
     totals = [(text["properties"], len(groups)), (text["listings"], len(listings)),
               (text["websites"], len({r["websiteKey"] for r in listings}))]
     cut = text["cut"].format(n=len(groups), total=total) if total > len(groups) else ""
+    ours = f'<img src="data:image/png;base64,{_asset("logo-white.png")}">'
+    logo, logo_class, powered = ours, "customer-logo dark", ""
+    if organization_logo_key:
+        try:
+            raw_logo = await asyncio.wait_for(get_storage().get(organization_logo_key), 15)
+            source, light = await asyncio.to_thread(_brand_logo, raw_logo)
+            logo, powered = f'<img src="{source}">', f'<p class="powered">{ours}</p>'
+            logo_class = "customer-logo dark" if light else "customer-logo"
+        except Exception:  # a missing or broken logo must not cost the user the report
+            logger.warning("The report logo could not be read", exc_info=True)
     return f"""<!doctype html><html lang="{lang}"><meta charset="utf-8">
       <title>{text["title"]}</title>
       <style>{STYLE % (_asset("NotoSansThai.ttf"), text["page"])}</style>
-      <header><img src="data:image/png;base64,{_asset("logo-white.png")}">
-      <div><h1>{text["title"]}</h1><p>{escape(organization)}</p>
+      <header><div class="{logo_class}">{logo}</div>
+      <div>{powered}<h1>{text["title"]}</h1><p>{escape(organization)}</p>
       <p>{text["made"]} {_date(datetime.now(UTC), text, time=True)}</p></div></header>
       <dl>{"".join(f"<div><dt>{k}</dt><dd>{v:,}</dd></div>" for k, v in totals)}</dl>
       {f'<p class="muted">{cut}</p>' if cut else ""}

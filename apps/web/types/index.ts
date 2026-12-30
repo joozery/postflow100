@@ -13,7 +13,7 @@ export interface Me {
   email: string;
   role: Role;
   isSuperAdmin: boolean;
-  organization: { id: string; name: string };
+  organization: { id: string; name: string; logoUrl?: string | null };
   plan: string;
   subscriptionActive: boolean;
 }

@@ -1,10 +1,10 @@
 "use client";
 
-import { ArrowUpToLine, ChevronDown, ExternalLink, FileDown, FileSpreadsheet, RefreshCw, Search, Trash2 } from "lucide-react";
+import { ArrowUpToLine, ChevronDown, ExternalLink, FileDown, FileSpreadsheet, ImageUp, RefreshCw, Search, Trash2 } from "lucide-react";
 import clsx from "clsx";
 import Link from "next/link";
 import { useDeferredValue, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, LinkButton } from "@/components/ui/button";
 import { Confirm } from "@/components/ui/confirm";
 import { Loader } from "@/components/ui/data";
 import { Input } from "@/components/ui/form";
@@ -142,6 +142,7 @@ export function Published() {
         title={t("nav.published")}
         description={t("published.description")}
         actions={<>
+          {can.manage && <LinkButton href="/settings"><ImageUp className="size-4" aria-hidden />{t("published.logo")}</LinkButton>}
           <Button loading={sheet.isPending} onClick={() => sheet.mutate({ q: q.trim(), website })}>
             {!sheet.isPending && <FileSpreadsheet className="size-4" aria-hidden />}{t("published.excel")}
           </Button>

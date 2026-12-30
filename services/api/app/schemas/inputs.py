@@ -160,6 +160,10 @@ class OrganizationIn(Schema):
     name: str = Field(min_length=1, max_length=120)
 
 
+class OrganizationLogoCompleteIn(Schema):
+    key: str = Field(min_length=1, max_length=300)
+
+
 class ReadIn(Schema):
     ids: list[str] | None = None
     before: datetime | None = None

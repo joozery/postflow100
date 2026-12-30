@@ -15,16 +15,40 @@ export function Settings() {
   const can = useCan();
   const me = useMe().data;
   const rename = useAction((body: Record<string, string>) => api("/organization", { method: "PATCH", body }));
+  const logo = useAction(async (file: File) => {
+    if (file.size > 5 * 1024 * 1024) throw new Error(t("settings.logoTooLarge"));
+    const target = await api<{ key: string; url: string; headers: Record<string, string> }>("/organization/logo/presign", {
+      method: "POST", body: { filename: file.name, contentType: file.type, size: file.size },
+    });
+    const uploaded = await fetch(target.url, { method: "PUT", headers: target.headers, body: file });
+    if (!uploaded.ok) throw new Error(t("error.UPLOAD_FAILED"));
+    return api("/organization/logo/complete", { method: "POST", body: { key: target.key } });
+  });
+  const removeLogo = useAction(() => api("/organization/logo", { method: "DELETE" }));
   const password = useAction((body: Record<string, string>) => api("/auth/password", { method: "POST", body }));
   return (
     <div className="max-w-xl space-y-4">
       <PageHeader title={t("nav.settings")} />
       {can.manage && me && (
         <Card title={t("auth.organization")}>
-          <form className="flex items-end gap-2 p-4" onSubmit={(e) => rename.mutate(formValues(e))}>
-            <Field label={t("auth.organization")} className="flex-1"><Input name="name" required maxLength={120} defaultValue={me.organization.name} /></Field>
-            <Button type="submit" variant="primary">{t("common.save")}</Button>
-          </form>
+          <div className="space-y-4 p-4">
+            <form className="flex items-end gap-2" onSubmit={(e) => rename.mutate(formValues(e))}>
+              <Field label={t("auth.organization")} className="flex-1"><Input name="name" required maxLength={120} defaultValue={me.organization.name} /></Field>
+              <Button type="submit" variant="primary">{t("common.save")}</Button>
+            </form>
+            <div className="flex flex-wrap items-end gap-3 border-t border-line pt-4">
+              {me.organization.logoUrl && <img src={me.organization.logoUrl} alt={t("settings.clientLogo")} className="h-14 max-w-40 rounded border border-line bg-white object-contain p-1" />}
+              <Field label={t("settings.clientLogo")} className="min-w-52 flex-1">
+                <Input type="file" accept="image/png,image/jpeg,image/webp" disabled={logo.isPending} onChange={(e) => {
+                  const file = e.currentTarget.files?.[0];
+                  if (file) logo.mutate(file);
+                  e.currentTarget.value = "";
+                }} />
+              </Field>
+              <p className="w-full text-xs text-muted">{t("settings.logoHint")}</p>
+              {me.organization.logoUrl && <Button disabled={removeLogo.isPending} onClick={() => removeLogo.mutate()}>{t("common.delete")}</Button>}
+            </div>
+          </div>
         </Card>
       )}
       <Card title={t("shell.language")}>

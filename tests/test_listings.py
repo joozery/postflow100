@@ -3,6 +3,7 @@ import io
 from bson import ObjectId
 from conftest import jpeg, make_property
 from openpyxl import load_workbook
+from PIL import Image
 
 from app.database.mongo import now
 from app.services import listings, report
@@ -102,6 +103,59 @@ async def test_the_report_is_a_pdf_with_links_that_open(owner, db):
                                params={"propertyId": prop["id"], "lang": lang})
         assert pdf.startswith(b"%PDF") and b"https://demo/1" in pdf
         assert b"javascript:" not in pdf
+
+
+async def upload_logo(user, data: bytes, kind: str = "image/png") -> str:
+    target = await user.call("POST", "/organization/logo/presign", json={
+        "filename": "logo", "contentType": kind, "size": len(data)})
+    put = await user.http.put(target["url"].removeprefix("http://test"), content=data)
+    assert put.status_code == 200
+    return target["key"]
+
+
+def logo(color: str) -> bytes:
+    """A drawing on a see-through background."""
+    image, out = Image.new("RGBA", (300, 100)), io.BytesIO()
+    image.paste(color, (50, 20, 250, 80))
+    image.save(out, "PNG")
+    return out.getvalue()
+
+
+async def test_the_report_carries_the_customers_own_logo(owner, make_owner, db, monkeypatch):
+    printed = []
+
+    async def pdf(html):
+        printed.append(html)
+        return b"%PDF"
+
+    monkeypatch.setattr(report, "pdf", pdf)
+    await publish(db, await make_property(owner))
+
+    async def header(data=None, kind="image/png"):
+        if data:
+            key = await upload_logo(owner, data, kind)
+            await owner.call("POST", "/organization/logo/complete", json={"key": key})
+        await owner.call("GET", "/listings/report")
+        return printed[-1].split("<header>")[1].split("</header>")[0]
+
+    plain = await header()
+    assert "powered" not in plain and plain.count("<img") == 1  # our logo, once
+    for data, kind, box in ((logo("navy"), "image/png", "customer-logo"),
+                            (logo("white"), "image/png", "customer-logo dark"),
+                            (jpeg(), "image/jpeg", "customer-logo")):
+        own = await header(data, kind)
+        assert f'class="{box}"' in own and "powered" in own and own.count("<img") == 2
+
+    bad = await upload_logo(owner, b"<svg>not a png</svg>")
+    await owner.call("POST", "/organization/logo/complete", json={"key": bad}, expect=422)
+    stranger = await make_owner()
+    taken = await upload_logo(owner, logo("navy"))
+    await stranger.call("POST", "/organization/logo/complete", json={"key": taken}, expect=422)
+
+    assert (await owner.call("GET", "/auth/me"))["organization"]["logoUrl"]
+    await owner.call("DELETE", "/organization/logo")
+    assert (await owner.call("GET", "/auth/me"))["organization"]["logoUrl"] is None
+    assert "powered" not in await header()
 
 
 async def test_the_report_escapes_text_and_says_when_it_is_cut():

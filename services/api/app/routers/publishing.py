@@ -190,7 +190,10 @@ async def listings_report(
     if not groups:
         raise ApiError(404, "NOTHING_TO_REPORT", "There are no published listings to report")
     organization = await db.organizations.find_one({"_id": principal.organization_id})
-    html = await report.build_html(groups, total, (organization or {}).get("name", ""), lang)
+    html = await report.build_html(
+        groups, total, (organization or {}).get("name", ""), lang,
+        (organization or {}).get("logoKey"),
+    )
     return Response(await report.pdf(html), media_type="application/pdf",
                     headers={"Content-Disposition": 'attachment; filename="listings.pdf"'})
 

@@ -1,3 +1,5 @@
+import uuid
+
 from fastapi import APIRouter, Query
 
 from app.database.mongo import now, serialize
@@ -5,12 +7,22 @@ from app.errors import ApiError
 from app.models.enums import Role
 from app.repositories.tenant import oid
 from app.schemas.common import page
-from app.schemas.inputs import MemberIn, MemberPatch, OrganizationIn, ReadIn, SavedContactIn
+from app.schemas.inputs import (
+    MemberIn,
+    MemberPatch,
+    OrganizationIn,
+    OrganizationLogoCompleteIn,
+    PresignIn,
+    ReadIn,
+    SavedContactIn,
+)
 from app.security.auth import DB, Auth, Editor, Owner, repo
 from app.security.crypto import decrypt_json, encrypt_json
 from app.services import auth as auth_service
+from app.services import images as image_service
 from app.services.activity import audit
 from app.services.plans import ensure_capacity, plan_for, usage
+from app.services.storage import get_storage
 
 router = APIRouter(tags=["management"])
 
@@ -119,6 +131,57 @@ async def rename(body: OrganizationIn, db: DB, principal: Owner):
         {"_id": principal.organization_id}, {"$set": {"name": body.name, "updatedAt": now()}}
     )
     await audit(db, principal, "organization.rename", body.name)
+
+
+@router.post("/organization/logo/presign")
+async def organization_logo_presign(body: PresignIn, principal: Owner):
+    if body.size > 5 * 1024 * 1024:
+        raise ApiError(422, "FILE_TOO_LARGE", "Logo must be 5 MB or smaller")
+    extension = image_service.FORMATS[body.contentType].lower()
+    key = f"{principal.organization_id}/brand/logo-{uuid.uuid4().hex}.{extension}"
+    return {"key": key, **get_storage().upload_target(key, body.contentType, body.size)}
+
+
+@router.post("/organization/logo/complete")
+async def organization_logo_complete(
+    body: OrganizationLogoCompleteIn, db: DB, principal: Owner,
+):
+    prefix = f"{principal.organization_id}/brand/logo-"
+    ext = body.key.rsplit(".", 1)[-1]
+    if not body.key.startswith(prefix) or ext not in {"jpeg", "png", "webp"}:
+        raise ApiError(422, "INVALID_IMAGE", "Invalid organization logo")
+    storage = get_storage()
+    try:
+        data = await storage.get(body.key)
+        size = await storage.size(body.key)
+    except Exception as exc:
+        raise ApiError(422, "INVALID_IMAGE", "Logo upload was not found") from exc
+    content_type = {"jpeg": "image/jpeg", "png": "image/png", "webp": "image/webp"}[ext]
+    if size > 5 * 1024 * 1024 or not image_service.inspect_image(data, content_type):
+        await storage.delete(body.key)
+        raise ApiError(422, "INVALID_IMAGE", "Logo must be a valid PNG, JPEG or WebP image")
+    organization = await db.organizations.find_one({"_id": principal.organization_id})
+    await db.organizations.update_one(
+        {"_id": principal.organization_id},
+        {"$set": {"logoKey": body.key, "updatedAt": now()}},
+    )
+    if old_key := (organization or {}).get("logoKey"):
+        if old_key != body.key:
+            await storage.delete(old_key)
+    await audit(db, principal, "organization.logo")
+    return {"logoUrl": storage.url(body.key)}
+
+
+@router.delete("/organization/logo", status_code=204)
+async def organization_logo_remove(db: DB, principal: Owner):
+    organization = await db.organizations.find_one({"_id": principal.organization_id})
+    await db.organizations.update_one(
+        {"_id": principal.organization_id},
+        {"$unset": {"logoKey": ""}, "$set": {"updatedAt": now()}},
+    )
+    if old_key := (organization or {}).get("logoKey"):
+        await get_storage().delete(old_key)
+    await audit(db, principal, "organization.logo.remove")
 
 
 @router.get("/subscription")

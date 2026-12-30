@@ -8,6 +8,7 @@ from app.security.passwords import hash_password, verify_password
 from app.services import auth as service
 from app.services.billing import is_active
 from app.services.plans import plan_for
+from app.services.storage import get_storage
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -51,7 +52,9 @@ async def me(db: DB, principal: Auth):
         "id": str(principal.user_id), "name": principal.name, "email": principal.email,
         "role": principal.role.value, "isSuperAdmin": principal.is_super_admin,
         "organization": {"id": str(principal.organization_id),
-                         "name": organization["name"] if organization else ""},
+                         "name": organization["name"] if organization else "",
+                         "logoUrl": get_storage().url(organization["logoKey"])
+                         if organization and organization.get("logoKey") else None},
         "plan": plan["name"],
         "subscriptionActive": principal.is_super_admin
         or await is_active(db, principal.organization_id),
