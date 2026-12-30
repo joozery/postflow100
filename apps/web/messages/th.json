@@ -418,7 +418,6 @@
   "billing.lockedHint": "ทักแอดมินทาง LINE เพื่อเปิดแพ็กเกจ แล้วเมนูอื่นจะใช้งานได้",
   "billing.feature.listings": "จัดการทรัพย์และรูปภาพ",
   "billing.feature.publish": "เผยแพร่และตั้งเวลาโพสต์",
-  "billing.feature.bump": "ดันประกาศอัตโนมัติวันละครั้ง",
   "billing.trial": "ทดสอบระบบ",
   "error.SLIP_BUSY": "ระบบตรวจสลิปกำลังประมวลผล กรุณารอสักครู่แล้วลองใหม่",
   "captcha.alt": "รูป CAPTCHA จากเว็บปลายทาง",

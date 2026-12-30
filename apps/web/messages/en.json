@@ -418,7 +418,6 @@
   "billing.lockedHint": "Message the admin on LINE to turn a package on and unlock the other pages",
   "billing.feature.listings": "Manage properties and photos",
   "billing.feature.publish": "Publish and schedule posts",
-  "billing.feature.bump": "Daily automatic bump",
   "billing.trial": "Test",
   "error.SLIP_BUSY": "The slip checker is still busy with that request. Try again shortly",
   "captcha.alt": "CAPTCHA from the destination website",

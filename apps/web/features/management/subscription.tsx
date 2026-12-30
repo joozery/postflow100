@@ -21,7 +21,7 @@ import { LINE_ID, LINE_URL, lineMessage } from "@/lib/line";
 import type { Billing } from "@/types";
 import { SlipUpload } from "./slip-upload";
 
-const INCLUDED = ["billing.feature.listings", "billing.feature.publish", "billing.feature.bump"];
+const INCLUDED = ["billing.feature.listings", "billing.feature.publish", "home.f4"];
 
 export function Subscription() {
   return <Loader<Billing> path="/billing">{(data) => <Membership data={data} />}</Loader>;

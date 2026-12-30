@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { Building2, CalendarClock, FileText, RefreshCw, Send, UserRound } from "lucide-react";
+import { Building2, CalendarClock, FileSpreadsheet, FileText, Send, UserRound } from "lucide-react";
 import Link from "next/link";
 import { formatNumber } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
@@ -19,7 +19,7 @@ export function PackageList({ options, limits }: Packages) {
   const upTo = (key: string, n: number) => t(n < 0 ? `${key}Any` : key, { count: formatNumber(n, lang) });
   const included = [
     [Building2, upTo("home.pkProperties", limits.properties)], [Send, upTo("home.pkPosts", limits.monthlyJobs)],
-    [CalendarClock, t("billing.feature.publish")], [RefreshCw, t("billing.feature.bump")],
+    [CalendarClock, t("billing.feature.publish")], [FileSpreadsheet, t("home.f4")],
     [FileText, t("home.pkReport")], [UserRound, upTo("home.pkMembers", limits.members)],
   ] as const;
   return (
