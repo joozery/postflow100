@@ -167,6 +167,12 @@ class SiteRecipe:
     delete_selector: str = ""
     delete_confirm_selector: str = ""  # a second button, when the site asks "are you sure?"
     deleted_selector: str = ""
+    # Or from "my listings": the button inside the listing's own card. `delete_dialog` is part of
+    # the browser's own "are you sure?" question; any other question is declined.
+    delete_in_list: str = ""
+    delete_dialog: str = ""
+    # Offered to people only after one real listing was removed this way.
+    delete_proven: bool = False
     challenge_selector: str = CHALLENGES
     # A CAPTCHA picture or "what is 2 + 3" label, and the box its answer goes into.
     answer_image_selector: str = ""
@@ -241,6 +247,27 @@ CARD = """([selector, title, code]) => {
 }"""
 
 
+# Finds the listing by its address and marks its delete button. Climbs from the link to the nearest
+# box that has a button, and gives up if that box also holds another listing or two buttons.
+MARK_DELETE = """([selector, href, button]) => {
+    document.querySelectorAll('[data-p100-delete]')
+        .forEach(e => e.removeAttribute('data-p100-delete'))
+    for (const link of document.querySelectorAll(selector)) {
+        if (link.href !== href) continue
+        let card = link
+        while (card && card !== document.body && !card.querySelector(button))
+            card = card.parentElement
+        if (!card || card === document.body) continue
+        const others = [...card.querySelectorAll(selector)].some(a => a.href !== href)
+        const buttons = card.querySelectorAll(button)
+        if (others || buttons.length !== 1) return false
+        buttons[0].setAttribute('data-p100-delete', '')
+        return true
+    }
+    return false
+}"""
+
+
 class BrowserSiteAdapter(WebsiteAdapter):
     method = Method.BROWSER
     credential_fields = [
@@ -276,8 +303,9 @@ class BrowserSiteAdapter(WebsiteAdapter):
               or recipe.created_pattern else []),
             *([Capability.RENEW] if recipe.listing_url and recipe.renew_selector
               and recipe.renewed_selector else []),
-            *([Capability.DELETE] if recipe.listing_url and recipe.delete_selector
-              and recipe.deleted_selector else []),
+            *([Capability.DELETE] if (recipe.listing_url and recipe.delete_selector
+              and recipe.deleted_selector) or (recipe.delete_in_list and recipe.delete_proven)
+              else []),
         })
 
     def validate_property(self, data: dict) -> list[str]:
@@ -964,8 +992,68 @@ class BrowserSiteAdapter(WebsiteAdapter):
             # Renewing twice is harmless, so this can simply be tried again.
             raise TransientError("The website did not confirm the renewal") from exc
 
+    async def _find_in_list(self, page: Page, external_id: str) -> str | None:
+        """The address of our listing on "my listings", which stays open on the right page."""
+        recipe = self.recipe
+        urls = [recipe.my_listings_url]
+        if recipe.listings_page_url:
+            urls += [recipe.listings_page_url.format(page=n) for n in range(2, 11)]
+        for url in urls:
+            await self._goto(page, url)
+            await page.wait_for_load_state("networkidle")
+            if not await page.locator(recipe.logged_in_selector).count():
+                raise TransientError("Signed out while looking for the listing")
+            links = await page.eval_on_selector_all(
+                recipe.listing_link_selector, "links => [...new Set(links.map(a => a.href))]")
+            for href in links:
+                if self._listing(href).external_id == external_id:
+                    return href
+            if not links:
+                break  # past the last page
+        return None
+
+    async def _delete_in_list(self, ctx: Context, external_id: str) -> None:
+        recipe = self.recipe
+        page = await self._page(ctx)
+        href = await self._find_in_list(page, external_id)
+        if not href:
+            # Never a success: the list may be cut short, and the listing still public.
+            raise PermanentError("The listing was not found in my listings on the website")
+        if not await page.evaluate(
+                MARK_DELETE, [recipe.listing_link_selector, href, recipe.delete_in_list]):
+            raise PermanentError("The delete button of this listing could not be told apart")
+        asked: list[str] = []
+
+        async def answer(dialog: Dialog) -> None:
+            asked.append(dialog.message[:200])
+            if dialog.type == "confirm" and recipe.delete_dialog \
+                    and recipe.delete_dialog in dialog.message:
+                await dialog.accept()
+            else:
+                await dialog.dismiss()
+
+        page.on("dialog", answer)
+        try:
+            # Some buttons sit in a closed menu, where a mouse click cannot reach them.
+            await page.locator("[data-p100-delete]").dispatch_event("click")
+            if recipe.delete_confirm_selector:
+                await page.click(recipe.delete_confirm_selector)
+            await page.wait_for_timeout(1500)  # lets the request leave before the page changes
+            await page.wait_for_load_state("networkidle")
+            # What the website says does not count, only that the listing is gone.
+            if await self._find_in_list(page, external_id):
+                raise TransientError("The listing is still on the website"
+                                     + (f". It asked: {asked[0]}" if asked else ""))
+        finally:
+            page.remove_listener("dialog", answer)
+
     async def delete_listing(self, ctx: Context, external_id: str) -> None:
         recipe = self.recipe
+        if recipe.delete_in_list:
+            try:
+                return await self._delete_in_list(ctx, external_id)
+            except PlaywrightError as exc:
+                raise TransientError("The website did not confirm the removal") from exc
         try:
             page = await self._listing_page(ctx, external_id)
             if not page:

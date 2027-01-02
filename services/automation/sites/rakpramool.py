@@ -31,4 +31,5 @@ RECIPE = SiteRecipe(
     my_listings_url="https://rakpramool.com/index.php?page=my_market_products",
     listing_link_selector="a[href*='view_market_product']",
     id_pattern=r"[?&]id=(\d+)",
+    delete_in_list="button.delete_market", delete_confirm_selector="#confirm_modal #confirm",
 )

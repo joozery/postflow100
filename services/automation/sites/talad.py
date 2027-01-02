@@ -33,4 +33,5 @@ RECIPE = SiteRecipe(
     my_listings_url="https://talad.me/user/post",
     listing_link_selector="a[href*='/detail/']",
     id_pattern=r"/detail/(\d+)",
+    delete_in_list="a.confirm_delete", delete_dialog="ต้องการลบประกาศ",
 )

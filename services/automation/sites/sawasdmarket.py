@@ -37,4 +37,5 @@ RECIPE = SiteRecipe(
     my_listings_url="https://sawasdmarket.com/member/post",
     listing_link_selector="a[href*='sawasdmarket.com/'][href*='/view/']",
     id_pattern=r"/view/(\d+)",
+    delete_in_list="a.action-delete", delete_dialog="ยืนยันการลบข้อมูล",
 )

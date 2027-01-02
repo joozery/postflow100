@@ -23,4 +23,5 @@ RECIPE = SiteRecipe(
     success_selector="",  # found in "my listings" instead
     my_listings_url="https://www.teedintong.com/my_listings.php",
     listing_link_selector="a[href^='/listing/']",
+    delete_in_list="a.tdt-card-btn.delete", delete_dialog="ต้องการลบประกาศนี้",
 )

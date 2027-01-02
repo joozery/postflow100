@@ -36,4 +36,5 @@ RECIPE = SiteRecipe(
     success_selector="",
     my_listings_url="https://www.kaifrees.com/dashboard",
     listing_link_selector="a[href*='/detail/']",
+    delete_in_list=".my-actions button[name=do][value=delete]", delete_dialog="ลบประกาศนี้ถาวร",
 )

@@ -49,5 +49,6 @@ RECIPE = SiteRecipe(
     listing_link_selector="a[href*='/property/']",
     listing_row_selector="tr:has(a[href*='/property/'])",
     listings_page_url="https://www.besthomecondo.com/my-properties/page/{page}/",
+    delete_in_list="a.delete-property", delete_confirm_selector=".bootbox .btn-primary",
     hide_selector=".cmplz-cookiebanner",
 )

@@ -38,6 +38,8 @@ class Site:
     logins = 0
     ask_sum = False
     category = False
+    question = "Delete this?"
+    ignore_delete = False
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -63,6 +65,20 @@ class Handler(BaseHTTPRequestHandler):
                 for i, row in enumerate(Site.listings)
             )
             self._send(me + links)
+        elif self.path == "/cards" and signed_in:
+            self._send(me + "".join(
+                f"<div><p><a class=item href=/ad/{i}>{html.escape(row['text'])}</a></p>"
+                f"<ul hidden><a class=del href=/drop/{i} "
+                f"onclick=\"return confirm('{Site.question}')\">x</a></ul></div>"
+                for i, row in enumerate(Site.listings) if not row.get("deleted")))
+        elif self.path == "/loose" and signed_in:  # buttons that belong to no card
+            self._send(me + "<div>" + "".join(
+                f"<a class=item href=/ad/{i}>x</a><a class=del href=/drop/{i}>x</a>"
+                for i in range(len(Site.listings))) + "</div>")
+        elif self.path.startswith("/drop/") and signed_in:
+            if not Site.ignore_delete:
+                Site.listings[int(self.path.split("/")[2])]["deleted"] = True
+            self._send(me + "ok")
         elif self.path.startswith("/ad/") and signed_in:
             row = Site.listings[int(self.path.split("/")[2])]
             if row.get("deleted"):
@@ -111,7 +127,8 @@ class Handler(BaseHTTPRequestHandler):
 @pytest.fixture
 def site():
     Site.listings, Site.captcha, Site.silent_after_submit, Site.logins = [], False, False, 0
-    Site.ask_sum = Site.category = False
+    Site.ask_sum = Site.category = Site.ignore_delete = False
+    Site.question = "Delete this?"
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{server.server_port}"
@@ -192,6 +209,68 @@ async def test_renew_and_delete_on_the_website(owner, db, redis, site):
     assert (await act("delete"))["status"] == "success"
     assert site.listings[0]["deleted"]
     assert (await owner.call("GET", "/listings"))["items"] == []
+
+
+async def delete_from_list(site, external_id="1", **changes):
+    """Three listings; removes one by its number from "my listings"."""
+    site.listings[:] = [{"text": f"home {n}"} for n in range(3)]
+    recipe = registry.ADAPTERS["testsite"].recipe
+    adapter = BrowserSiteAdapter(replace(
+        recipe, my_listings_url=recipe.my_listings_url.replace("/mine", "/cards"),
+        delete_in_list="a.del", delete_dialog="Delete this", **changes), timeout_ms=4000)
+    ctx = Context(db=None, organization_id=ObjectId(), account_id=ObjectId(),
+                  credentials={"username": "u", "password": "right"}, settings={}, reference="X")
+    try:
+        await adapter.authenticate(ctx)
+        await adapter.delete_listing(ctx, external_id)
+    finally:
+        await adapter.close(ctx)
+
+
+def removed(site):
+    return [i for i, row in enumerate(site.listings) if row.get("deleted")]
+
+
+async def test_deletes_only_its_own_card(site):
+    await delete_from_list(site)
+    assert removed(site) == [1]
+
+
+async def test_a_listing_that_is_not_in_the_list_is_not_called_deleted(site):
+    with pytest.raises(PermanentError, match="not found"):
+        await delete_from_list(site, "11")
+    assert removed(site) == []
+
+
+async def test_an_unknown_question_is_declined(site):
+    site.question = "Pay 20 credits?"
+    with pytest.raises(TransientError, match="Pay 20 credits"):
+        await delete_from_list(site)
+    assert removed(site) == []
+
+
+async def test_a_listing_that_stays_is_not_called_deleted(site):
+    site.ignore_delete = True
+    with pytest.raises(TransientError, match="still on the website"):
+        await delete_from_list(site)
+
+
+async def test_nothing_is_pressed_when_buttons_cannot_be_told_apart(site):
+    loose = registry.ADAPTERS["testsite"].recipe.my_listings_url.replace("/mine", "/loose")
+    registry.ADAPTERS["testsite"].recipe = replace(
+        registry.ADAPTERS["testsite"].recipe, my_listings_url=loose)
+    with pytest.raises(PermanentError, match="told apart"):
+        await delete_from_list(site)
+    assert removed(site) == []
+
+
+def test_deleting_is_offered_only_once_proven():
+    waiting = [a for a in registry.ADAPTERS.values()
+               if isinstance(a, BrowserSiteAdapter) and a.recipe.delete_in_list
+               and not a.recipe.delete_proven]
+    assert all(Capability.DELETE not in a.capabilities for a in waiting)
+    proven = replace(waiting[0].recipe, delete_proven=True)
+    assert Capability.DELETE in BrowserSiteAdapter(proven).capabilities
 
 
 def with_question(monkeypatch):

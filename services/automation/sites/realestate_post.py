@@ -63,6 +63,7 @@ def recipe(key: str, host: str, *, types: dict[str, str] = TYPES,
         my_listings_url=base + mine,
         listing_link_selector="a[href*='/R'][href$='.html']",
         id_pattern=r"/R(\d+)-",
+        delete_in_list="button.btn-delete", delete_confirm_selector=".swal2-confirm",
     )
 
 

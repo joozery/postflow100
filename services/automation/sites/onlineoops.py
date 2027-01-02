@@ -42,4 +42,6 @@ RECIPE = SiteRecipe(
     my_listings_url="https://market.onlineoops.com/post/my-classified",
     listing_link_selector="a[href^='/1'], a[href^='/2'], a[href^='/3']",
     id_pattern=r"/(\d+)$",
+    # It closes a listing rather than erasing it.
+    delete_in_list="a.btn-danger[href*='/post/close']", delete_dialog="ปิดประกาศนี้",
 )

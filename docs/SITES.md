@@ -171,3 +171,20 @@ Added to the catalog at the owner's request, as unavailable. Nothing was posted.
   The form also asks for a typed CAPTCHA and takes 2 coins per listing.
 - livinginsider.com: answers 403 to an automated browser; its terms could not be read.
 Only written permission or an official API from the site changes this.
+
+## การลบประกาศ (สำรวจ 2026-12-30 ยังไม่เคยกดลบจริง)
+
+ระบบหาประกาศจากเลขประกาศในหน้า "ประกาศของฉัน" กดปุ่มลบในการ์ดของประกาศนั้น ตอบเฉพาะคำถามยืนยันที่รู้จัก
+แล้วเปิดรายการซ้ำเพื่อดูว่าหายไปจริง ปุ่มลบใน 100Web จะขึ้นเมื่อใส่ `delete_proven=True` ใน recipe
+ซึ่งใส่ได้หลังลบประกาศจริงบนเว็บนั้นสำเร็จแล้วหนึ่งครั้งเท่านั้น
+
+- เขียนไว้แล้ว รอทดสอบจริง: besthomecondo, kaifrees, talad.me, teedintong, sawasdmarket, rakpramool,
+  sbaset, ทรัพย์ดีอสังหาระยอง, meekhong, athomegroup, พร้อมเช่า, market.onlineoops (เป็นการปิดประกาศ ไม่ใช่ลบถาวร)
+- มีปุ่ม แต่ยังไม่ได้เขียน: est2go, ezymar (ปิดประกาศ), hyresidence, mall2hand (ติ๊กเลือกแล้วลบ),
+  bkkasset (ติ๊กเลือกแล้วลบ และถามก่อนว่าปิดดีลแล้วหรือยัง)
+- ไม่พบปุ่มลบข้างประกาศ: hometophit, malldd
+- ยังไม่ได้ดู: board.rakpaktai, siamadvisor (หาประกาศในหน้ารายการไม่พบ)
+- sinkaonline: ต้องให้คนตอบ CAPTCHA
+
+ปุ่มดันประกาศที่เห็น: kaifrees, malldd (จำกัดครั้งต่อวัน), hometophit, mall2hand, market.onlineoops, bkkasset,
+ezymar, talad.me (ต่ออายุ), sinkaonline, พร้อมเช่า (Boost), rakpramool (หัก 5 บาทต่อครั้ง)
