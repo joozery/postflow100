@@ -17,7 +17,7 @@ import { JOB_GROUPS, type AdminJob } from "./types";
 
 type Group = (typeof JOB_GROUPS)[number] | "";
 
-function Log({ id }: { id: string }) {
+export function Log({ id }: { id: string }) {
   const { t, lang } = useI18n();
   return (
     <div className="border-t border-line bg-slate-50 px-5 py-4">

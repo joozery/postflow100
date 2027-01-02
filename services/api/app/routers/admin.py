@@ -1,7 +1,8 @@
 """The platform owner's back office. Every route needs a super admin."""
 
 import asyncio
-from typing import Literal
+from datetime import date
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query, Request
 from pydantic import AwareDatetime, Field, field_validator
@@ -17,6 +18,7 @@ from app.services.activity import audit, notify
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 Number = Query(1, alias="page", ge=1)
+Day = Annotated[date, Field(ge=date(2020, 1, 1), le=date(2100, 1, 1))]
 
 
 class CustomerPatch(Schema):
@@ -108,6 +110,17 @@ async def customer(customer_id: str, db: DB, principal: SuperAdmin):
         raise not_found("Organization")
     plans = await db.subscription_plans.find({}, {"code": 1, "name": 1}).sort("order", 1).to_list()
     return {**found, "plans": [{"code": p["code"], "name": p["name"]} for p in plans]}
+
+
+@router.get("/customers/{customer_id}/usage")
+async def customer_usage(
+    customer_id: str, db: DB, principal: SuperAdmin,
+    day: Day | None = Query(None, alias="date"),
+):
+    org = oid(customer_id, "Organization")
+    if not await db.organizations.find_one({"_id": org}, {"_id": 1}):
+        raise not_found("Organization")
+    return await service.usage(db, org, day)
 
 
 @router.patch("/customers/{customer_id}", status_code=204)

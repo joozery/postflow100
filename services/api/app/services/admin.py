@@ -2,7 +2,7 @@
 
 import asyncio
 import re
-from datetime import datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 from bson import ObjectId
 
@@ -139,6 +139,41 @@ async def customer(db: Database, id_: ObjectId) -> dict | None:
                      "email": users.get(m["userId"], {}).get("email", "")} for m in members],
         "accounts": serialize(accounts), "activity": serialize(activity),
     }
+
+
+def outcome(job: Doc) -> str:
+    """How a post ended. `unsure`: it was sent, but the website has not shown the listing."""
+    if job["status"] == JobStatus.FAILED:
+        return "unsure" if job.get("errorCode") == "SUBMISSION_UNCERTAIN" else "failed"
+    done = (JobStatus.SUCCESS, JobStatus.CANCELLED)
+    return job["status"] if job["status"] in done else "waiting"
+
+
+async def usage(db: Database, id_: ObjectId, day: date | None) -> dict:
+    """What one customer posted on one day in Thailand, and how each post ended.
+
+    A job counts once, on the day it last ran; one that has not run yet, on the day it is due.
+    """
+    from app.services.events import job_view
+
+    day = day or (now() + BANGKOK).date()
+    start = datetime(day.year, day.month, day.day, tzinfo=UTC) - BANGKOK
+    docs = await rows(db.publishing_jobs, [
+        {"$match": {"organizationId": id_, "deletedAt": None, "action": "publish"}},
+        # A retried job keeps its old `startedAt` while it waits, so the later of the two counts.
+        {"$set": {"usedAt": {"$ifNull": [
+            "$finishedAt", {"$max": ["$startedAt", "$queuedAt"]}, "$scheduledAt", "$createdAt"]}}},
+        {"$match": {"usedAt": {"$gte": start, "$lt": start + timedelta(days=1)}}},
+        {"$sort": {"usedAt": -1, "_id": -1}},
+        {"$unset": "challenge"},
+    ])
+    items = [{**job_view(d), "outcome": outcome(d)} for d in docs]
+    counts = dict.fromkeys(("success", "failed", "unsure", "waiting", "cancelled"), 0)
+    for item in items:
+        counts[item["outcome"]] += 1
+    return {"date": day.isoformat(), "total": len(items), "counts": counts,
+            "websites": len({d["websiteKey"] for d in docs}),
+            "properties": len({d["propertyId"] for d in docs}), "items": items}
 
 
 async def _revenue(db: Database, months: int = 12) -> list[dict]:

@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from bson import ObjectId
@@ -126,3 +126,43 @@ async def test_overview_jobs_and_websites(admin, owner):
     assert data["kpis"]["customers"] >= 2 and data["kpis"]["activeJobs"] >= 1
     assert (await admin.call("GET", "/admin/health"))["mongodb"] is True
     assert isinstance((await admin.call("GET", "/admin/websites"))["items"], list)
+
+
+async def test_usage_of_one_day(admin, owner, db):
+    prop = await make_property(owner)
+    accounts = [await make_account(owner, label=f"a{i}") for i in range(5)]
+    await owner.call("POST", "/campaigns", json={
+        "name": "c", "propertyIds": [prop["id"]], "accountIds": [a["id"] for a in accounts]})
+    org = (await customer_of(admin, owner))["id"]
+    path = f"/admin/customers/{org}/usage"
+    jobs = await db.publishing_jobs.find({"organizationId": ObjectId(org)}).sort("_id", 1).to_list()
+
+    async def change(index: int, **fields):
+        await db.publishing_jobs.update_one({"_id": jobs[index]["_id"]}, {"$set": fields})
+
+    # 2026-03-10 in Thailand runs from 17:00 UTC on the 9th to 17:00 UTC on the 10th.
+    first, last = datetime(2026, 3, 9, 17, tzinfo=UTC), datetime(2026, 3, 10, 16, 59, tzinfo=UTC)
+    await change(0, status="success", finishedAt=first, websiteKey="other")
+    await change(1, status="failed", finishedAt=last, message="Sign-in failed", errorCode="X")
+    await change(2, status="failed", finishedAt=last, errorCode="SUBMISSION_UNCERTAIN")
+    await change(3, status="success", finishedAt=last + timedelta(minutes=1))  # the next day
+
+    data = await admin.call("GET", f"{path}?date=2026-03-10")
+    assert (data["total"], data["websites"], data["properties"]) == (3, 2, 1)
+    assert data["counts"] == {
+        "success": 1, "failed": 1, "unsure": 1, "waiting": 0, "cancelled": 0}
+    failed = next(i for i in data["items"] if i["outcome"] == "failed")
+    assert failed["message"] == "Sign-in failed" and "idempotencyKey" not in failed
+    assert (await admin.call("GET", f"{path}?date=2026-03-11"))["total"] == 1
+
+    # Failed long ago and queued again just now: today's work, not that day's.
+    await change(4, startedAt=first, finishedAt=None)
+    today = await admin.call("GET", path)
+    assert today["total"] == today["counts"]["waiting"] == 1
+    # Bumping or deleting a listing is not a post.
+    await change(4, action="renew")
+    assert (await admin.call("GET", path))["total"] == 0
+
+    await admin.call("GET", f"{path}?date=nope", expect=422)
+    await admin.call("GET", f"{path}?date=0001-01-01", expect=422)
+    await admin.call("GET", f"/admin/customers/{ObjectId()}/usage", expect=404)

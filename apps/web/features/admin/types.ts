@@ -37,6 +37,17 @@ export interface OverviewData {
 export type AdminPayment = Payment & { organizationId: string; organizationName: string; slipUrl: string; coupon?: string | null; days: number; reviewedAt: string | null };
 export type AdminJob = Job & { organizationId: string; organizationName: string };
 
+export const OUTCOMES = ["failed", "unsure", "success", "waiting", "cancelled"] as const;
+export type Outcome = (typeof OUTCOMES)[number];
+export interface Usage {
+  date: string;
+  total: number;
+  websites: number;
+  properties: number;
+  counts: Record<Outcome, number>;
+  items: (Job & { outcome: Outcome; usedAt: string })[];
+}
+
 export interface WebsiteStats {
   key: string;
   name: string;

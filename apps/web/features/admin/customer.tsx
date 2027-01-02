@@ -16,6 +16,7 @@ import { useI18n } from "@/lib/i18n";
 import { Avatar, Figures, Panel, StateDot, StatusDot, Table } from "./parts";
 import { PaymentTable } from "./payments";
 import type { CustomerDetail } from "./types";
+import { UsagePanel } from "./usage";
 
 export const DAY = 86_400_000;
 export const EXTRA = [7, 30, 180, 365];
@@ -89,6 +90,7 @@ export function Customer({ id }: { id: string }) {
           <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">
             <div className="min-w-0 space-y-5">
               <Figures items={([["properties", c.properties], ["listings", c.listings], ["jobsMonth", c.jobsThisMonth]] as const).map(([key, value]) => ({ label: t(`adm.${key}`), value: formatNumber(value, lang) }))} />
+              <UsagePanel customer={c.id} today={day(loadedAt)} />
               <Panel title={t("adm.payments")}><PaymentTable customer={c.id} /></Panel>
               <Panel title={t("adm.accounts")} actions={<Link href={`/admin/jobs?customer=${c.id}`} className="text-xs font-medium text-primary hover:underline">{t("adm.seeJobs")}</Link>}>
                 {!c.accounts.length ? <Empty title={t("adm.noAccounts")} /> : (
